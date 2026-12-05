@@ -6614,8 +6614,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const d = await r.json();
           const e0 = Array.isArray(d) ? d[0] : null;
           if (e0) {
-            const cands = (e0.phonetics || []).filter(x => x && x.text);
+            let cands = (e0.phonetics || []).filter(x => x && x.text);
             if (e0.phonetic && !cands.some(x => x.text === e0.phonetic)) cands.push({ text: e0.phonetic, audio: "" });
+            // Loại bỏ phiên âm lỗi: mảnh hậu tố/tiền tố (vd "/-mɪnt/") hoặc quá ngắn so với độ dài của từ
+            const nLetters = (key.match(/[a-z]/g) || []).length;
+            cands = cands.filter(x => {
+              const t = String(x.text).replace(/^\/|\/$/g, "");
+              if (/^-|-$/.test(t.trim())) return false;
+              const nSym = t.replace(/[ˈˌː.\s()]/g, "").length;
+              return nLetters === 0 || nSym >= Math.ceil(nLetters * 0.35);
+            });
             // Chấm điểm "độ Mỹ": càng cao càng giống giọng Mỹ → chọn bản Anh-Anh (điểm thấp nhất)
             const usScore = (x) => {
               const t = x.text || "", a = x.audio || "";
