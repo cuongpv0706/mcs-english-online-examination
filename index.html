@@ -6505,6 +6505,90 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const leftPos = Math.min(window.innerWidth - tbW - 8, Math.max(8, rect.left + rect.width / 2 - tbW / 2));
       highlightToolbar.style.top = topPos + "px";
       highlightToolbar.style.left = leftPos + "px";
+      maybeTranslateSelection(rect);
+    }
+
+    // ===== DỊCH ANH → VIỆT khi bôi chữ (chỉ trong chế độ Giảng dạy của Giáo viên) =====
+    const translateBubble = document.createElement("div");
+    translateBubble.id = "translateBubble";
+    translateBubble.className = "hidden fixed z-50 bg-white text-slate-900 rounded-xl shadow-xl border-2 border-[#1870B8] px-3.5 py-2.5 text-sm leading-snug";
+    translateBubble.style.maxWidth = "min(92vw, 380px)";
+    translateBubble.style.pointerEvents = "none";
+    document.body.appendChild(translateBubble);
+    const translateCache = new Map();
+    let translateToken = 0;
+    let translateTimer = null;
+    function hideTranslateBubble() { translateToken++; clearTimeout(translateTimer); translateBubble.classList.add("hidden"); }
+    new MutationObserver(() => { if (highlightToolbar.classList.contains("hidden")) hideTranslateBubble(); })
+      .observe(highlightToolbar, { attributes: true, attributeFilter: ["class"] });
+
+    function escHtml(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+    async function fetchWithTimeout(url, ms) {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), ms);
+      try { return await fetch(url, { signal: ctl.signal }); } finally { clearTimeout(t); }
+    }
+    // Trả về { text, pos:[{pos, words}] } hoặc null nếu không dịch được
+    async function translateEnToVi(text) {
+      const key = text.toLowerCase();
+      if (translateCache.has(key)) return translateCache.get(key);
+      let result = null;
+      try {
+        const r = await fetchWithTimeout("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q=" + encodeURIComponent(text), 6000);
+        if (r.ok) {
+          const d = await r.json();
+          const t = (d[0] || []).map(x => x[0]).join("").trim();
+          const pos = (Array.isArray(d[1]) ? d[1] : []).slice(0, 4).map(x => ({ pos: x[0], words: (x[1] || []).slice(0, 4) }));
+          if (t) result = { text: t, pos };
+        }
+      } catch (e) {}
+      if (!result) {
+        try {
+          const r = await fetchWithTimeout("https://api.mymemory.translated.net/get?langpair=en|vi&q=" + encodeURIComponent(text), 6000);
+          if (r.ok) {
+            const d = await r.json();
+            const t = d && d.responseData && d.responseData.translatedText;
+            if (t && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)) result = { text: String(t).trim(), pos: [] };
+          }
+        } catch (e) {}
+      }
+      if (result) translateCache.set(key, result);
+      return result;
+    }
+    const POS_VI = { noun: "danh từ", verb: "động từ", adjective: "tính từ", adverb: "trạng từ", preposition: "giới từ", conjunction: "liên từ", pronoun: "đại từ", interjection: "thán từ", article: "mạo từ", determiner: "từ hạn định", abbreviation: "viết tắt" };
+
+    function placeTranslateBubble(selRect) {
+      const tb = highlightToolbar.getBoundingClientRect();
+      const bw = translateBubble.offsetWidth, bh = translateBubble.offsetHeight;
+      let top = isCoarsePointer() ? tb.bottom + 8 : selRect.bottom + 10;
+      if (top + bh > window.innerHeight - 8) top = Math.max(8, Math.min(selRect.top, tb.top) - bh - 8);
+      const left = Math.min(window.innerWidth - bw - 8, Math.max(8, selRect.left + selRect.width / 2 - bw / 2));
+      translateBubble.style.top = top + "px";
+      translateBubble.style.left = left + "px";
+    }
+
+    function maybeTranslateSelection(selRect) {
+      if (!state.isTeachingMode) { hideTranslateBubble(); return; }
+      const text = (pendingSelectionQuote || "").replace(/\s+/g, " ").trim();
+      if (!text || text.length > 300 || !/[A-Za-z]/.test(text)) { hideTranslateBubble(); return; }
+      const myToken = ++translateToken;
+      clearTimeout(translateTimer);
+      translateTimer = setTimeout(async () => {
+        translateBubble.innerHTML = `<div class="text-xs font-bold text-[#1870B8] mb-0.5">${escHtml(text.length > 60 ? text.slice(0, 60) + "…" : text)}</div><div class="text-slate-500 text-xs">Đang dịch…</div>`;
+        translateBubble.classList.remove("hidden");
+        placeTranslateBubble(selRect);
+        const res = await translateEnToVi(text);
+        if (myToken !== translateToken || highlightToolbar.classList.contains("hidden")) return;
+        const head = `<div class="text-xs font-bold text-[#1870B8] mb-0.5">${escHtml(text.length > 60 ? text.slice(0, 60) + "…" : text)}</div>`;
+        if (!res) {
+          translateBubble.innerHTML = head + `<div class="text-xs text-[#C62026] font-semibold">Không dịch được (cần kết nối mạng).</div>`;
+        } else {
+          const posHtml = res.pos.map(x => `<div class="text-xs text-slate-600 mt-1"><span class="font-bold text-slate-700">${escHtml(POS_VI[x.pos] || x.pos)}:</span> ${escHtml(x.words.join(", "))}</div>`).join("");
+          translateBubble.innerHTML = head + `<div class="font-extrabold text-base text-slate-900">${escHtml(res.text)}</div>` + posHtml;
+        }
+        placeTranslateBubble(selRect);
+      }, 350);
     }
 
     document.addEventListener("mouseup", (e) => updateSelectionToolbar(e));
