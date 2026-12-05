@@ -1494,10 +1494,28 @@
       <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
         <div class="pb-3 border-b border-slate-200">
           <h3 class="font-extrabold text-base text-slate-900">Flashcard từ vựng</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Các từ/cụm từ thêm bằng nút <b>＋ Thêm vào Flashcard</b> khi bôi chữ trong chế độ <b>Giảng dạy</b>. Chọn các từ cần giao về nhà rồi bấm <b>Xuất Excel</b>. Bạn có thể sửa trực tiếp phiên âm, từ loại và nghĩa trong bảng.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Các từ/cụm từ thêm bằng nút <b>＋ Thêm vào Flashcard</b> khi bôi chữ trong chế độ <b>Giảng dạy</b>. Chọn các từ cần giao về nhà rồi bấm <b>Xuất Excel</b>. Bạn có thể sửa trực tiếp phiên âm, từ loại và nghĩa trong bảng, hoặc bấm <b>🎴 Học thẻ</b> để ôn từ bằng thẻ lật có phát âm.</p>
         </div>
+        <style>
+          .fc-scene{perspective:1200px}
+          .fc-card{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+          .fc-card.is-flipped{transform:rotateY(180deg)}
+          .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center;overflow:auto}
+          .fc-back{transform:rotateY(180deg)}
+          .fc-speak{width:52px;height:52px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;background:#EAF3FB;color:#1870B8;border:2px solid #BFDBF2;cursor:pointer;transition:all .15s}
+          .fc-speak:hover{background:#1870B8;color:#fff}
+          .fc-speak.speaking{background:#1870B8;color:#fff;animation:fcPulse 1s infinite}
+          @keyframes fcPulse{0%,100%{box-shadow:0 0 0 0 rgba(24,112,184,.45)}50%{box-shadow:0 0 0 10px rgba(24,112,184,0)}}
+        </style>
         <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+            <button type="button" id="fcViewListBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">📋 Danh sách</button>
+            <button type="button" id="fcViewStudyBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">🎴 Học thẻ</button>
+          </div>
           <select id="fcExamFilter" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer max-w-full"></select>
+        </div>
+        <div id="fcListView" class="space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
           <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="fcSelectAll" class="w-4 h-4 cursor-pointer"> Chọn tất cả</label>
           <span id="fcSelectedInfo" class="text-[11px] font-semibold text-slate-500"></span>
           <div class="flex items-center gap-2 sm:ml-auto">
@@ -1514,6 +1532,20 @@
           </table>
         </div>
         <p id="fcEmptyNote" class="hidden text-center text-xs text-slate-500 py-6">Chưa có từ nào. Vào <b>Quản lý đề thi → Giảng dạy</b>, bôi đen từ/cụm từ rồi bấm <b>＋ Thêm vào Flashcard</b>.</p>
+        </div>
+        <div id="fcStudyView" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="fcStudyInfo" class="font-bold text-slate-600"></span>
+            <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
+              <button type="button" id="fcDirBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer"></button>
+              <label class="flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="fcAutoSpeak" class="w-4 h-4 cursor-pointer"> Tự đọc</label>
+              <button type="button" id="fcShuffleBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">🔀 Xáo trộn</button>
+              <button type="button" id="fcRestartBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">↺ Học lại từ đầu</button>
+            </div>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div id="fcProgressBar" class="h-full bg-[#1870B8] transition-all" style="width:0%"></div></div>
+          <div id="fcStudyBody"></div>
+        </div>
       </div>
     </div>
 
@@ -6958,6 +6990,207 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         showToast(`Chưa tải được thư viện Excel, đã xuất ${rows.length} từ ra tệp CSV (mở được bằng Excel).`);
       }
     });
+
+    // ===== CHẾ ĐỘ HỌC FLASHCARD: lật thẻ + phát âm =====
+    const fcStudy = { deck: [], i: 0, flipped: false, known: new Set(), unknown: new Set(), dir: "en", mode: "list", done: false };
+    try { fcStudy.dir = localStorage.getItem("mc_fc_dir") === "vi" ? "vi" : "en"; } catch (e) {}
+    let fcVoices = [];
+    function fcLoadVoices() { try { fcVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { fcVoices = []; } }
+    fcLoadVoices();
+    try { window.speechSynthesis && window.speechSynthesis.addEventListener("voiceschanged", fcLoadVoices); } catch (e) {}
+    function fcPickVoice() {
+      const en = fcVoices.filter(v => /^en[-_]/i.test(v.lang));
+      const gb = en.filter(v => /^en[-_]GB/i.test(v.lang));
+      const pref = gb.find(v => /google|daniel|serena|kate|libby|sonia|oliver|uk/i.test(v.name)) || gb[0];
+      return pref || en.find(v => /google/i.test(v.name)) || en[0] || null;
+    }
+    function fcSpeak(text, btn) {
+      const t = String(text || "").trim();
+      if (!t) return;
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        showToast("Thiết bị này chưa hỗ trợ phát âm. Hãy thử Chrome, Edge hoặc Safari.", "error");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(t);
+        const v = fcPickVoice();
+        u.lang = v ? v.lang : "en-GB";
+        if (v) u.voice = v;
+        u.rate = 0.85;
+        if (btn) {
+          btn.classList.add("speaking");
+          const off = () => btn.classList.remove("speaking");
+          u.onend = off; u.onerror = off;
+        }
+        window.speechSynthesis.speak(u);
+      } catch (e) { console.warn("Không phát âm được:", e); }
+    }
+    function fcStudyVisible() { return !document.getElementById("fcStudyView")?.classList.contains("hidden"); }
+    function fcSetMode(mode) {
+      fcStudy.mode = mode;
+      document.getElementById("fcListView")?.classList.toggle("hidden", mode !== "list");
+      document.getElementById("fcStudyView")?.classList.toggle("hidden", mode !== "study");
+      const on = "bg-white text-[#1870B8] shadow-xs", off = "text-slate-500 hover:text-slate-800";
+      const lb = document.getElementById("fcViewListBtn"), sb = document.getElementById("fcViewStudyBtn");
+      if (lb) lb.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer " + (mode === "list" ? on : off);
+      if (sb) sb.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer " + (mode === "study" ? on : off);
+      if (mode === "study") fcStartStudy(false); else { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+    }
+    function fcStartStudy(shuffle) {
+      const rows = fcFiltered();
+      const chosen = rows.filter(c => fcSelected.has(c.id));
+      fcStudy.deck = (chosen.length ? chosen : rows).slice();
+      if (shuffle) fcShuffleArr(fcStudy.deck);
+      fcStudy.i = 0; fcStudy.flipped = false; fcStudy.done = false;
+      fcStudy.known = new Set(); fcStudy.unknown = new Set();
+      fcRenderStudy();
+    }
+    function fcShuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    const FC_SPEAKER_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+    function fcRenderStudy() {
+      const body = document.getElementById("fcStudyBody");
+      if (!body) return;
+      const d = fcStudy.deck, n = d.length;
+      const dirBtn = document.getElementById("fcDirBtn");
+      if (dirBtn) dirBtn.textContent = fcStudy.dir === "en" ? "🇬🇧 Anh → 🇻🇳 Việt" : "🇻🇳 Việt → 🇬🇧 Anh";
+      const info = document.getElementById("fcStudyInfo");
+      const bar = document.getElementById("fcProgressBar");
+      if (!n) {
+        if (info) info.textContent = "";
+        if (bar) bar.style.width = "0%";
+        body.innerHTML = '<p class="text-center text-xs text-slate-500 py-10">Chưa có từ nào để học. Hãy thêm từ ở chế độ <b>Giảng dạy</b> rồi quay lại đây.</p>';
+        return;
+      }
+      if (fcStudy.done) {
+        const k = fcStudy.known.size, u = fcStudy.unknown.size;
+        if (info) info.textContent = `Hoàn thành ${n}/${n} thẻ`;
+        if (bar) bar.style.width = "100%";
+        body.innerHTML = `
+          <div class="rounded-3xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8 text-center space-y-4">
+            <div class="text-4xl">🎉</div>
+            <h4 class="font-extrabold text-lg text-slate-900">Hoàn thành bộ thẻ!</h4>
+            <p class="text-sm text-slate-700">Đã thuộc <b class="text-emerald-700">${k}</b> · Chưa thuộc <b class="text-[#C62026]">${u}</b> · Bỏ qua <b>${n - k - u}</b></p>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${u ? '<button type="button" data-fc-act="retry-unknown" class="px-4 py-2.5 rounded-xl bg-[#C62026] hover:bg-red-700 text-white text-xs font-extrabold cursor-pointer">Học lại ' + u + ' từ chưa thuộc</button>' : ""}
+              <button type="button" data-fc-act="restart" class="px-4 py-2.5 rounded-xl bg-[#1870B8] hover:bg-blue-800 text-white text-xs font-extrabold cursor-pointer">Học lại tất cả</button>
+            </div>
+          </div>`;
+        return;
+      }
+      const c = d[fcStudy.i];
+      if (info) info.textContent = `Thẻ ${fcStudy.i + 1}/${n} · Đã thuộc ${fcStudy.known.size} · Chưa thuộc ${fcStudy.unknown.size}`;
+      if (bar) bar.style.width = (fcStudy.i / n * 100) + "%";
+      const term = escHtml(c.term || ""), ipa = escHtml(c.ipa || ""), pos = escHtml(c.pos || ""), mean = escHtml(c.meaning || "");
+      const spk = `<button type="button" data-fc-act="speak" class="fc-speak" title="Nghe phát âm (Anh-Anh)" aria-label="Nghe phát âm">${FC_SPEAKER_SVG}</button>`;
+      const termFace = `<div class="text-3xl sm:text-4xl font-extrabold text-slate-900 break-words max-w-full">${term}</div>
+          ${ipa ? `<div class="text-base sm:text-lg text-[#1870B8] font-semibold mt-2">${ipa}</div>` : ""}
+          <div class="mt-4">${spk}</div>`;
+      const meanFace = `${pos ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[11px] font-extrabold mb-3">${pos}</span>` : ""}
+          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 break-words max-w-full">${mean || "<span class='text-slate-400'>(chưa có nghĩa)</span>"}</div>`;
+      const front = fcStudy.dir === "en" ? termFace : meanFace;
+      const back = fcStudy.dir === "en" ? `<div class="text-sm font-bold text-slate-400 mb-2">${term}</div>${meanFace}` : `${termFace}${mean ? "" : ""}`;
+      body.innerHTML = `
+        <div class="fc-scene mx-auto w-full max-w-xl" style="height:min(56vh,320px)">
+          <div id="fcCard" class="fc-card ${fcStudy.flipped ? "is-flipped" : ""}" data-fc-act="flip" role="button" tabindex="0" aria-label="Lật thẻ">
+            <div class="fc-face bg-white border-2 border-slate-200 shadow-md cursor-pointer">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400" style="position:absolute;top:12px;left:16px">${fcStudy.dir === "en" ? "Tiếng Anh" : "Tiếng Việt"}</span>
+              ${front}
+              <span class="text-[11px] text-slate-400 font-semibold" style="position:absolute;bottom:10px">Chạm để lật thẻ</span>
+            </div>
+            <div class="fc-face fc-back bg-[#EAF3FB] border-2 border-[#BFDBF2] shadow-md cursor-pointer">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400" style="position:absolute;top:12px;left:16px">${fcStudy.dir === "en" ? "Tiếng Việt" : "Tiếng Anh"}</span>
+              ${back}
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-center gap-2 mt-4">
+          <button type="button" data-fc-act="prev" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer ${fcStudy.i === 0 ? "opacity-40" : ""}">← Trước</button>
+          <button type="button" data-fc-act="flip" class="px-5 py-2.5 rounded-xl bg-[#1870B8] hover:bg-blue-800 text-white text-xs font-extrabold cursor-pointer">Lật thẻ</button>
+          <button type="button" data-fc-act="next" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer">Sau →</button>
+        </div>
+        <div class="flex items-center justify-center gap-2 mt-2">
+          <button type="button" data-fc-act="unknown" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-300 text-[#C62026] text-xs font-extrabold cursor-pointer">✗ Chưa thuộc</button>
+          <button type="button" data-fc-act="known" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-400 text-emerald-700 text-xs font-extrabold cursor-pointer">✓ Đã thuộc</button>
+        </div>
+        <p class="hidden sm:block text-center text-[11px] text-slate-400 mt-3">Phím tắt: <b>Space</b> lật thẻ · <b>← →</b> chuyển thẻ · <b>S</b> nghe phát âm</p>`;
+      // Tự đọc: mặt có từ tiếng Anh hiện ra đầu tiên thì đọc luôn
+      if (document.getElementById("fcAutoSpeak")?.checked && fcStudy.dir === "en") setTimeout(() => fcSpeak(c.term, body.querySelector(".fc-speak")), 250);
+    }
+    function fcFlip() {
+      if (fcStudy.done || !fcStudy.deck.length) return;
+      fcStudy.flipped = !fcStudy.flipped;
+      document.getElementById("fcCard")?.classList.toggle("is-flipped", fcStudy.flipped);
+      const auto = document.getElementById("fcAutoSpeak")?.checked;
+      // Chiều Việt → Anh: lật sang mặt tiếng Anh thì tự đọc
+      if (auto && fcStudy.dir === "vi" && fcStudy.flipped) setTimeout(() => fcSpeak(fcStudy.deck[fcStudy.i].term, document.querySelector("#fcStudyBody .fc-back .fc-speak")), 300);
+    }
+    function fcGo(delta) {
+      const n = fcStudy.deck.length;
+      if (!n || fcStudy.done) return;
+      const ni = fcStudy.i + delta;
+      if (ni < 0) return;
+      if (ni >= n) { fcStudy.done = true; fcRenderStudy(); return; }
+      fcStudy.i = ni; fcStudy.flipped = false; fcRenderStudy();
+    }
+    function fcMark(kind) {
+      const c = fcStudy.deck[fcStudy.i];
+      if (!c || fcStudy.done) return;
+      fcStudy.known.delete(c.id); fcStudy.unknown.delete(c.id);
+      (kind === "known" ? fcStudy.known : fcStudy.unknown).add(c.id);
+      fcGo(1);
+    }
+    document.getElementById("fcViewListBtn")?.addEventListener("click", () => fcSetMode("list"));
+    document.getElementById("fcViewStudyBtn")?.addEventListener("click", () => fcSetMode("study"));
+    document.getElementById("fcExamFilter")?.addEventListener("change", () => { if (fcStudy.mode === "study") fcStartStudy(false); });
+    document.getElementById("fcDirBtn")?.addEventListener("click", () => {
+      fcStudy.dir = fcStudy.dir === "en" ? "vi" : "en";
+      try { localStorage.setItem("mc_fc_dir", fcStudy.dir); } catch (e) {}
+      fcStudy.flipped = false; fcRenderStudy();
+    });
+    document.getElementById("fcShuffleBtn")?.addEventListener("click", () => { fcStartStudy(true); showToast("Đã xáo trộn thứ tự thẻ."); });
+    document.getElementById("fcRestartBtn")?.addEventListener("click", () => fcStartStudy(false));
+    document.getElementById("fcStudyBody")?.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-fc-act]");
+      if (!el) return;
+      const act = el.dataset.fcAct;
+      if (act === "speak") { e.stopPropagation(); fcSpeak(fcStudy.deck[fcStudy.i]?.term, el); return; }
+      if (act === "flip") fcFlip();
+      else if (act === "next") fcGo(1);
+      else if (act === "prev") fcGo(-1);
+      else if (act === "known" || act === "unknown") fcMark(act);
+      else if (act === "restart") fcStartStudy(false);
+      else if (act === "retry-unknown") {
+        const ids = new Set(fcStudy.unknown);
+        fcStudy.deck = fcStudy.deck.filter(c => ids.has(c.id));
+        fcStudy.i = 0; fcStudy.flipped = false; fcStudy.done = false; fcStudy.known = new Set(); fcStudy.unknown = new Set();
+        fcRenderStudy();
+      }
+    });
+    // Phím tắt (chỉ khi đang ở chế độ học và không gõ trong ô nhập)
+    document.addEventListener("keydown", (e) => {
+      if (!fcStudyVisible() || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (/INPUT|TEXTAREA|SELECT/.test(tag) || (e.target && e.target.isContentEditable)) return;
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); fcFlip(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); fcGo(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); fcGo(-1); }
+      else if (e.key === "s" || e.key === "S") { fcSpeak(fcStudy.deck[fcStudy.i]?.term, document.querySelector("#fcStudyBody .fc-speak")); }
+    });
+    // Vuốt trái/phải trên điện thoại để chuyển thẻ
+    (function() {
+      let sx = 0, sy = 0, st = 0;
+      const host = document.getElementById("fcStudyBody");
+      if (!host) return;
+      host.addEventListener("touchstart", (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+      host.addEventListener("touchend", (e) => {
+        const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Date.now() - st < 700 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { fcGo(dx < 0 ? 1 : -1); }
+      }, { passive: true });
+    })();
+    // Cập nhật bộ thẻ khi dữ liệu Flashcard thay đổi lúc đang ở chế độ danh sách
+    fcSetMode("list");
+
     fcUpdateBadge();
 
     document.addEventListener("mouseup", (e) => { if (translateBubble.contains(e.target)) return; updateSelectionToolbar(e); });
