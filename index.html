@@ -6589,7 +6589,21 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     const POS_VI = { noun: "danh từ", verb: "động từ", adjective: "tính từ", adverb: "trạng từ", preposition: "giới từ", conjunction: "liên từ", pronoun: "đại từ", interjection: "thán từ", article: "mạo từ", determiner: "từ hạn định", abbreviation: "viết tắt", exclamation: "thán từ", "phrasal verb": "cụm động từ" };
 
-    // Phiên âm IPA Anh-Anh (ưu tiên bản có âm thanh -uk) của từng từ; cụm từ ghép các từ lại
+    // Chuẩn hóa ký hiệu về kiểu từ điển Cambridge/Oxford (ɛ→e, ɹ→r, ɡ→g…)
+    function normalizeIpaUk(t) {
+      return t.replace(/ɛ/g, "e").replace(/ɹ/g, "r").replace(/ɡ/g, "g").replace(/ɫ/g, "l").replace(/ʧ/g, "tʃ").replace(/ʤ/g, "dʒ").replace(/\./g, "");
+    }
+    // Mở rộng vùng chọn ra trọn từ (tránh trường hợp chỉ bôi dính một phần từ → dịch/phiên âm sai)
+    function expandedSelectionText(range, raw) {
+      try {
+        let pre = "", post = "";
+        const s0 = range.startContainer, e0 = range.endContainer;
+        if (s0.nodeType === 3) { const t = s0.textContent; let i = range.startOffset; while (i > 0 && /[A-Za-z'’]/.test(t[i - 1])) i--; pre = t.slice(i, range.startOffset); }
+        if (e0.nodeType === 3) { const t = e0.textContent; let j = range.endOffset; while (j < t.length && /[A-Za-z'’]/.test(t[j])) j++; post = t.slice(range.endOffset, j); }
+        return (pre + raw + post);
+      } catch (e) { return raw; }
+    }
+    // Phiên âm IPA Anh-Anh của từng từ; cụm từ ghép các từ lại
     async function fetchIpaWord(w) {
       const key = w.toLowerCase();
       if (ipaCache.has(key)) return ipaCache.get(key);
@@ -6600,10 +6614,20 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const d = await r.json();
           const e0 = Array.isArray(d) ? d[0] : null;
           if (e0) {
-            const phs = (e0.phonetics || []).filter(x => x && x.text);
-            const uk = phs.find(x => /-uk|\/uk\//i.test(x.audio || ""));
-            const pick = uk || phs[0] || (e0.phonetic ? { text: e0.phonetic } : null);
-            if (pick && pick.text) out.ipa = pick.text.replace(/^\/|\/$/g, "");
+            const cands = (e0.phonetics || []).filter(x => x && x.text);
+            if (e0.phonetic && !cands.some(x => x.text === e0.phonetic)) cands.push({ text: e0.phonetic, audio: "" });
+            // Chấm điểm "độ Mỹ": càng cao càng giống giọng Mỹ → chọn bản Anh-Anh (điểm thấp nhất)
+            const usScore = (x) => {
+              const t = x.text || "", a = x.audio || "";
+              let sc = 0;
+              if (/-uk|\/uk\//i.test(a)) sc -= 10;
+              if (/-us|\/us\//i.test(a)) sc += 10;
+              sc += (t.match(/ɹ|ɚ|ɝ/g) || []).length * 2;   // âm r cuối/trước phụ âm: giọng Mỹ
+              if (/oʊ|ɑ(?!ː)|ɾ/.test(t)) sc += 3;
+              return sc;
+            };
+            const pick = cands.slice().sort((x, y) => usScore(x) - usScore(y))[0];
+            if (pick && pick.text) out.ipa = normalizeIpaUk(pick.text.replace(/^\/|\/$/g, ""));
             out.pos = [...new Set((e0.meanings || []).map(m => m.partOfSpeech).filter(Boolean))];
           }
         }
@@ -6697,7 +6721,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function maybeTranslateSelection(selRect) {
       if (!state.isTeachingMode) { hideTranslateBubble(); return; }
-      const text = cleanTerm(pendingSelectionQuote);
+      let text = cleanTerm(expandedSelectionText(pendingSelectionRange, pendingSelectionQuote));
+      // Chữ IN HOA toàn bộ (tiêu đề) → chuyển về chữ thường để từ điển nhận đúng
+      if (text.length > 1 && text === text.toUpperCase() && /[A-Z]/.test(text) && !/^[A-Z]{2,4}$/.test(text)) text = text.toLowerCase();
       if (!text || text.length > 300 || !/[A-Za-z]/.test(text)) { hideTranslateBubble(); return; }
       const myToken = ++translateToken;
       clearTimeout(translateTimer);
