@@ -3517,6 +3517,30 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     let isTeacherAuthenticated = false;
     let loggedAccount = null; // { role: "admin" | "teacher" | "student", ... }
 
+    // ===== Giữ phiên đăng nhập & màn hình hiện tại khi tải lại trang (F5) =====
+    // Dùng sessionStorage: F5 vẫn giữ nguyên, còn đóng tab/trình duyệt thì tự đăng xuất (an toàn cho máy dùng chung).
+    const SESSION_KEY = "mc_session_v1";
+    var sessView = "home";   // "home" | "practice" | "teacher"
+    var sessTab = "";        // tab đang mở trong Bảng điều khiển
+    var RESTORE_VIEW = null;
+    function persistSession() {
+      try {
+        if (!loggedAccount && !isTeacherAuthenticated) { sessionStorage.removeItem(SESSION_KEY); return; }
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ a: loggedAccount, t: isTeacherAuthenticated, v: sessView, tab: sessTab }));
+      } catch (e) {}
+    }
+    (function restoreSessionState() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return;
+        const o = JSON.parse(raw);
+        if (!o || (!o.a && !o.t)) return;
+        loggedAccount = o.a || null;
+        isTeacherAuthenticated = !!o.t;
+        RESTORE_VIEW = { v: o.v || "home", tab: o.tab || "" };
+      } catch (e) {}
+    })();
+
     // Vai trò Quản lý (bạn): isTeacherAuthenticated=true hoặc loggedAccount.role==="admin"
     function isAdminLoggedIn() {
       return isTeacherAuthenticated || (loggedAccount && loggedAccount.role === "admin");
@@ -3930,6 +3954,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (tab === "create_class") renderClassManagementUI();
       if (tab === "manage_teachers") { populateTeacherAccountClassCheckboxes(); renderTeacherAccountsList(); }
       if (tab === "manage_students") renderStudentAccountsUI();
+      sessView = "teacher"; sessTab = tab; persistSession();
     }
 
     function openTeacherDashboard() {
@@ -4916,6 +4941,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         classId: found.classId,
         className: cls ? cls.className : "--"
       };
+      persistSession();
       document.getElementById("userLoginModal").classList.add("hidden");
       updateHeaderAccountUI();
       renderHomeExamCatalog();
@@ -4938,6 +4964,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         name: found.name,
         classIds: found.classIds || []
       };
+      persistSession();
       document.getElementById("userLoginModal").classList.add("hidden");
       updateHeaderAccountUI();
       openTeacherDashboard();
@@ -4954,6 +4981,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
       isTeacherAuthenticated = true;
       loggedAccount = { role: "admin", name: "Quản lý hệ thống" };
+      persistSession();
       document.getElementById("userLoginModal").classList.add("hidden");
       updateHeaderAccountUI();
       openTeacherDashboard();
@@ -4963,6 +4991,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     document.getElementById("headerLogoutBtn")?.addEventListener("click", () => {
       loggedAccount = null;
       isTeacherAuthenticated = false;
+      sessView = "home"; sessTab = "";
+      persistSession();
       updateHeaderAccountUI();
       showHomeScreen();
       renderHomeExamCatalog();
@@ -4986,6 +5016,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       goHomeBtn.classList.remove("flex");
       navPracticeBtn.classList.remove("hidden");
       updateHeaderAccountUI();
+      sessView = "home"; persistSession();
       startScreen.classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -5002,6 +5033,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       goHomeBtn.classList.add("flex");
       navPracticeBtn.classList.remove("hidden");
       updateHeaderAccountUI();
+      sessView = "practice"; persistSession();
       practiceListScreen.classList.remove("hidden");
       renderHomeExamCatalog();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -8416,6 +8448,19 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     resetExamBuilderForm();
     renderTeacherManagedExams();
     updateCustomExamBadge();
+
+    // Khôi phục màn hình đang xem trước khi tải lại trang (nếu đang đăng nhập)
+    if (RESTORE_VIEW && (loggedAccount || isTeacherAuthenticated)) {
+      try {
+        updateHeaderAccountUI();
+        if (RESTORE_VIEW.v === "teacher" && hasTeacherOrAdminAccess()) {
+          openTeacherDashboard();
+          if (RESTORE_VIEW.tab) setTeacherActiveTab(RESTORE_VIEW.tab);
+        } else if (RESTORE_VIEW.v === "practice") {
+          showPracticeListPage();
+        }
+      } catch (e) { console.warn("Không khôi phục được màn hình:", e); }
+    }
 
     // =========================================================================
     // 9C. BẢNG THỐNG KÊ KẾT QUẢ HỌC SINH & CHI TIẾT BÀI LÀM (CỔNG GIÁO VIÊN)
