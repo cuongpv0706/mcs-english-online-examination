@@ -6651,20 +6651,48 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return { ipa: parts.map(x => x.ipa).join(" "), pos: words.length === 1 ? parts[0].pos : [] };
     }
 
-    // Trả về { text, ipa, pos:[{pos(vi), words}], posLabel } hoặc null nếu không dịch được
-    async function translateEnToVi(text) {
-      const key = text.toLowerCase();
+    async function gtxTranslate(text) {
+      const r = await fetchWithTimeout("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q=" + encodeURIComponent(text), 6000);
+      if (!r.ok) return null;
+      const d = await r.json();
+      const t = (d[0] || []).map(x => x[0]).join("").trim();
+      const groups = (Array.isArray(d[1]) ? d[1] : []).map(x => ({ pos: POS_VI[x[0]] || x[0], words: (x[1] || []).map(w => String(w).trim()).filter(Boolean) }));
+      return t ? { text: t, groups } : null;
+    }
+    const viNorm = (t) => " " + String(t).toLowerCase().normalize("NFC").replace(/[.,;:!?()"“”…\-–—]/g, " ").replace(/\s+/g, " ").trim() + " ";
+
+    // Trả về { text, ipa, posLabel } — CHỈ MỘT nghĩa phù hợp nhất với ngữ cảnh câu; null nếu không dịch được
+    async function translateEnToVi(text, sentence) {
+      const hasCtx = !!sentence && sentence.toLowerCase().includes(text.toLowerCase());
+      const key = text.toLowerCase() + "|" + (hasCtx ? sentence.toLowerCase() : "");
       if (translateCache.has(key)) return translateCache.get(key);
       const isPhrase = text.split(" ").length > 1;
       const ipaPromise = fetchIpaPhrase(text);
+      const sentPromise = (hasCtx && !isPhrase) ? gtxTranslate(sentence).catch(() => null) : Promise.resolve(null);
       let result = null;
       try {
-        const r = await fetchWithTimeout("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q=" + encodeURIComponent(text), 6000);
-        if (r.ok) {
-          const d = await r.json();
-          const t = (d[0] || []).map(x => x[0]).join("").trim();
-          const pos = (Array.isArray(d[1]) ? d[1] : []).slice(0, 4).map(x => ({ pos: POS_VI[x[0]] || x[0], words: (x[1] || []).slice(0, 4) }));
-          if (t) result = { text: t, pos };
+        const main = await gtxTranslate(text);
+        if (main) {
+          let chosen = main.text, chosenPos = "";
+          // Chọn nghĩa theo ngữ cảnh: nghĩa nào (trong các nghĩa của từ điển) xuất hiện trong bản dịch cả câu thì được ưu tiên
+          const sent = await sentPromise;
+          const hay = sent ? viNorm(sent.text) : "";
+          if (!isPhrase) {
+            if (hay) {
+              const ordered = [main.text.toLowerCase(), ...main.groups.flatMap(g => g.words)];
+              const hit = ordered.find(w => w && hay.includes(viNorm(w)));
+              if (hit) {
+                chosen = hit;
+                const grp = main.groups.find(g => g.words.some(w => w.toLowerCase() === hit.toLowerCase()));
+                if (grp) chosenPos = grp.pos;
+              }
+            }
+            if (!chosenPos) {
+              const grp = main.groups.find(g => g.words.some(w => w.toLowerCase() === chosen.toLowerCase())) || main.groups[0];
+              if (grp) chosenPos = grp.pos;
+            }
+          }
+          result = { text: chosen, posLabel: chosenPos };
         }
       } catch (e) {}
       if (!result) {
@@ -6673,20 +6701,43 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           if (r.ok) {
             const d = await r.json();
             const t = d && d.responseData && d.responseData.translatedText;
-            if (t && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)) result = { text: String(t).trim(), pos: [] };
+            if (t && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)) result = { text: String(t).trim(), posLabel: "" };
           }
         } catch (e) {}
       }
       const ipaInfo = await ipaPromise;
       if (result) {
         result.ipa = ipaInfo.ipa ? "/" + ipaInfo.ipa + "/" : "";
-        let labels = result.pos.map(x => x.pos);
-        if (!labels.length) labels = (ipaInfo.pos || []).map(x => POS_VI[x] || x);
-        if (!labels.length && isPhrase) labels = ["cụm từ"];
-        result.posLabel = [...new Set(labels)].join(", ");
+        if (!result.posLabel) {
+          const lab = (ipaInfo.pos || []).map(x => POS_VI[x] || x)[0];
+          result.posLabel = isPhrase ? "cụm từ" : (lab || "");
+        }
+        if (isPhrase) result.posLabel = "cụm từ";
         if (!ipaInfo.partial) translateCache.set(key, result);
       }
       return result;
+    }
+
+    // Lấy câu chứa vùng đang bôi (để chọn nghĩa đúng ngữ cảnh)
+    function extractSentenceContext(range, term) {
+      try {
+        const node = range.startContainer;
+        const el = node.nodeType === 3 ? node.parentElement : node;
+        const block = (el && el.closest("p, li, label, td, div")) || el;
+        if (!block) return "";
+        const pre = document.createRange();
+        pre.selectNodeContents(block);
+        pre.setEnd(range.startContainer, range.startOffset);
+        const idx = pre.toString().length;
+        const full = block.textContent;
+        const selLen = range.toString().length;
+        let a = idx;
+        while (a > 0 && !/[.!?]/.test(full[a - 1])) a--;
+        let e = idx + selLen;
+        while (e < full.length && !/[.!?]/.test(full[e])) e++;
+        const sent = full.slice(a, Math.min(full.length, e + 1)).replace(/\s+/g, " ").trim();
+        return (sent.length <= 400 && sent.toLowerCase().includes(String(term).toLowerCase())) ? sent : "";
+      } catch (e) { return ""; }
     }
 
     function placeTranslateBubble(selRect) {
@@ -6707,12 +6758,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const head = (res.ipa || res.posLabel)
         ? `<div class="text-xs font-bold text-[#1870B8] mb-0.5">${res.ipa ? "🇬🇧 " + escHtml(res.ipa) : ""}${res.ipa && res.posLabel ? " · " : ""}${res.posLabel ? `<span class="text-slate-600">${escHtml(res.posLabel)}</span>` : ""}</div>`
         : "";
-      const alts = res.pos.map(x => `<div class="text-xs text-slate-600 mt-1"><span class="font-bold text-slate-700">${escHtml(x.pos)}:</span> ${escHtml(x.words.join(", "))}</div>`).join("");
       const exists = typeof fcFindDuplicate === "function" && fcFindDuplicate(term);
       const btn = exists
         ? `<div class="mt-2 text-xs font-bold text-emerald-700">✓ Đã có trong Flashcard</div>`
         : `<button type="button" id="fcAddBtn" class="mt-2 w-full px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold cursor-pointer">＋ Thêm vào Flashcard</button>`;
-      translateBubble.innerHTML = head + `<div class="font-extrabold text-base text-slate-900">${escHtml(res.text)}</div>` + alts + btn;
+      translateBubble.innerHTML = head + `<div class="font-extrabold text-base text-slate-900">${escHtml(res.text)}</div>` + btn;
     }
 
     translateBubble.addEventListener("click", async (e) => {
@@ -6734,12 +6784,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (text.length > 1 && text === text.toUpperCase() && /[A-Z]/.test(text) && !/^[A-Z]{2,4}$/.test(text)) text = text.toLowerCase();
       if (!text || text.length > 300 || !/[A-Za-z]/.test(text)) { hideTranslateBubble(); return; }
       const myToken = ++translateToken;
+      const ctxSentence = extractSentenceContext(pendingSelectionRange, text);
       clearTimeout(translateTimer);
       translateTimer = setTimeout(async () => {
         translateBubble.innerHTML = `<div class="text-xs text-slate-500">Đang dịch…</div>`;
         translateBubble.classList.remove("hidden");
         placeTranslateBubble(selRect);
-        const res = await translateEnToVi(text);
+        const res = await translateEnToVi(text, ctxSentence);
         if (myToken !== translateToken || highlightToolbar.classList.contains("hidden")) return;
         lastTranslation = res ? { term: text, res } : null;
         renderTranslateBubble(text, res);
