@@ -158,15 +158,22 @@
     #toastBox.toast-show { animation: toastIn .22s ease-out; }
     @keyframes toastIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
     .split-divider { display: none; }
+    @media (pointer: coarse) { .hl-color-btn { width: 32px !important; height: 32px !important; } #highlightToolbar { padding: 8px; gap: 10px; } }
     /* ĐIỆN THOẠI / MÁY TÍNH BẢNG DỌC: Đề bài ở trên, Câu hỏi ở dưới, thanh ngăn cách cố định giữa hai phần,
        mỗi phần tự cuộn riêng; cả màn hình thi vừa khít khung nhìn (không cuộn cả trang). */
     @media (max-width: 1023px) {
       body.exam-fit-mobile { overflow: hidden; }
       body.exam-fit-mobile #examScreen { overflow: hidden; }
-      body.exam-fit-mobile #splitGrid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 44fr) 10px minmax(0, 56fr); flex: 1 1 0; min-height: 0; overflow: hidden; }
+      body.exam-fit-mobile #splitGrid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 46fr) 10px minmax(0, 54fr); flex: 1 1 0; min-height: 0; overflow: hidden; }
       body.exam-fit-mobile #splitGrid.no-passage { grid-template-rows: minmax(0, 1fr); }
       body.exam-fit-mobile #splitGrid > section { min-height: 0 !important; max-height: none !important; height: 100% !important; overflow: hidden; border-bottom: 0 !important; }
-      body.exam-fit-mobile #splitGrid > section > div.sticky { position: static !important; }
+      body.exam-fit-mobile #examScreen > div.sticky { position: static !important; padding-top: .25rem !important; padding-bottom: .25rem !important; }
+      body.exam-fit-mobile #splitGrid > section > div.sticky { position: static !important; padding-top: .3rem !important; padding-bottom: .3rem !important; }
+      body.exam-fit-mobile #leftPaneScroll { padding: .6rem .85rem !important; }
+      body.exam-fit-mobile #rightPaneScroll { padding: .6rem .7rem !important; }
+      body.exam-fit-mobile #rightQuestionsContainer { padding-bottom: 1rem; }
+      body.exam-fit-mobile #bottomQuestionTracker { padding-top: .2rem !important; padding-bottom: .25rem !important; }
+      body.exam-fit-mobile #bottomQuestionTracker .text-\[11px\] { font-size: 10px; }
       body.exam-fit-mobile #splitGrid .split-divider { display: flex; align-items: center; justify-content: center; width: auto; height: 10px; cursor: default; background: #94a3b8; pointer-events: none; touch-action: none; }
       body.exam-fit-mobile #splitGrid .split-divider-grip { width: 44px; height: 3px; background: #f1f5f9; }
       body.exam-fit-mobile #splitGrid.no-passage .split-divider { display: none !important; }
@@ -631,11 +638,6 @@
             <button id="clearQuestionHighlightsBtn" type="button" title="Xóa các từ đã Highlight và Note ở phần câu hỏi" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 whitespace-nowrap transition cursor-pointer">
               Xóa đánh dấu
             </button>
-            <div class="flex items-center bg-white border border-slate-200 rounded-lg overflow-hidden">
-              <button id="questionFontDownBtn" type="button" title="Giảm cỡ chữ câu hỏi" class="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">A-</button>
-              <span class="text-slate-300">|</span>
-              <button id="questionFontUpBtn" type="button" title="Tăng cỡ chữ câu hỏi" class="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">A+</button>
-            </div>
             <button id="prevSectionBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 whitespace-nowrap disabled:opacity-40 transition cursor-pointer">
               ← Phần trước
             </button>
@@ -6407,16 +6409,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("leftPassageContainer").style.fontSize = state.passageFontSize + "px";
     });
 
-    // Tăng/giảm cỡ chữ riêng cho khung CÂU HỎI (áp dụng cho cả giao diện Học sinh & Giáo viên)
-    document.getElementById("questionFontUpBtn").addEventListener("click", () => {
-      state.questionFontSize = Math.min(21, state.questionFontSize + 1);
-      document.getElementById("rightQuestionsContainer").style.fontSize = state.questionFontSize + "px";
-    });
-
-    document.getElementById("questionFontDownBtn").addEventListener("click", () => {
-      state.questionFontSize = Math.max(13, state.questionFontSize - 1);
-      document.getElementById("rightQuestionsContainer").style.fontSize = state.questionFontSize + "px";
-    });
+    // (Đã bỏ tính năng tăng/giảm cỡ chữ ở khung CÂU HỎI; cỡ chữ câu hỏi cố định theo state.questionFontSize)
 
     // 7. CÔNG CỤ HIGHLIGHT & NOTE TRÊN TOÀN BỘ ĐỀ BÀI VÀ CÂU HỎI
     // Bảng màu Highlight: "yellow" trùng màu mặc định cũ (tương thích ngược với các highlight đã lưu
@@ -6457,8 +6450,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     let pendingSelectionQuote = "";
     let editingNoteId = null;
 
-    document.addEventListener("mouseup", (e) => {
-      if (highlightToolbar.contains(e.target)) return;
+    // Giữ vùng chọn khi bấm vào thanh công cụ (cảm ứng lẫn chuột) để không bị mất chọn trước khi bấm nút
+    let toolbarTouchedAt = 0;
+    ["pointerdown", "mousedown", "touchstart"].forEach(ev => {
+      highlightToolbar.addEventListener(ev, (e) => { toolbarTouchedAt = Date.now(); if (e.cancelable && ev !== "touchstart") e.preventDefault(); }, { passive: ev === "touchstart" });
+    });
+    const isCoarsePointer = () => !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+
+    function updateSelectionToolbar(e) {
+      if (e && highlightToolbar.contains(e.target)) return;
+      // Vừa chạm vào thanh công cụ: không ẩn/đổi vùng chọn (tránh mất chọn ngay trước khi bấm nút)
+      if (Date.now() - toolbarTouchedAt < 700) return;
       // Cho phép dùng Highlight/Note bất cứ khi nào HS làm đề (isReviewMode=false), VÀ khi GV đang ở
       // chế độ Giảng dạy (isTeachingMode=true) — chỉ chặn ở màn hình "xem lại bài làm" thông thường.
       const canAnnotate = !state.isReviewMode || state.isTeachingMode;
@@ -6492,10 +6494,30 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       const rect = range.getBoundingClientRect();
       highlightToolbar.classList.remove("hidden");
-      const topPos = Math.max(70, rect.top - 46);
-      const leftPos = Math.min(window.innerWidth - 260, Math.max(12, rect.left + rect.width / 2 - 125));
+      const tbW = highlightToolbar.offsetWidth || 260;
+      let topPos;
+      if (isCoarsePointer()) {
+        // Điện thoại: đặt DƯỚI vùng chọn để không đè lên menu Sao chép/Tra cứu của hệ điều hành (hiện phía trên)
+        topPos = Math.min(window.innerHeight - 70, rect.bottom + 16);
+      } else {
+        topPos = Math.max(70, rect.top - 46);
+      }
+      const leftPos = Math.min(window.innerWidth - tbW - 8, Math.max(8, rect.left + rect.width / 2 - tbW / 2));
       highlightToolbar.style.top = topPos + "px";
       highlightToolbar.style.left = leftPos + "px";
+    }
+
+    document.addEventListener("mouseup", (e) => updateSelectionToolbar(e));
+    // Cảm ứng (điện thoại/máy tính bảng): hiện thanh Highlight/Note sau khi bôi đen chữ bằng cách chạm giữ
+    document.addEventListener("touchend", (e) => {
+      if (highlightToolbar.contains(e.target)) return;
+      setTimeout(() => updateSelectionToolbar(null), 350);
+    }, { passive: true });
+    let selChangeTimer = null;
+    document.addEventListener("selectionchange", () => {
+      if (!isCoarsePointer()) return;
+      clearTimeout(selChangeTimer);
+      selChangeTimer = setTimeout(() => updateSelectionToolbar(null), 400);
     });
 
     function wrapRangeWithElement(range, tagName, className, dataset = {}) {
