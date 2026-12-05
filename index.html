@@ -158,6 +158,19 @@
     #toastBox.toast-show { animation: toastIn .22s ease-out; }
     @keyframes toastIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
     .split-divider { display: none; }
+    /* ĐIỆN THOẠI / MÁY TÍNH BẢNG DỌC: Đề bài ở trên, Câu hỏi ở dưới, thanh ngăn cách cố định giữa hai phần,
+       mỗi phần tự cuộn riêng; cả màn hình thi vừa khít khung nhìn (không cuộn cả trang). */
+    @media (max-width: 1023px) {
+      body.exam-fit-mobile { overflow: hidden; }
+      body.exam-fit-mobile #examScreen { overflow: hidden; }
+      body.exam-fit-mobile #splitGrid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 44fr) 10px minmax(0, 56fr); flex: 1 1 0; min-height: 0; overflow: hidden; }
+      body.exam-fit-mobile #splitGrid.no-passage { grid-template-rows: minmax(0, 1fr); }
+      body.exam-fit-mobile #splitGrid > section { min-height: 0 !important; max-height: none !important; height: 100% !important; overflow: hidden; border-bottom: 0 !important; }
+      body.exam-fit-mobile #splitGrid > section > div.sticky { position: static !important; }
+      body.exam-fit-mobile #splitGrid .split-divider { display: flex; align-items: center; justify-content: center; width: auto; height: 10px; cursor: default; background: #94a3b8; pointer-events: none; touch-action: none; }
+      body.exam-fit-mobile #splitGrid .split-divider-grip { width: 44px; height: 3px; background: #f1f5f9; }
+      body.exam-fit-mobile #splitGrid.no-passage .split-divider { display: none !important; }
+    }
     .split-divider-grip { width: 2px; height: 40px; border-radius: 2px; background: #94a3b8; pointer-events: none; }
     @media (min-width: 1024px) {
       .split-divider { display: flex; align-items: center; justify-content: center; width: 8px; cursor: col-resize; background: #e2e8f0; touch-action: none; user-select: none; transition: background .15s; }
@@ -6000,6 +6013,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const desktop = window.innerWidth >= 1024;
       document.body.classList.toggle("teaching-mode", !!state.isTeachingMode && visible);
       document.body.classList.toggle("exam-fit", visible && desktop);
+      document.body.classList.toggle("exam-fit-mobile", visible && !desktop);
+      if (visible && !desktop) {
+        if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
+        const hdrM = document.querySelector("header");
+        const hdrMH = hdrM ? hdrM.getBoundingClientRect().height : 64;
+        const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        examScreen.style.minHeight = "0";
+        examScreen.style.height = Math.max(240, vh - hdrMH) + "px";
+        return;
+      }
       if (!(visible && desktop)) {
         examScreen.style.minHeight = "";
         examScreen.style.height = "";
@@ -6050,6 +6073,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       div.addEventListener("dblclick", () => { saved = 50; apply(50); try { localStorage.setItem(KEY, "50"); } catch (e) {} });
     })();
     window.addEventListener("resize", () => window.fitTeachingLayout());
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", () => window.fitTeachingLayout());
     document.addEventListener("fullscreenchange", () => window.fitTeachingLayout());
     new MutationObserver(() => window.fitTeachingLayout()).observe(examScreen, { attributes: true, attributeFilter: ["class"] });
     if (window.ResizeObserver) { const h = document.querySelector("header"); if (h) new ResizeObserver(() => window.fitTeachingLayout()).observe(h); }
