@@ -3616,6 +3616,24 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     var sessView = "home";   // "home" | "practice" | "teacher"
     var sessTab = "";        // tab đang mở trong Bảng điều khiển
     var RESTORE_VIEW = null;
+
+    // ===== Lịch sử trình duyệt: nút Back / vuốt Back quay về đúng màn hình hoặc thao tác trước đó =====
+    var NAV = { ready: false, restoring: false, key: "", cur: null };
+    function navState(v, tab, fc) { return { mcNav: 1, v: v, tab: tab || "", fc: fc || "" }; }
+    function navKey(s) { return s.v + "|" + (s.tab || "") + "|" + (s.fc || ""); }
+    function navPush(v, tab, fc) {
+      if (!NAV.ready || NAV.restoring) return;
+      const st = navState(v, tab, fc), k = navKey(st);
+      if (k === NAV.key) return;
+      NAV.key = k; NAV.cur = st;
+      try { history.pushState(st, ""); } catch (e) {}
+    }
+    function navReplace(v, tab, fc) {
+      if (!NAV.ready || NAV.restoring) return;
+      const st = navState(v, tab, fc);
+      NAV.key = navKey(st); NAV.cur = st;
+      try { history.replaceState(st, ""); } catch (e) {}
+    }
     function persistSession() {
       try {
         if (!loggedAccount && !isTeacherAuthenticated) { sessionStorage.removeItem(SESSION_KEY); return; }
@@ -4051,6 +4069,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (tab === "manage_teachers") { populateTeacherAccountClassCheckboxes(); renderTeacherAccountsList(); }
       if (tab === "manage_students") renderStudentAccountsUI();
       sessView = "teacher"; sessTab = tab; persistSession();
+      navPush("teacher", tab, tab === "flashcards" ? (window.__fcMode || "list") : "");
     }
 
     function openTeacherDashboard() {
@@ -5113,6 +5132,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       navPracticeBtn.classList.remove("hidden");
       updateHeaderAccountUI();
       sessView = "home"; persistSession();
+      navPush("home");
       startScreen.classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -5130,6 +5150,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       navPracticeBtn.classList.remove("hidden");
       updateHeaderAccountUI();
       sessView = "practice"; persistSession();
+      navPush("practice");
       practiceListScreen.classList.remove("hidden");
       renderHomeExamCatalog();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5426,12 +5447,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       examScreen.classList.remove("hidden");
       examHeaderControls.classList.remove("hidden");
       examHeaderControls.classList.add("flex");
+      navPush("exam");
 
       startTimer();
       renderAll();
     }
 
     document.getElementById("teacherExitPreviewBtn")?.addEventListener("click", () => {
+      if (NAV.cur && NAV.cur.v === "exam") { history.back(); return; }
       clearInterval(state.timerInterval);
       window.closeTeachWhiteboard?.();
       exitExamFullscreen();
@@ -7028,7 +7051,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
     function fcStudyVisible() { return !document.getElementById("fcStudyView")?.classList.contains("hidden"); }
     function fcSetMode(mode) {
-      fcStudy.mode = mode;
+      fcStudy.mode = mode; window.__fcMode = mode;
+      if (document.getElementById("teacherTabFlashcards") && !document.getElementById("teacherTabFlashcards").classList.contains("hidden")) navPush("teacher", "flashcards", mode);
       document.getElementById("fcListView")?.classList.toggle("hidden", mode !== "list");
       document.getElementById("fcStudyView")?.classList.toggle("hidden", mode !== "study");
       const on = "bg-white text-[#1870B8] shadow-xs", off = "text-slate-500 hover:text-slate-800";
@@ -7588,10 +7612,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       navPracticeBtn.classList.remove("hidden");
       updateHeaderAccountUI();
       resultScreen.classList.remove("hidden");
+      // Màn hình kết quả thay thế mục "phòng thi" trong lịch sử: Back từ đây về danh sách đề, không quay lại phòng thi đã nộp
+      if (NAV.cur && NAV.cur.v === "exam") navReplace("result"); else navPush("result");
     }
 
     // Xem lời giải chi tiết song song Đề bài
     document.getElementById("openSplitReviewBtn").addEventListener("click", () => {
+      navPush("review");
       state.isReviewMode = true;
       state.isTeachingMode = false;
       state.reviewFilter = "all";
@@ -7614,7 +7641,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       renderAll();
     });
 
-    document.getElementById("backToSummaryBtn").addEventListener("click", () => {
+    function showResultFromReview() {
       examScreen.classList.add("hidden");
       examHeaderControls.classList.add("hidden");
       examHeaderControls.classList.remove("flex");
@@ -7623,6 +7650,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       navPracticeBtn.classList.remove("hidden");
       updateHeaderAccountUI();
       resultScreen.classList.remove("hidden");
+    }
+    document.getElementById("backToSummaryBtn").addEventListener("click", () => {
+      if (NAV.cur && NAV.cur.v === "review") { history.back(); return; }
+      showResultFromReview();
     });
 
     document.querySelectorAll(".rev-filter-btn").forEach(btn => {
@@ -7736,6 +7767,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       examScreen.classList.remove("hidden");
       examHeaderControls.classList.remove("hidden");
       examHeaderControls.classList.add("flex");
+      navPush("exam");
 
       document.getElementById("headerSubmitBtn").classList.remove("hidden");
       document.getElementById("backToSummaryBtn").classList.add("hidden");
@@ -9155,6 +9187,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       examScreen.classList.remove("hidden");
       examHeaderControls.classList.remove("hidden");
       examHeaderControls.classList.add("flex");
+      navPush("exam");
 
       clearInterval(state.timerInterval);
       const timerDisplay = document.getElementById("timerDisplay");
@@ -9193,6 +9226,50 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
       } catch (e) { console.warn("Không khôi phục được màn hình:", e); }
     }
+
+    // Khởi tạo lịch sử trình duyệt cho màn hình hiện tại và xử lý nút Back/Forward
+    NAV.ready = true;
+    navReplace(sessView || "home", sessTab || "", (sessView === "teacher" && sessTab === "flashcards") ? (window.__fcMode || "list") : "");
+    window.addEventListener("popstate", (e) => {
+      const st = (e.state && e.state.mcNav) ? e.state : navState("home");
+      const examOpen = !examScreen.classList.contains("hidden");
+      const inProgress = examOpen && !state.isSubmitted && !state.isReviewMode && state.examMode !== "teacher_preview" && !hasTeacherOrAdminAccess();
+      if (inProgress) {
+        // Đang làm bài: Back không được thoát phòng thi. Giữ nguyên màn hình, bù lại mục lịch sử vừa lùi.
+        try { history.pushState(NAV.cur || navState("exam"), ""); } catch (err) {}
+        showToast("Bạn đang trong giờ làm bài. Hãy nhấn Nộp bài để kết thúc phiên thi.", "error");
+        return;
+      }
+      NAV.restoring = true;
+      try {
+        if (st.v === "result" && examOpen && state.isSubmitted) {
+          showResultFromReview();
+        } else if (st.v === "review" && !resultScreen.classList.contains("hidden")) {
+          document.getElementById("openSplitReviewBtn").click();
+        } else if (st.v === "result" && !resultScreen.classList.contains("hidden")) {
+          /* đã ở màn hình kết quả */
+        } else {
+          if (examOpen) {
+            clearInterval(state.timerInterval);
+            window.closeTeachWhiteboard?.();
+            exitExamFullscreen();
+            hideAllMainScreens();
+          }
+          if (st.v === "teacher" && hasTeacherOrAdminAccess()) {
+            openTeacherDashboard();
+            if (st.tab) setTeacherActiveTab(st.tab);
+            if (st.tab === "flashcards") fcSetMode(st.fc === "study" ? "study" : "list");
+          } else if (st.v === "practice" || st.v === "result" || st.v === "review" || (st.v === "exam" && !hasTeacherOrAdminAccess())) {
+            showPracticeListPage();
+          } else if (st.v === "exam") {
+            openTeacherDashboard();
+          } else {
+            showHomeScreen();
+          }
+        }
+      } catch (err) { console.warn("Lỗi khi quay lại:", err); }
+      finally { NAV.restoring = false; NAV.key = navKey(st); NAV.cur = st; }
+    });
 
     // =========================================================================
     // 9C. BẢNG THỐNG KÊ KẾT QUẢ HỌC SINH & CHI TIẾT BÀI LÀM (CỔNG GIÁO VIÊN)
