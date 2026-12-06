@@ -1629,87 +1629,165 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       </div>
     </div>
 
+    <style id="acctStyles">
+      .acct-card{background:#fff;border:1px solid #E2E8F0;border-radius:24px;padding:22px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+      .acct-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+      .acct-title{font-weight:800;font-size:17px;color:#0F172A;margin:0}
+      .acct-sub{font-size:12px;color:#64748B;margin-top:2px;line-height:1.45}
+      .acct-tools{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
+      .acct-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+      .acct-stat{display:flex;align-items:baseline;gap:6px;padding:8px 14px;border-radius:14px;background:#F1F5F9}
+      .acct-stat b{font-size:18px;color:#0F172A;font-weight:800}
+      .acct-stat span{font-size:11px;font-weight:700;color:#64748B}
+      .acct-search{position:relative}
+      .acct-search svg{position:absolute;left:10px;top:11px;width:15px;height:15px;color:#94A3B8}
+      .acct-input{padding:9px 12px 9px 32px;border:1px solid #CBD5E1;border-radius:12px;font-size:13px;min-width:230px;outline:none;background:#fff;font-weight:500;color:#0F172A}
+      .acct-input:focus,.acct-select:focus{border-color:#1870B8;box-shadow:0 0 0 3px #DBEAFE}
+      .acct-select{padding:9px 12px;border:1px solid #CBD5E1;border-radius:12px;font-size:13px;font-weight:700;color:#334155;background:#fff;outline:none;cursor:pointer}
+      .acct-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:12px;border:0;font-size:13px;font-weight:800;cursor:pointer;color:#fff;background:#C62026}
+      .acct-btn:hover{background:#A3181D}
+      .acct-btn.ghost{background:#fff;color:#334155;border:1px solid #CBD5E1;font-weight:700}
+      .acct-btn.ghost:hover{background:#F1F5F9}
+      .acct-form{margin-top:16px;padding:18px;border-radius:18px;background:#FEF2F2;border:1px solid #FECACA}
+      .acct-form label.lb{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px}
+      .acct-form .fld{width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;font-size:13px;font-weight:600;background:#fff;outline:none}
+      .acct-form .fld:focus{border-color:#1870B8}
+      .acct-form-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+      .acct-table{border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;margin-top:16px;background:#fff}
+      .acct-th,.acct-row{display:grid;gap:14px;align-items:center;padding:12px 16px}
+      .acct-th{background:#F8FAFC;font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:.04em}
+      .acct-row{border-top:1px solid #F1F5F9;font-size:13px;color:#334155}
+      .acct-row:hover{background:#F8FAFC}
+      .cols-t{grid-template-columns:minmax(0,2.3fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,2fr) minmax(0,1.8fr) 116px}
+      .cols-s{grid-template-columns:36px minmax(0,2.3fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,2.2fr) 116px}
+      .acct-name{display:flex;align-items:center;gap:10px;min-width:0}
+      .acct-name b{display:block;color:#0F172A;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .acct-muted{font-size:11px;color:#94A3B8;font-weight:600}
+      .acct-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex:none}
+      .acct-user{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:#0F172A;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .acct-pw{display:flex;align-items:center;gap:6px}
+      .acct-pw code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;color:#0F172A;letter-spacing:.04em}
+      .acct-eye{border:0;background:#F1F5F9;border-radius:8px;width:28px;height:28px;cursor:pointer;color:#64748B;font-size:13px}
+      .acct-eye:hover{background:#E2E8F0;color:#0F172A}
+      .acct-chips{display:flex;flex-wrap:wrap;gap:4px}
+      .acct-chip{padding:3px 9px;border-radius:999px;background:#DBEAFE;color:#1D4ED8;font-size:11px;font-weight:800}
+      .acct-chip.none{background:#FEF3C7;color:#B45309}
+      .acct-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+      .acct-badge.ok{background:#DCFCE7;color:#15803D}
+      .acct-badge.idle{background:#F1F5F9;color:#64748B}
+      .acct-actions{display:flex;gap:6px;justify-content:flex-end}
+      .acct-ic{width:34px;height:34px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;color:#64748B;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px}
+      .acct-ic:hover{background:#EFF6FF;color:#1870B8;border-color:#BFDBFE}
+      .acct-ic.del:hover{background:#FEF2F2;color:#C62026;border-color:#FECACA}
+      .acct-class{margin-top:14px;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff}
+      .acct-class-head{width:100%;display:flex;align-items:center;gap:10px;padding:13px 16px;background:#F8FAFC;border:0;cursor:pointer;text-align:left}
+      .acct-class-head:hover{background:#F1F5F9}
+      .acct-class-name{padding:4px 12px;border-radius:10px;background:#1870B8;color:#fff;font-weight:800;font-size:13px}
+      .acct-chev{margin-left:auto;color:#64748B;font-size:12px;transition:transform .15s}
+      .acct-class.open .acct-chev{transform:rotate(180deg)}
+      .acct-class .acct-body{display:none}
+      .acct-class.open .acct-body{display:block}
+      .acct-empty{padding:34px 16px;text-align:center;color:#94A3B8;font-size:13px;font-weight:600}
+      @media (max-width:860px){
+        .acct-card{padding:16px}
+        .acct-tools{margin-left:0;width:100%}
+        .acct-input{min-width:0;width:100%}
+        .acct-search{flex:1 1 100%}
+        .acct-form-grid{grid-template-columns:1fr}
+        .acct-th{display:none}
+        .acct-row{grid-template-columns:1fr !important;gap:8px;padding:14px}
+        .acct-cell[data-label]::before{content:attr(data-label);display:block;font-size:10px;font-weight:800;color:#94A3B8;text-transform:uppercase;margin-bottom:2px}
+        .acct-stt{display:none}
+        .acct-actions{justify-content:flex-start}
+      }
+    </style>
+
     <!-- TAB 5: QUẢN LÝ TÀI KHOẢN GIÁO VIÊN (CHỈ QUẢN LÝ) -->
-    <div id="teacherTabManageTeachers" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-5 space-y-5">
-          <div id="teacherAccountsAdminBox" class="bg-white rounded-3xl border-2 border-[#C62026]/30 p-5 sm:p-6 shadow-xs space-y-4">
-            <div class="pb-3 border-b border-slate-200">
-              <span class="px-2.5 py-0.5 rounded-md bg-[#C62026] text-white text-[10px] font-extrabold uppercase">Chỉ Quản lý</span>
-              <h3 class="font-extrabold text-base text-slate-900 mt-1">Cấp Tài Khoản Giáo Viên</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Giáo viên chỉ thấy &amp; quản lý được các lớp bạn gán bên dưới.</p>
+    <div id="teacherTabManageTeachers" class="hidden">
+      <div class="acct-card">
+        <div class="acct-top">
+          <div>
+            <h3 class="acct-title">Tài khoản Giáo viên</h3>
+            <p class="acct-sub">Giáo viên chỉ thấy và quản lý được các lớp bạn gán cho họ.</p>
+          </div>
+          <div class="acct-tools">
+            <div class="acct-search">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              <input type="text" id="teacherAccountSearchInput" placeholder="Tìm theo tên hoặc tài khoản..." class="acct-input">
             </div>
-            <form id="createTeacherAccountForm" class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Họ tên Giáo viên <span class="text-[#C62026]">*</span></label>
-                <input type="text" id="newTeacherNameInput" required="" placeholder="VD: Nguyễn Thị Lan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1870B8] outline-none text-sm font-semibold">
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Ngày sinh <span class="text-[#C62026]">*</span></label>
-                  <input type="date" id="newTeacherDobInput" required="" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1870B8] outline-none text-sm font-semibold">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Giới tính <span class="text-[#C62026]">*</span></label>
-                  <select id="newTeacherGenderInput" required="" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1870B8] outline-none text-sm font-semibold bg-white">
-                    <option value="">-- Chọn --</option>
-                    <option value="Nam">Nam</option>
-                    <option value="Nữ">Nữ</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Phụ trách lớp <span class="text-[#C62026]">*</span></label>
-                <div id="newTeacherClassCheckboxes" class="flex flex-wrap gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-400">
-                  Chưa có lớp nào — hãy sang tab "Tạo lớp" trước.
-                </div>
-              </div>
-              <button type="submit" class="w-full py-3 rounded-xl bg-[#C62026] hover:bg-[#A3181D] text-white font-extrabold text-xs sm:text-sm shadow-xs cursor-pointer">
-                + Cấp tài khoản Giáo viên
-              </button>
-            </form>
+            <button type="button" id="toggleTeacherFormBtn" class="acct-btn">＋ Cấp tài khoản mới</button>
           </div>
         </div>
+        <div id="teacherStatsBar" class="acct-stats"></div>
 
-        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-            <div>
-              <h3 class="font-extrabold text-base text-slate-900">Danh Sách Tài Khoản Giáo Viên</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Lớp phụ trách, lần đăng nhập gần nhất và số bài nộp của các lớp đó.</p>
+        <div id="teacherAccountsAdminBox" class="acct-form hidden">
+          <div style="font-weight:800;color:#991B1B;margin-bottom:12px;font-size:14px">Cấp tài khoản Giáo viên mới <span style="font-size:11px;font-weight:700;color:#B91C1C;background:#fff;border:1px solid #FECACA;border-radius:999px;padding:2px 8px;margin-left:6px">Chỉ Quản lý</span></div>
+          <form id="createTeacherAccountForm">
+            <div class="acct-form-grid">
+              <div>
+                <label class="lb">Họ tên Giáo viên <span style="color:#C62026">*</span></label>
+                <input type="text" id="newTeacherNameInput" required="" placeholder="VD: Nguyễn Thị Lan" class="fld">
+              </div>
+              <div>
+                <label class="lb">Ngày sinh <span style="color:#C62026">*</span></label>
+                <input type="date" id="newTeacherDobInput" required="" class="fld">
+              </div>
+              <div>
+                <label class="lb">Giới tính <span style="color:#C62026">*</span></label>
+                <select id="newTeacherGenderInput" required="" class="fld">
+                  <option value="">-- Chọn --</option>
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                </select>
+              </div>
             </div>
-            <div class="relative">
-              <input type="text" id="teacherAccountSearchInput" placeholder="Tìm tên/tài khoản Giáo viên..." class="pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-800 outline-none focus:border-[#1870B8] w-48 sm:w-64">
-              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-              </svg>
+            <div style="margin-top:12px">
+              <label class="lb">Phụ trách lớp <span style="color:#C62026">*</span></label>
+              <div id="newTeacherClassCheckboxes" class="flex flex-wrap gap-2 p-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-400">
+                Chưa có lớp nào — hãy sang tab "Tạo lớp" trước.
+              </div>
             </div>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+              <button type="submit" class="acct-btn">Cấp tài khoản</button>
+              <button type="button" id="cancelTeacherFormBtn" class="acct-btn ghost">Hủy</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="acct-table">
+          <div class="acct-th cols-t">
+            <div>Giáo viên</div><div>Tài khoản</div><div>Mật khẩu</div><div>Lớp phụ trách</div><div>Hoạt động</div><div style="text-align:right">Thao tác</div>
           </div>
-          <div id="teacherAccountsList" class="space-y-2"></div>
+          <div id="teacherAccountsList"></div>
         </div>
       </div>
     </div>
 
     <!-- TAB 6: QUẢN LÝ TÀI KHOẢN HỌC SINH (CHỈ QUẢN LÝ) -->
-    <div id="teacherTabManageStudents" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+    <div id="teacherTabManageStudents" class="hidden">
+      <div class="acct-card">
+        <div class="acct-top">
           <div>
-            <h3 class="font-extrabold text-base text-slate-900">Danh Sách Tài Khoản Học Sinh</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Lần đăng nhập gần nhất, số đề đã làm và điểm số của từng học sinh. Để thêm học sinh mới, dùng tab "Tạo lớp".</p>
+            <h3 class="acct-title">Tài khoản Học sinh</h3>
+            <p class="acct-sub">Xem tài khoản, lần đăng nhập gần nhất và kết quả làm đề của từng học sinh. Để thêm học sinh mới, dùng tab "Tạo lớp".</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="rosterFilterClassSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none focus:border-[#1870B8]"><option value="ALL">Tất cả các lớp</option></select>
-            <div class="relative">
-              <input type="text" id="studentAccountSearchInput" placeholder="Tìm tên/tài khoản Học sinh..." class="pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-800 outline-none focus:border-[#1870B8] w-48 sm:w-64">
-              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-              </svg>
+          <div class="acct-tools">
+            <select id="rosterFilterClassSelect" class="acct-select"><option value="ALL">Tất cả các lớp</option></select>
+            <div class="acct-search">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              <input type="text" id="studentAccountSearchInput" placeholder="Tìm theo tên hoặc tài khoản..." class="acct-input">
             </div>
           </div>
         </div>
-        <div id="managedClassesAndStudentsList" class="space-y-4"></div>
+        <div id="studentStatsBar" class="acct-stats"></div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button type="button" id="acctExpandAllBtn" class="acct-btn ghost" style="padding:6px 12px;font-size:12px">Mở tất cả lớp</button>
+          <button type="button" id="acctCollapseAllBtn" class="acct-btn ghost" style="padding:6px 12px;font-size:12px">Thu gọn tất cả</button>
+        </div>
+        <div id="managedClassesAndStudentsList"></div>
       </div>
     </div>
+
   </main>
 
   <!-- MODAL CHỈNH SỬA TÀI KHOẢN HỌC SINH / GIÁO VIÊN -->
@@ -3934,6 +4012,50 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
 
     // TAB "Quản lý tài khoản Học sinh": danh sách theo lớp, có tìm kiếm + hoạt động
+    // ===== Giao diện danh sách tài khoản (Giáo viên / Học sinh) =====
+    const ACCT_COLORS = ["#1870B8", "#C62026", "#059669", "#7C3AED", "#D97706", "#0891B2", "#DB2777", "#475569"];
+    function acctAvatar(name) {
+      const t = String(name || "?").trim();
+      const ch = (t.split(/\s+/).pop() || "?").charAt(0).toUpperCase();
+      let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      return `<span class="acct-avatar" style="background:${ACCT_COLORS[h % ACCT_COLORS.length]}">${escHtml(ch)}</span>`;
+    }
+    function acctPwCell(pw) {
+      if (!pw) return `<span class="acct-muted">—</span>`;
+      return `<div class="acct-pw"><code data-pw="${escHtml(pw)}" data-shown="0">••••••••</code><button type="button" class="acct-eye" onclick="toggleAcctPw(this)" title="Hiện / ẩn mật khẩu" aria-label="Hiện / ẩn mật khẩu">👁</button></div>`;
+    }
+    window.toggleAcctPw = function(btn) {
+      const code = btn.previousElementSibling;
+      if (!code) return;
+      const shown = code.dataset.shown === "1";
+      code.textContent = shown ? "••••••••" : code.dataset.pw;
+      code.dataset.shown = shown ? "0" : "1";
+      btn.textContent = shown ? "👁" : "🙈";
+    };
+    const ACCT_SVG_EDIT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    const ACCT_SVG_COPY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const ACCT_SVG_DEL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+    function acctJsArg(v) { return JSON.stringify(String(v == null ? "" : v)).replace(/"/g, "&quot;"); }
+    function acctActionsHtml(type, a) {
+      const del = type === "student"
+        ? `removeStudentFromRoster(${acctJsArg(a.id)})`
+        : `if(confirm('Xóa tài khoản giáo viên này?')){window.deleteTeacherAccount(${acctJsArg(a.id)}); showToast('Đã xóa tài khoản giáo viên.')}`;
+      return `<div class="acct-actions">
+        <button type="button" class="acct-ic" onclick="openEditAccountModal('${type}', ${acctJsArg(a.id)})" title="Chỉnh sửa" aria-label="Chỉnh sửa">${ACCT_SVG_EDIT}</button>
+        <button type="button" class="acct-ic" onclick="copyAccountCredential(${acctJsArg(a.name)}, ${acctJsArg(a.username)}, ${acctJsArg(a.password || "")})" title="Sao chép tài khoản và mật khẩu" aria-label="Sao chép">${ACCT_SVG_COPY}</button>
+        <button type="button" class="acct-ic del" onclick="${del}" title="Xóa" aria-label="Xóa">${ACCT_SVG_DEL}</button>
+      </div>`;
+    }
+    var acctOpenClasses = new Set(), acctOpenInit = false, acctLastFilter = "ALL";
+    window.toggleAcctClass = function(id) {
+      if (acctOpenClasses.has(id)) acctOpenClasses.delete(id); else acctOpenClasses.add(id);
+      renderStudentAccountsUI();
+    };
+    document.getElementById("acctExpandAllBtn")?.addEventListener("click", () => {
+      window.allClassesList.forEach(c => acctOpenClasses.add(c.id)); renderStudentAccountsUI();
+    });
+    document.getElementById("acctCollapseAllBtn")?.addEventListener("click", () => { acctOpenClasses.clear(); renderStudentAccountsUI(); });
+
     function renderStudentAccountsUI() {
       updateRosterBadge();
       const filterSelect = document.getElementById("rosterFilterClassSelect");
@@ -3954,6 +4076,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       if (!listContainer) return;
       const activeFilter = filterSelect ? filterSelect.value : "ALL";
+      if (activeFilter !== acctLastFilter) { if (activeFilter !== "ALL") acctOpenClasses.add(activeFilter); acctLastFilter = activeFilter; }
+      // Lần đầu: ít lớp thì mở sẵn tất cả, nhiều lớp thì thu gọn để không rối
+      if (!acctOpenInit && visibleClassesAll.length) { if (visibleClassesAll.length <= 3) visibleClassesAll.forEach(c => acctOpenClasses.add(c.id)); acctOpenInit = true; }
       const visibleClasses = activeFilter === "ALL"
         ? visibleClassesAll
         : visibleClassesAll.filter(c => c.id === activeFilter);
@@ -3962,51 +4087,56 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         .filter(s => s.classId === classId)
         .filter(s => !keyword || s.name.toLowerCase().includes(keyword) || (s.username || "").toLowerCase().includes(keyword));
 
+      // Thanh thống kê nhanh
+      const statsEl = document.getElementById("studentStatsBar");
+      if (statsEl) {
+        const allStu = window.allStudentsList.filter(s => visibleClassesAll.some(c => c.id === s.classId));
+        const done = allStu.filter(s => getStudentActivityStats(s).examCount > 0).length;
+        statsEl.innerHTML = `<div class="acct-stat"><b>${allStu.length}</b><span>học sinh</span></div>
+          <div class="acct-stat"><b>${visibleClassesAll.length}</b><span>lớp</span></div>
+          <div class="acct-stat"><b>${done}</b><span>đã làm đề</span></div>
+          <div class="acct-stat"><b>${allStu.length - done}</b><span>chưa làm đề nào</span></div>`;
+      }
+
       if (visibleClasses.length === 0) {
-        listContainer.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Chưa có lớp học nào được gán cho bạn. Liên hệ Quản lý để được thêm lớp.</div>`;
+        listContainer.innerHTML = `<div class="acct-empty">Chưa có lớp học nào. Hãy tạo lớp ở tab "Tạo lớp".</div>`;
         return;
       }
 
       listContainer.innerHTML = visibleClasses.map(cls => {
         const students = studentsOf(cls.id);
+        const isOpen = acctOpenClasses.has(cls.id) || !!keyword;
+        const doneCount = students.filter(s => getStudentActivityStats(s).examCount > 0).length;
+        const rows = students.map((st, sIdx) => {
+          const act = getStudentActivityStats(st);
+          const actHtml = act.examCount === 0
+            ? `<span class="acct-badge idle">Chưa làm đề nào</span>`
+            : `<span class="acct-badge ok">${act.examCount} đề</span> <span class="acct-muted">TB ${act.avgScore.toFixed(2)} • Gần nhất ${act.latestScore.toFixed(2)}</span>`;
+          const sub = [st.gender, st.dob ? `Sinh ${st.dob}` : ""].filter(Boolean).join(" • ");
+          return `
+          <div class="acct-row cols-s">
+            <div class="acct-stt acct-muted">${sIdx + 1}</div>
+            <div class="acct-cell acct-name">${acctAvatar(st.name)}<div style="min-width:0"><b>${escHtml(st.name)}</b>${sub ? `<span class="acct-muted">${escHtml(sub)}</span>` : ""}</div></div>
+            <div class="acct-cell" data-label="Tài khoản"><div class="acct-user">${escHtml(st.username || "")}</div></div>
+            <div class="acct-cell" data-label="Mật khẩu">${acctPwCell(st.password)}</div>
+            <div class="acct-cell" data-label="Hoạt động">${actHtml}<div class="acct-muted" style="margin-top:3px">Đăng nhập: ${formatLastLogin(st.lastLoginAt)}</div></div>
+            <div class="acct-cell">${acctActionsHtml("student", st)}</div>
+          </div>`;
+        }).join("");
         return `
-        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-[#1870B8] text-white text-xs font-extrabold">Lớp ${cls.className}</span>
-              <span class="text-xs font-bold text-slate-600">Sĩ số: ${students.length} học sinh</span>
-            </div>
+        <div class="acct-class ${isOpen ? "open" : ""}">
+          <button type="button" class="acct-class-head" onclick="toggleAcctClass('${cls.id}')">
+            <span class="acct-class-name">Lớp ${escHtml(cls.className)}</span>
+            <span style="font-weight:800;font-size:13px;color:#334155">${students.length} học sinh</span>
+            <span class="acct-muted">${doneCount} đã làm đề</span>
+            <span class="acct-chev">▼</span>
+          </button>
+          <div class="acct-body">
+            ${students.length === 0
+              ? `<div class="acct-empty">Không có học sinh nào phù hợp trong lớp này.</div>`
+              : `<div class="acct-th cols-s"><div>#</div><div>Học sinh</div><div>Tài khoản</div><div>Mật khẩu</div><div>Hoạt động</div><div style="text-align:right">Thao tác</div></div>${rows}`}
           </div>
-          ${students.length === 0 ? `
-            <p class="text-xs text-slate-400 italic">Không có học sinh nào phù hợp trong lớp này.</p>
-          ` : `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${students.map((st, sIdx) => {
-                const act = getStudentActivityStats(st);
-                const scoreText = act.examCount === 0
-                  ? "Chưa làm đề nào"
-                  : `${act.examCount} đề &bull; TB ${act.avgScore.toFixed(2)} &bull; Gần nhất ${act.latestScore.toFixed(2)}`;
-                return `
-                <div class="px-3 py-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
-                  <div class="min-w-0">
-                    <span class="font-bold text-slate-800">${sIdx + 1}. ${st.name}</span>
-                    <span class="block text-[10px] text-slate-500">Tài khoản: <b>${st.username}</b> &bull; Mật khẩu: <b class="font-mono">${st.password || "—"}</b></span>
-                    ${(st.dob || st.gender) ? `<span class="block text-[10px] text-slate-400">${st.dob ? `Sinh ${st.dob}` : ""}${st.dob && st.gender ? " &bull; " : ""}${st.gender || ""}</span>` : ""}
-                    <span class="block text-[10px] text-slate-400 mt-0.5">Đăng nhập gần nhất: ${formatLastLogin(st.lastLoginAt)}</span>
-                    <span class="block text-[10px] text-slate-400">${scoreText}</span>
-                  </div>
-                  <div class="flex flex-col items-end gap-1 shrink-0">
-                    <button type="button" onclick="openEditAccountModal('student', '${st.id}')" class="text-slate-400 hover:text-emerald-600 font-bold cursor-pointer" title="Chỉnh sửa tài khoản">✎</button>
-                    <button type="button" onclick="copyAccountCredential('${st.name.replace(/'/g, "\\'")}', '${st.username}', '${st.password || ""}')" class="text-slate-400 hover:text-[#1870B8] font-bold cursor-pointer" title="Sao chép tài khoản">⧉</button>
-                    <button type="button" onclick="removeStudentFromRoster('${st.id}')" class="text-slate-400 hover:text-[#C62026] font-bold cursor-pointer" title="Xóa học sinh">✕</button>
-                  </div>
-                </div>
-              `;
-              }).join("")}
-            </div>
-          `}
-        </div>
-      `;
+        </div>`;
       }).join("");
     }
 
@@ -5021,39 +5151,53 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const box = document.getElementById("teacherAccountsList");
       if (!box) return;
       const keyword = (document.getElementById("teacherAccountSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = window.allTeachersList.filter(t =>
+      const all = window.allTeachersList || [];
+      const filtered = all.filter(t =>
         !keyword || t.name.toLowerCase().includes(keyword) || (t.username || "").toLowerCase().includes(keyword)
       );
-      if (window.allTeachersList.length === 0) {
-        box.innerHTML = `<p class="text-xs text-slate-400 italic">Chưa cấp tài khoản Giáo viên nào.</p>`;
+      // Thanh thống kê nhanh
+      const statsEl = document.getElementById("teacherStatsBar");
+      if (statsEl) {
+        const classSet = new Set(); all.forEach(t => (t.classIds || []).forEach(id => classSet.add(id)));
+        const noClass = all.filter(t => !(t.classIds || []).length).length;
+        statsEl.innerHTML = `<div class="acct-stat"><b>${all.length}</b><span>giáo viên</span></div>
+          <div class="acct-stat"><b>${classSet.size}</b><span>lớp đã phân công</span></div>` +
+          (noClass ? `<div class="acct-stat" style="background:#FEF3C7"><b style="color:#B45309">${noClass}</b><span style="color:#B45309">chưa được gán lớp</span></div>` : "");
+      }
+      if (all.length === 0) {
+        box.innerHTML = `<div class="acct-empty">Chưa cấp tài khoản Giáo viên nào.<br>Bấm <b>＋ Cấp tài khoản mới</b> ở góc phải phía trên để bắt đầu.</div>`;
         return;
       }
       if (filtered.length === 0) {
-        box.innerHTML = `<p class="text-xs text-slate-400 italic">Không tìm thấy Giáo viên phù hợp.</p>`;
+        box.innerHTML = `<div class="acct-empty">Không tìm thấy Giáo viên phù hợp.</div>`;
         return;
       }
       box.innerHTML = filtered.map(t => {
-        const classNames = (t.classIds || [])
+        const names = (t.classIds || [])
           .map(cid => window.allClassesList.find(c => c.id === cid)?.className)
-          .filter(Boolean).join(", ") || "(chưa gán lớp)";
+          .filter(Boolean);
+        const chips = names.length
+          ? names.map(n => `<span class="acct-chip">${escHtml(n)}</span>`).join("")
+          : `<span class="acct-chip none">Chưa gán lớp</span>`;
         const act = getTeacherActivityStats(t);
+        const sub = [t.gender, t.dob ? `Sinh ${t.dob}` : ""].filter(Boolean).join(" • ");
         return `
-          <div class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs space-y-0.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">${t.name}</span>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="openEditAccountModal('teacher', '${t.id}')" class="text-slate-400 hover:text-emerald-600 font-bold cursor-pointer" title="Chỉnh sửa tài khoản">✎</button>
-                <button type="button" onclick="copyAccountCredential('${t.name.replace(/'/g, "\\'")}', '${t.username}', '${t.password || ""}')" class="text-slate-400 hover:text-[#1870B8] font-bold cursor-pointer" title="Sao chép tài khoản">⧉</button>
-                <button type="button" onclick="window.deleteTeacherAccount('${t.id}'); showToast('Đã xóa tài khoản giáo viên.')" class="text-slate-400 hover:text-[#C62026] font-bold cursor-pointer" title="Xóa giáo viên">✕</button>
-              </div>
-            </div>
-            <div class="text-slate-500">Tài khoản: <b>${t.username}</b> &bull; Mật khẩu: <b class="font-mono">${t.password || "—"}</b> &bull; Lớp: ${classNames}</div>
-            ${(t.dob || t.gender) ? `<div class="text-[10px] text-slate-400">${t.dob ? `Sinh ${t.dob}` : ""}${t.dob && t.gender ? " &bull; " : ""}${t.gender || ""}</div>` : ""}
-            <div class="text-[10px] text-slate-400">Đăng nhập gần nhất: ${formatLastLogin(t.lastLoginAt)} &bull; ${act.classCount} lớp &bull; ${act.submissionCount} bài nộp</div>
-          </div>
-        `;
+          <div class="acct-row cols-t">
+            <div class="acct-cell acct-name">${acctAvatar(t.name)}<div style="min-width:0"><b>${escHtml(t.name)}</b>${sub ? `<span class="acct-muted">${escHtml(sub)}</span>` : ""}</div></div>
+            <div class="acct-cell" data-label="Tài khoản"><div class="acct-user">${escHtml(t.username || "")}</div></div>
+            <div class="acct-cell" data-label="Mật khẩu">${acctPwCell(t.password)}</div>
+            <div class="acct-cell" data-label="Lớp phụ trách"><div class="acct-chips">${chips}</div></div>
+            <div class="acct-cell" data-label="Hoạt động"><span class="acct-badge ${act.submissionCount ? "ok" : "idle"}">${act.submissionCount} bài nộp</span><div class="acct-muted" style="margin-top:3px">Đăng nhập: ${formatLastLogin(t.lastLoginAt)}</div></div>
+            <div class="acct-cell">${acctActionsHtml("teacher", t)}</div>
+          </div>`;
       }).join("");
     }
+    document.getElementById("toggleTeacherFormBtn")?.addEventListener("click", () => {
+      const f = document.getElementById("teacherAccountsAdminBox");
+      f?.classList.toggle("hidden");
+      if (f && !f.classList.contains("hidden")) { try { populateTeacherAccountClassCheckboxes(); } catch (e) {} document.getElementById("newTeacherNameInput")?.focus(); }
+    });
+    document.getElementById("cancelTeacherFormBtn")?.addEventListener("click", () => document.getElementById("teacherAccountsAdminBox")?.classList.add("hidden"));
 
     window.onTeacherAccountsChanged = function() {
       renderTeacherAccountsList();
@@ -5095,6 +5239,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("newTeacherDobInput").value = "";
       document.getElementById("newTeacherGenderInput").value = "";
       document.querySelectorAll("#newTeacherClassCheckboxes input:checked").forEach(i => i.checked = false);
+      document.getElementById("teacherAccountsAdminBox")?.classList.add("hidden");
       showNewCredentialsPanel("Tài khoản Giáo viên mới", [{ name, ...cred }]);
       showToast(`Đã cấp tài khoản Giáo viên cho ${name}!`);
     });
