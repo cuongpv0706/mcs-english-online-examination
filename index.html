@@ -735,6 +735,7 @@
                   Số lần rời tab: 0
                 </span>
               </div>
+              <div id="resSubmitStatus" class="hidden" role="status" aria-live="polite"></div>
             </div>
           </div>
 
@@ -2125,7 +2126,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         ref,
         (snapshot) => {
           const list = [];
-          snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+          snapshot.forEach((docSnap) => list.push(name === "exam_submissions"
+            ? { ...docSnap.data(), id: docSnap.id }
+            : { id: docSnap.id, ...docSnap.data() }));
           if (sortFn) list.sort(sortFn);
           window[targetArrayKey] = list;
           const badge = document.getElementById("cloudSyncBadge");
@@ -2194,6 +2197,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         // đã có sẵn bản thuần cục bộ ở script bên dưới, để trang luôn dùng được ngay cả khi
         // không tải được Firebase) thành bản có đồng bộ lên Firestore.
         upgradeToCloudFunctions();
+        // Gửi bù các bài nộp còn lưu tạm trên máy này (nếu có)
+        if (typeof window.flushPendingSubmissions === "function") window.flushPendingSubmissions();
       } catch (e) {
         console.warn("Chế độ đồng bộ ngoại tuyến:", e);
       }
@@ -2236,14 +2241,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       };
 
       // ---- Bài nộp của học sinh ----
-      window.saveSubmissionToCloud = async function(record) {
-        window.allSubmissionsList = [record, ...window.allSubmissionsList];
-        if (typeof window.refreshTeacherDashboard === "function") window.refreshTeacherDashboard();
-        try { await addDoc(collection(db, "exam_submissions"), record); }
-        catch (err) { console.warn("Không thể ghi lên cloud:", err); }
+      // Gửi 1 bài nộp lên Firestore. Dùng setDoc với id cố định nên gửi lại nhiều lần cũng
+      // KHÔNG tạo bản trùng. Ném lỗi lên để hàng đợi phía dưới giữ bài lại và gửi lại sau.
+      window.uploadSubmissionDoc = async function(record) {
+        const clean = JSON.parse(JSON.stringify(record));
+        await setDoc(doc(db, "exam_submissions", clean.id), clean);
       };
 
       window.deleteSubmissionRecord = async function(recordId) {
+        if (typeof window.dropPendingSubmission === "function") window.dropPendingSubmission(recordId);
         window.allSubmissionsList = window.allSubmissionsList.filter(r => r.id !== recordId);
         if (typeof window.refreshTeacherDashboard === "function") window.refreshTeacherDashboard();
         if (!recordId || recordId.startsWith("local_")) return;
@@ -2448,11 +2454,151 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function makeLocalId() { return "local_" + Date.now() + Math.random().toString(36).slice(2, 6); }
 
-    window.saveSubmissionToCloud = window.saveSubmissionToCloud || function(record) {
-      window.allSubmissionsList = [record, ...window.allSubmissionsList];
+    // ===== Nộp bài an toàn: lưu tạm trên máy TRƯỚC, gửi lên hệ thống SAU, lỗi thì tự gửi lại =====
+    // Mỗi bài nộp được ghi vào localStorage trước khi gửi; chỉ xóa khỏi hàng đợi khi hệ thống xác nhận
+    // đã lưu. Nếu mất mạng / hết hạn mức Firebase / đóng tab giữa chừng, lần mở trang sau (trên cùng
+    // máy) sẽ tự gửi bù. Id bài cố định nên gửi lại không tạo bản trùng.
+    const PENDING_SUB_KEY = "mcs_pending_submissions_v1";
+    function readPendingSubs() {
+      try { const v = JSON.parse(localStorage.getItem(PENDING_SUB_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+      catch (e) { return []; }
+    }
+    function writePendingSubs(list) {
+      try { localStorage.setItem(PENDING_SUB_KEY, JSON.stringify(list)); return true; }
+      catch (e) { console.warn("Không lưu tạm được bài nộp trên máy:", e); return false; }
+    }
+    function queuePendingSub(record) {
+      const list = readPendingSubs().filter(r => r.id !== record.id);
+      list.push(record);
+      return writePendingSubs(list);
+    }
+    function dropPendingSub(id) {
+      const list = readPendingSubs();
+      if (list.some(r => r.id === id)) writePendingSubs(list.filter(r => r.id !== id));
+    }
+    window.getPendingSubmissions = readPendingSubs;
+    window.dropPendingSubmission = dropPendingSub;
+    window.newSubmissionId = function() { return "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); };
+
+    function describeSubmitError(err) {
+      const code = String((err && err.code) || "");
+      const msg = String((err && err.message) || err || "");
+      if (code === "no-cloud") return "chưa kết nối được tới hệ thống";
+      if (code.includes("resource-exhausted") || /quota|exhausted/i.test(msg)) return "hệ thống đã hết lượt lưu trong ngày";
+      if (code.includes("permission-denied")) return "hệ thống từ chối quyền ghi";
+      if (navigator.onLine === false || code === "timeout" || code.includes("unavailable") || /network|offline|timeout/i.test(msg)) return "mạng yếu hoặc mất kết nối";
+      return "lỗi kết nối hệ thống";
+    }
+    function withTimeout(promise, ms) {
+      return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("timeout"), { code: "timeout" })), ms))]);
+    }
+    function subToast(msg, kind) { try { if (typeof showToast === "function") showToast(msg, kind); } catch (e) {} }
+
+    let shownSubRecord = null;   // bài vừa nộp đang hiển thị trên phiếu điểm
+    function setSubmitStatus(state, reason) {
+      const box = document.getElementById("resSubmitStatus");
+      if (!box) return;
+      box.classList.remove("hidden");
+      box.style.cssText = "margin-top:10px;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45;color:#fff;font-weight:600;";
+      const btn = '<button type="button" onclick="window.retrySubmitNow()" style="margin-left:8px;margin-top:4px;padding:4px 12px;border-radius:8px;background:#fff;color:#C62026;font-weight:800;font-size:12px;cursor:pointer;border:0;">Gửi lại ngay</button>';
+      if (state === "sending") {
+        box.style.background = "rgba(255,255,255,0.18)"; box.style.border = "1px solid rgba(255,255,255,0.35)";
+        box.innerHTML = "⏳ Đang gửi bài làm lên hệ thống…";
+      } else if (state === "ok") {
+        box.style.background = "#059669"; box.style.border = "1px solid #6ee7b7";
+        box.innerHTML = "✓ Đã lưu bài làm lên hệ thống. Giáo viên đã nhận được kết quả.";
+      } else if (state === "pending") {
+        box.style.background = "#C62026"; box.style.border = "1px solid #fca5a5";
+        box.innerHTML = "⚠ Chưa gửi được bài lên hệ thống (" + reason + "). Bài làm đã được <b>lưu tạm trên máy này</b> và sẽ tự động gửi lại khi kết nối được. "
+          + "Em đừng xóa dữ liệu trình duyệt, hãy báo giáo viên và mở lại trang này trên chính máy này sau." + btn;
+      } else {
+        box.style.background = "#C62026"; box.style.border = "1px solid #fca5a5";
+        box.innerHTML = "⚠ Không gửi được bài (" + reason + ") và không lưu tạm được trên máy này. "
+          + "Em hãy <b>chụp màn hình phiếu điểm này</b> và báo giáo viên ngay." + btn;
+      }
+    }
+
+    async function sendOneSubmission(record) {
+      if (typeof window.uploadSubmissionDoc !== "function") throw Object.assign(new Error("no cloud"), { code: "no-cloud" });
+      await withTimeout(window.uploadSubmissionDoc(record), 20000);
+      dropPendingSub(record.id);
+    }
+
+    let retryTimer = null;
+    function scheduleSubmitRetry() {
+      if (retryTimer) return;
+      retryTimer = setInterval(() => {
+        if (!readPendingSubs().length) { clearInterval(retryTimer); retryTimer = null; return; }
+        window.flushPendingSubmissions();
+      }, 60000);
+    }
+
+    window.saveSubmissionToCloud = async function(record) {
+      if (!record.id || String(record.id).startsWith("local_")) record.id = window.newSubmissionId();
+      window.allSubmissionsList = [record, ...window.allSubmissionsList.filter(r => r.id !== record.id)];
       if (typeof window.refreshTeacherDashboard === "function") window.refreshTeacherDashboard();
+      const savedLocally = queuePendingSub(record);   // lưu tạm TRƯỚC khi gửi
+      shownSubRecord = record;
+      setSubmitStatus("sending");
+      try {
+        await sendOneSubmission(record);
+        setSubmitStatus("ok");
+        return true;
+      } catch (err) {
+        console.warn("Không gửi được bài nộp lên hệ thống:", err);
+        const reason = describeSubmitError(err);
+        setSubmitStatus(savedLocally ? "pending" : "failed", reason);
+        subToast("Chưa gửi được bài lên hệ thống (" + reason + "). Bài đã được lưu tạm và sẽ tự gửi lại.", "error");
+        if (savedLocally) scheduleSubmitRetry();
+        return false;
+      }
     };
+
+    let flushingSubs = false;
+    window.flushPendingSubmissions = async function(opts) {
+      opts = opts || {};
+      if (flushingSubs) return null;
+      const list = readPendingSubs();
+      if (!list.length) return { sent: 0, left: 0 };
+      if (typeof window.uploadSubmissionDoc !== "function") {
+        if (opts.manual) subToast("Chưa kết nối được tới hệ thống. Bài vẫn đang được lưu tạm, em thử lại sau ít phút.", "error");
+        scheduleSubmitRetry();
+        return { sent: 0, left: list.length };
+      }
+      flushingSubs = true;
+      const watching = shownSubRecord && list.some(r => r.id === shownSubRecord.id);
+      if (watching) setSubmitStatus("sending");
+      let sent = 0, lastErr = null;
+      for (const r of list) {
+        try { await sendOneSubmission(r); sent++; }
+        catch (e) {
+          lastErr = e;
+          if (String((e && e.code) || "").includes("resource-exhausted")) break;   // hết hạn mức: dừng, thử lại sau
+        }
+      }
+      flushingSubs = false;
+      const left = readPendingSubs();
+      if (watching) {
+        if (left.some(r => r.id === shownSubRecord.id)) setSubmitStatus("pending", describeSubmitError(lastErr));
+        else setSubmitStatus("ok");
+      }
+      if (sent) subToast(sent === 1 ? "Đã gửi bài làm lên hệ thống thành công." : `Đã gửi bù ${sent} bài làm lên hệ thống.`, "ok");
+      else if (opts.manual && lastErr) subToast("Vẫn chưa gửi được (" + describeSubmitError(lastErr) + "). Bài vẫn được lưu tạm, hệ thống sẽ tự thử lại.", "error");
+      if (left.length) scheduleSubmitRetry();
+      return { sent, left: left.length };
+    };
+
+    window.retrySubmitNow = function() {
+      if (shownSubRecord && !readPendingSubs().some(r => r.id === shownSubRecord.id)) {
+        return window.saveSubmissionToCloud(shownSubRecord);   // chưa lưu tạm được → gửi lại trực tiếp
+      }
+      return window.flushPendingSubmissions({ manual: true });
+    };
+    window.addEventListener("online", () => window.flushPendingSubmissions());
+    if (readPendingSubs().length) scheduleSubmitRetry();
+
     window.deleteSubmissionRecord = window.deleteSubmissionRecord || function(recordId) {
+      dropPendingSub(recordId);
       window.allSubmissionsList = window.allSubmissionsList.filter(r => r.id !== recordId);
       if (typeof window.refreshTeacherDashboard === "function") window.refreshTeacherDashboard();
     };
@@ -2534,7 +2680,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (orderField) col = col.orderBy(orderField, "desc");
         col.onSnapshot(
           snap => {
-            window[listKey] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            window[listKey] = snap.docs.map(d => (name === "exam_submissions"
+              ? { ...d.data(), id: d.id }
+              : { id: d.id, ...d.data() }));
             if (typeof window[onChanged] === "function") window[onChanged]();
           },
           err => console.warn(`Lỗi đồng bộ ${name}:`, err)
@@ -2588,13 +2736,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         catch (err) { console.warn("Không thể xóa đề thi trên CSDL:", err); }
       };
 
-      window.saveSubmissionToCloud = async function(record) {
-        window.allSubmissionsList = [record, ...window.allSubmissionsList];
-        if (typeof window.refreshTeacherDashboard === "function") window.refreshTeacherDashboard();
-        try { await dbApi.collection("exam_submissions").add(record); }
-        catch (err) { console.warn("Không thể lưu bài nộp lên CSDL:", err); }
+      window.uploadSubmissionDoc = async function(record) {
+        const clean = JSON.parse(JSON.stringify(record));
+        await dbApi.doc("exam_submissions/" + clean.id).set(clean);
       };
+      if (typeof window.flushPendingSubmissions === "function") setTimeout(() => window.flushPendingSubmissions(), 0);
       window.deleteSubmissionRecord = async function(recordId) {
+        if (typeof window.dropPendingSubmission === "function") window.dropPendingSubmission(recordId);
         window.allSubmissionsList = window.allSubmissionsList.filter(r => r.id !== recordId);
         if (typeof window.refreshTeacherDashboard === "function") window.refreshTeacherDashboard();
         if (!recordId || recordId.startsWith("local_")) return;
@@ -7592,7 +7740,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       // Đồng bộ kết quả lên Bảng Giáo viên
       const submissionRecord = {
-        id: "local_" + Date.now(),
+        id: (typeof window.newSubmissionId === "function") ? window.newSubmissionId() : "local_" + Date.now(),
         examId: ACTIVE_EXAM.id,
         examTitle: ACTIVE_EXAM.title,
         totalQuestions: totalQ,
