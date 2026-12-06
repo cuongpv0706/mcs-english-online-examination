@@ -1244,8 +1244,18 @@
       </div>
     </div>
 
+    <style id="builderSplitStyles">
+      #builderSplit,#builderInfoGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+      @media (min-width:1024px){
+        #builderSplit,#builderInfoGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+        #builderSplit .builder-pane-body{max-height:calc(100vh - 170px);overflow-y:auto}
+      }
+      #newExamPassageEditor{min-height:340px}
+      #builderSplit .builder-pane-body::-webkit-scrollbar{width:8px}
+      #builderSplit .builder-pane-body::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px}
+    </style>
     <div id="teacherTabCreateExam" class="hidden space-y-6">
-      <div class="max-w-5xl mx-auto bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+      <div class="max-w-[1600px] mx-auto bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div>
               <span id="examBuilderModeBadge" class="px-2.5 py-0.5 rounded-md bg-[#1870B8] text-white text-[10px] font-extrabold uppercase">Trình soạn thảo đề thi</span>
@@ -1293,6 +1303,11 @@
           </div>
 
           <form id="createNewExamForm" class="space-y-4">
+            <!-- THÔNG TIN CHUNG CỦA ĐỀ (có thể thu gọn) -->
+            <details id="builderInfoDetails" open class="rounded-2xl border border-slate-200 bg-white">
+              <summary class="px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 cursor-pointer select-none">📋 Thông tin chung của đề (tên đề, lớp, thư mục, giao đề, số lần làm) <span class="font-medium normal-case text-slate-500">— bấm để thu gọn / mở rộng</span></summary>
+              <div id="builderInfoGrid" class="p-4 pt-1">
+                <div class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tên đề thi <span class="text-[#C62026]">*</span></label>
@@ -1326,6 +1341,11 @@
               </div>
             </div>
 
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mô tả ngắn / Chuyên đề trọng tâm</label>
+              <input type="text" id="newExamSubtitle" placeholder="Ví dụ: Kiểm tra từ vựng, đọc điền và đọc hiểu chủ đề Môi trường" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1870B8] outline-none text-xs sm:text-sm">
+            </div>
+
             <!-- THÊM VÀO THƯ MỤC -->
             <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
               <label class="block text-xs font-extrabold text-amber-900 uppercase">Thêm vào</label>
@@ -1339,7 +1359,8 @@
               </div>
               <p class="text-[11px] text-slate-600">Không chọn thư mục thì đề tự thêm vào mục “Chưa phân loại” trong Quản lý đề thi.</p>
             </div>
-
+                </div>
+                <div>
             <!-- GIAO ĐỀ: lớp được giao + khung thời gian (không bắt buộc) -->
             <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1370,11 +1391,9 @@
                 <p class="text-[11px] text-slate-500 leading-relaxed sm:pt-5">Nhập <b>0</b>: học sinh làm không giới hạn số lần. Nhập số (ví dụ <b>2</b>): mỗi học sinh chỉ làm tối đa số lần đó. Điểm hiển thị cho giáo viên là <b>điểm cao nhất</b>, kèm điểm từng lần.</p>
               </div>
             </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Mô tả ngắn / Chuyên đề trọng tâm</label>
-              <input type="text" id="newExamSubtitle" placeholder="Ví dụ: Kiểm tra từ vựng, đọc điền và đọc hiểu chủ đề Môi trường" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1870B8] outline-none text-xs sm:text-sm">
-            </div>
+                </div>
+              </div>
+            </details>
 
             <!-- BỘ SOẠN ĐỀ NHIỀU PHẦN: mỗi phần = 1 bài đọc / 1 nhóm câu hỏi, mỗi câu chọn 1 dạng -->
             <div id="builderSectionSelectorBox" class="p-3 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-2">
@@ -1388,6 +1407,8 @@
               <div id="builderSectionTabs" class="flex flex-wrap gap-1.5"></div>
             </div>
 
+            <!-- THÔNG SỐ CỦA PHẦN ĐANG SOẠN -->
+            <div class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tên phần / chuyên đề (hiện ở phiếu điểm)</label>
@@ -1405,7 +1426,16 @@
               <label class="block text-xs font-bold text-slate-700 mb-1">Yêu cầu đề bài (Instruction)</label>
               <input type="text" id="newExamInstruction" value="Read the following passage and mark the letter A, B, C or D on your answer sheet to indicate the correct answer to each of the questions." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1870B8] outline-none text-xs sm:text-sm italic">
             </div>
+            </div>
 
+            <!-- CHIA ĐÔI GIỐNG MÀN HÌNH LUYỆN ĐỀ: bên trái Đề bài / Ngữ liệu, bên phải Câu hỏi -->
+            <div id="builderSplit" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+              <section class="builder-pane rounded-2xl border-2 border-blue-200 bg-white overflow-hidden">
+                <div class="px-4 py-2.5 bg-blue-50 border-b border-blue-200 flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wide text-[#1870B8]">📖 Đề bài / Ngữ liệu đọc</span>
+                  <span class="text-[11px] font-semibold text-slate-500">Khung bên trái — học sinh đọc ở đây</span>
+                </div>
+                <div class="builder-pane-body p-4 space-y-3">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label class="block text-xs font-bold text-slate-700">Nội dung Đề bài / Ngữ liệu đọc (Khung bên trái)</label>
@@ -1423,23 +1453,26 @@
               <input type="text" id="newExamPassageTitle" placeholder="Tiêu đề bài đọc (nếu có)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#1870B8] outline-none text-xs font-bold uppercase mb-2">
               <div id="newExamPassageEditor" contenteditable="true" data-placeholder="Nhập đoạn văn đọc hiểu hoặc ngữ liệu bài tập tại đây. Với dạng điền khuyết, đánh dấu chỗ trống dạng (1) _______ (hỗ trợ Ctrl+B bôi đậm, Ctrl+I nghiêng, Ctrl+U gạch chân)..." class="rich-exam-editor min-h-[140px] max-h-[320px] overflow-y-auto w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white focus:border-[#1870B8] outline-none text-sm leading-relaxed"></div>
             </div>
+                </div>
+              </section>
 
+              <section class="builder-pane rounded-2xl border-2 border-emerald-200 bg-white overflow-hidden">
+                <div class="px-4 py-2.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-xs font-extrabold uppercase tracking-wide text-emerald-800">✍ Câu hỏi của phần này (<span id="builderQuestionCount">0</span> câu)</h4>
+                  <div class="flex items-center gap-1.5">
+                    <select id="addQuestionTypeSelect" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer"></select>
+                    <button type="button" id="addBuilderQuestionBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer">+ Thêm câu hỏi</button>
+                  </div>
+                </div>
+                <div class="builder-pane-body p-4 space-y-3">
             <details id="builderMatchDetails" class="rounded-2xl border border-indigo-200 bg-indigo-50/50 px-3 py-2">
               <summary class="text-xs font-extrabold text-indigo-700 cursor-pointer select-none">Danh sách lựa chọn Matching (dùng cho câu dạng “Ghép”: list of headings, người/ý kiến…)</summary>
               <textarea id="builderMatchOptions" rows="5" placeholder="Mỗi dòng 1 lựa chọn, ví dụ:&#10;A. The origins of the practice&#10;B. A surprising health benefit&#10;C. Why cities changed their policy&#10;(Nếu không ghi nhãn, hệ thống tự gán A, B, C...)" class="mt-2 w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed outline-none focus:border-[#1870B8]"></textarea>
               <p class="text-[11px] text-slate-500 mt-1">Danh sách này hiện ở ô chọn đáp án của học sinh cho mọi câu “Ghép” trong phần này.</p>
             </details>
-
-            <!-- Danh sách câu hỏi của phần đang soạn -->
-            <div class="pt-2 border-t border-slate-200 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#1870B8]">Câu hỏi của phần này (<span id="builderQuestionCount">0</span> câu)</h4>
-                <div class="flex items-center gap-1.5">
-                  <select id="addQuestionTypeSelect" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer"></select>
-                  <button type="button" id="addBuilderQuestionBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer">+ Thêm câu hỏi</button>
+                  <div id="builderQuestionsList" class="space-y-4"></div>
                 </div>
-              </div>
-              <div id="builderQuestionsList" class="space-y-4"></div>
+              </section>
             </div>
 
             <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
