@@ -813,10 +813,10 @@
           <button type="button" data-teacher-tab="class_info" data-teacher-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1870B8] text-white cursor-pointer flex items-center gap-1.5">
             Thông tin lớp học
           </button>
-          <button type="button" data-teacher-tab="create_exam" data-teacher-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
+          <button type="button" data-teacher-tab="create_exam" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Tạo đề thi</span>
           </button>
-          <button type="button" data-teacher-tab="manage_exams" data-teacher-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
+          <button type="button" data-teacher-tab="manage_exams" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Quản lý đề thi</span>
             <span id="customExamCountBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">0 mới</span>
           </button>
@@ -3446,6 +3446,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       sections: DEFAULT_SECTIONS_HUNG_YEN
     };
 
+    // Nhãn dùng trong màn hình quản lý đề: thêm dấu hiệu đề do Quản lý ra
+    function manageExamBadge(ex) {
+      return formatExamPurposeBadge(ex) + (ex && ex.authorRole === "admin" ? " • 🛡 Đề của Quản lý" : "");
+    }
+    function canModifyExam(ex) {
+      return !(ex && ex.authorRole === "admin") || isAdminLoggedIn();
+    }
     function formatExamPurposeBadge(examObj) {
       const purpose = (examObj && examObj.purpose) || "Kiểm tra giữa học kì I";
       const clsRaw = (examObj && examObj.targetClass) ? String(examObj.targetClass).trim() : "12";
@@ -4198,7 +4205,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function setTeacherActiveTab(tab) {
       // Chặn Giáo viên thường mở nhầm 3 tab chỉ dành cho Quản lý, và chặn Quản lý mở nhầm 3 tab chỉ dành cho Giáo viên
       const adminOnlyTabs = ["create_class", "manage_teachers", "manage_students"];
-      const teacherOnlyTabs = ["class_info", "create_exam", "manage_exams"];
+      const teacherOnlyTabs = ["class_info"];
       if (adminOnlyTabs.includes(tab) && !isAdminLoggedIn()) {
         tab = "class_info";
       } else if (teacherOnlyTabs.includes(tab) && isAdminLoggedIn()) {
@@ -7993,7 +8000,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const classes = (window.allClassesList || []).filter(c => allowed === null || allowed.includes(c.id));
       const sel = new Set(selectedIds || []);
       if (!classes.length) {
-        box.innerHTML = `<span class="text-xs text-slate-500 font-semibold">Bạn chưa được phân công lớp nào. Hãy nhờ Quản lý thêm lớp cho tài khoản của bạn.</span>`;
+        box.innerHTML = allowed === null
+          ? `<span class="text-xs text-slate-500 font-semibold">Hệ thống chưa có lớp nào. Hãy tạo lớp ở tab <b>Tạo lớp</b> rồi quay lại để giao đề.</span>`
+          : `<span class="text-xs text-slate-500 font-semibold">Bạn chưa được phân công lớp nào. Hãy nhờ Quản lý thêm lớp cho tài khoản của bạn.</span>`;
         return;
       }
       box.innerHTML = classes.map(c => `
@@ -8133,6 +8142,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return;
       }
 
+      if (!canModifyExam(targetExam)) {
+        showToast("Đề này do Quản lý ra nên chỉ Quản lý được chỉnh sửa. Bạn vẫn có thể xem đề và giảng dạy.", "error");
+        return;
+      }
       // Biểu mẫu soạn đề nằm ở tab "Tạo đề thi" nên phải chuyển sang tab đó trước khi nạp dữ liệu
       setTeacherActiveTab("create_exam");
 
@@ -8982,6 +8995,19 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         ...assignFields,
         sections: finalSections_
       };
+      // Người ra đề: để Quản lý ra đề cho các kỳ thi lớn và giáo viên không sửa nhầm
+      {
+        const prevEx = isEditing ? CUSTOM_EXAMS_LIST.find(ex => ex.id === targetExamId) : null;
+        if (prevEx && prevEx.authorRole) {
+          examPayload.authorRole = prevEx.authorRole;
+          examPayload.authorName = prevEx.authorName || "";
+          if (prevEx.authorId) examPayload.authorId = prevEx.authorId;
+        } else {
+          examPayload.authorRole = isAdminLoggedIn() ? "admin" : "teacher";
+          examPayload.authorName = isAdminLoggedIn() ? "Quản lý" : ((loggedAccount && (loggedAccount.name || loggedAccount.fullName)) || "");
+          if (loggedAccount && loggedAccount.teacherId) examPayload.authorId = loggedAccount.teacherId;
+        }
+      }
 
       if (isEditing) {
         const idx = CUSTOM_EXAMS_LIST.findIndex(ex => ex.id === targetExamId);
@@ -9026,7 +9052,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const examCardHtml = (ex) => {
         const totalQ = ex.sections.reduce((acc, s) => acc + s.questions.length, 0);
         const isCurrentlyEditing = editingCustomExamId === ex.id;
-        const purposeBadgeText = formatExamPurposeBadge(ex);
+        const purposeBadgeText = manageExamBadge(ex);
         return `
           <div class="p-4 rounded-2xl border ${isCurrentlyEditing ? "border-amber-400 bg-amber-50/50" : "border-slate-200 bg-slate-50/70"} space-y-2">
             <div class="flex items-start justify-between gap-2">
@@ -9176,7 +9202,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           </div>`;
         body = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px">
           ${folders.map(f => tile("📁", f.name, "Thư mục", `${countIn(f)} đề`, `openManageFolder('${f.id}')`, "", "border-amber-200 bg-amber-50/50 hover:bg-amber-100/70")).join("")}
-          ${exams.map(e => tile("📝", e.title, examMeta(e), formatExamPurposeBadge(e), "", `<div class="flex flex-wrap items-center justify-between gap-2">${iconBtn(e, false)}${folderSel(e)}</div>`, "border-slate-200 bg-white")).join("")}
+          ${exams.map(e => tile("📝", e.title, examMeta(e), manageExamBadge(e), "", `<div class="flex flex-wrap items-center justify-between gap-2">${iconBtn(e, false)}${folderSel(e)}</div>`, "border-slate-200 bg-white")).join("")}
         </div>`;
       } else if (mode === "details") {
         const th = (t) => `<th class="text-left px-3 py-2 text-[11px] font-extrabold uppercase text-slate-500 whitespace-nowrap">${t}</th>`;
@@ -9185,7 +9211,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           ${folders.map(f => `<tr onclick="openManageFolder('${f.id}')" class="cursor-pointer hover:bg-amber-50 border-b border-slate-100"><td class="px-3 py-2 font-bold text-amber-900">📁 ${escHtmlText(f.name)}</td><td class="px-3 py-2 text-slate-500">Thư mục</td><td class="px-3 py-2">${countIn(f)} đề</td><td></td><td></td><td></td><td></td><td></td></tr>`).join("")}
           ${exams.map(e => `<tr class="border-b border-slate-100 hover:bg-slate-50 align-top">
             <td class="px-3 py-2 font-bold text-slate-900 min-w-[220px]">📝 ${escHtmlText(e.title)}</td>
-            <td class="px-3 py-2 whitespace-nowrap">${escHtmlText(formatExamPurposeBadge(e))}</td>
+            <td class="px-3 py-2 whitespace-nowrap">${escHtmlText(manageExamBadge(e))}</td>
             <td class="px-3 py-2 whitespace-nowrap">${e.sections.reduce((a2, sc) => a2 + sc.questions.length, 0)}</td>
             <td class="px-3 py-2 whitespace-nowrap">${e.durationMinutes} phút</td>
             <td class="px-3 py-2">${escHtmlText(assignText(e))}</td>
@@ -9308,6 +9334,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     document.getElementById("builderNewFolderName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); submitNewFolderFromBuilder(); } });
 
     window.deleteCustomExam = function(examId) {
+      const delTarget = getAllAvailableExams().find(ex => ex.id === examId);
+      if (delTarget && !canModifyExam(delTarget)) {
+        showToast("Đề này do Quản lý ra nên chỉ Quản lý được xóa.", "error");
+        return;
+      }
       CUSTOM_EXAMS_LIST = CUSTOM_EXAMS_LIST.filter(ex => ex.id !== examId);
       saveCustomExamsToStorage(CUSTOM_EXAMS_LIST);
       window.removeExamDoc(examId);
