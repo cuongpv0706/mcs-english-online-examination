@@ -2211,8 +2211,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       // ---- Đề thi & thư mục đề ----
       window.persistExamDoc = async function(exam) {
-        try { const clean = JSON.parse(JSON.stringify(exam)); await setDoc(doc(db, "exams", clean.id), clean); }
-        catch (err) { console.warn("Không thể lưu đề thi lên cloud:", err); }
+        try {
+          const clean = JSON.parse(JSON.stringify(exam));
+          if (window.examDocTooLarge && window.examDocTooLarge(clean)) return false;
+          await setDoc(doc(db, "exams", clean.id), clean);
+          return true;
+        } catch (err) {
+          console.warn("Không thể lưu đề thi lên cloud:", err);
+          if (window.notifyExamSaveFailed) window.notifyExamSaveFailed(String((err && err.message) || err));
+          return false;
+        }
       };
       window.removeExamDoc = async function(examId) {
         try { await deleteDoc(doc(db, "exams", examId)); }
@@ -2566,8 +2574,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       window.persistExamDoc = async function(exam) {
         try {
           const clean = JSON.parse(JSON.stringify(exam));
+          if (window.examDocTooLarge && window.examDocTooLarge(clean)) return false;
           await dbApi.doc("exams/" + clean.id).set(clean);
-        } catch (err) { console.warn("Không thể lưu đề thi lên CSDL (chỉ lưu trên máy này):", err); }
+          return true;
+        } catch (err) {
+          console.warn("Không thể lưu đề thi lên CSDL (chỉ lưu trên máy này):", err);
+          if (window.notifyExamSaveFailed) window.notifyExamSaveFailed(String((err && err.message) || err));
+          return false;
+        }
       };
       window.removeExamDoc = async function(examId) {
         try { await dbApi.doc("exams/" + examId).delete(); }
@@ -8061,6 +8075,39 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return null;
     }
 
+    // ===== Giới hạn dung lượng đề & nén ảnh =====
+    // Firestore giới hạn 1 MiB cho mỗi tài liệu; đề có ảnh nhúng (base64) rất dễ vượt mức này.
+    const EXAM_DOC_MAX_BYTES = 900 * 1024;
+    window.examDocTooLarge = function(exam) {
+      let bytes = 0;
+      try { bytes = new Blob([JSON.stringify(exam)]).size; } catch (e) { return false; }
+      if (bytes <= EXAM_DOC_MAX_BYTES) return false;
+      const mb = (bytes / 1048576).toFixed(2);
+      setTimeout(() => showToast(`Đề "${exam.title || ""}" nặng ${mb} MB, vượt giới hạn lưu lên hệ thống (khoảng 0,9 MB). Đề CHỈ lưu trên máy này, người khác sẽ không thấy. Hãy giảm số lượng hoặc kích thước ảnh rồi lưu lại.`, "error"), 600);
+      return true;
+    };
+    window.notifyExamSaveFailed = function(detail) {
+      setTimeout(() => showToast("Không lưu được đề lên hệ thống (" + (detail || "lỗi mạng/quyền truy cập").slice(0, 80) + "). Đề chỉ lưu trên máy này, người khác sẽ không thấy.", "error"), 600);
+    };
+    // Thu nhỏ ảnh (tối đa 1000px) và nén JPEG trước khi nhúng vào đề
+    async function compressImageDataUrl(base64, contentType) {
+      const src = `data:${contentType};base64,${base64}`;
+      if (!/^image\/(png|jpe?g|gif|bmp|webp)$/i.test(contentType || "")) return src;
+      try {
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+        const MAX = 1000;
+        const k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const out = c.toDataURL("image/jpeg", 0.72);
+        return out.length < src.length ? out : src;
+      } catch (e) { return src; }
+    }
+    window.compressImageDataUrl = compressImageDataUrl;
+
     function cleanInlineFormattingHtml(htmlStr) {
       const temp = document.createElement("div");
       temp.innerHTML = htmlStr || "";
@@ -8609,7 +8656,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               styleMap: [
                 "u => u",
                 "highlight => mark"
-              ]
+              ],
+              convertImage: (window.mammoth.images && window.mammoth.images.imgElement)
+                ? window.mammoth.images.imgElement(function(image) {
+                    return image.read("base64").then(function(b64) {
+                      return compressImageDataUrl(b64, image.contentType).then(function(srcUrl) { return { src: srcUrl }; });
+                    });
+                  })
+                : undefined
             }
           );
           parsed = parseImportedExamFromHtml(result.value || "");
