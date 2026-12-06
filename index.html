@@ -743,6 +743,7 @@
             <div class="text-xs font-bold text-slate-500 uppercase">Điểm số đạt được</div>
             <div class="text-4xl font-extrabold text-[#1870B8] mt-1" id="resTotalScore">8.50</div>
             <div class="text-xs font-semibold text-slate-400 mt-0.5">Thang điểm 10.0</div>
+            <div id="resAttemptInfo" class="hidden mt-2 pt-2 border-t border-slate-200 text-xs font-bold text-slate-700"></div>
           </div>
         </div>
       </div>
@@ -1361,6 +1362,13 @@
                 </div>
               </div>
               <p class="text-[11px] text-slate-500">Để trống “mở từ” = mở ngay khi giao; để trống “kết thúc” = không giới hạn thời hạn.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Số lần học sinh được làm <span class="font-medium text-slate-500">(0 = không giới hạn)</span></label>
+                  <input type="number" id="newExamMaxAttempts" min="0" max="99" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#1870B8] outline-none text-sm font-semibold">
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed sm:pt-5">Nhập <b>0</b>: học sinh làm không giới hạn số lần. Nhập số (ví dụ <b>2</b>): mỗi học sinh chỉ làm tối đa số lần đó. Điểm hiển thị cho giáo viên là <b>điểm cao nhất</b>, kèm điểm từng lần.</p>
+              </div>
             </div>
 
             <div>
@@ -3670,6 +3678,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return all.filter(ex => isExamAssignedToClassId(ex, cid));
     }
     // Học sinh có được LÀM đề này lúc này không? trả về chuỗi lý do nếu không
+    // ===== SỐ LẦN LÀM ĐỀ: 0 = không giới hạn; điểm tính là điểm CAO NHẤT trong các lần làm =====
+    function examMaxAttempts(ex) { const n = parseInt(ex && ex.maxAttempts, 10); return n > 0 ? n : 0; }
+    function getStudentAttempts(examId, studentId) {
+      if (!studentId) return [];
+      return (window.allSubmissionsList || [])
+        .filter(r => r.studentId === studentId && r.examId === examId)
+        .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0));
+    }
+    function bestAttemptOf(list) {
+      return (list || []).reduce((b, r) => (!b || (Number(r.score) || 0) > (Number(b.score) || 0)) ? r : b, null);
+    }
     function studentExamBlockReason(ex) {
       if (!ex) return "Không tìm thấy đề thi.";
       const cid = (loggedAccount && loggedAccount.role === "student") ? loggedAccount.classId : null;
@@ -3677,6 +3696,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const st = examWindowState(ex);
       if (st === "upcoming") return `Đề thi chưa mở. Mở lúc ${fmtAssignTime(ex.openAtMs)}.`;
       if (st === "closed") return `Đề thi đã kết thúc lúc ${fmtAssignTime(ex.closeAtMs)}, bạn không thể làm bài nữa.`;
+      const maxA = examMaxAttempts(ex);
+      if (maxA) {
+        const done = getStudentAttempts(ex.id, loggedAccount && loggedAccount.studentId);
+        if (done.length >= maxA) {
+          const b = bestAttemptOf(done);
+          return `Bạn đã dùng hết ${maxA}/${maxA} lần làm đề này. Điểm cao nhất của bạn: ${Number(b.score).toFixed(2)}.`;
+        }
+      }
       return "";
     }
 
@@ -3936,14 +3963,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function getStudentActivityStats(student) {
       const submissions = window.allSubmissionsList.filter(r => r.studentId === student.id);
-      const examCount = submissions.length;
-      const avgScore = examCount > 0
-        ? (submissions.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / examCount)
-        : null;
+      // Mỗi đề tính 1 lần với ĐIỂM CAO NHẤT trong các lần làm
+      const byExam = new Map();
+      submissions.forEach(r => { const k = r.examId || ""; if (!byExam.has(k)) byExam.set(k, []); byExam.get(k).push(r); });
+      const bests = [...byExam.values()].map(list => bestAttemptOf(list));
+      const examCount = bests.length;
+      const avgScore = examCount > 0 ? (bests.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / examCount) : null;
       const latest = submissions.length > 0
         ? submissions.reduce((a, b) => (b.submittedAtMs || 0) > (a.submittedAtMs || 0) ? b : a)
         : null;
-      return { examCount, avgScore, latestScore: latest ? Number(latest.score) : null };
+      const latestBest = latest ? bestAttemptOf(byExam.get(latest.examId || "")) : null;
+      return { examCount, attemptCount: submissions.length, avgScore, latestScore: latestBest ? Number(latestBest.score) : null };
     }
 
     function updateRosterBadge() {
@@ -4248,28 +4278,30 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       let results = "";
       if (selectedExam) {
+        const maxA = examMaxAttempts(selectedExam);
         const resRows = students.map((st, i) => {
           const subs = window.allSubmissionsList
             .filter(r => r.studentId === st.id && r.examId === selectedExam.id)
-            .sort((a, b) => (b.submittedAtMs || 0) - (a.submittedAtMs || 0));
-          const r = subs[0];
-          const cell = r
-            ? `<td class="px-3 py-2 font-extrabold text-[#125894]">${Number(r.score).toFixed(2)}</td>
-               <td class="px-3 py-2">${r.correct}/${r.totalQuestions}</td>
-               <td class="px-3 py-2">${r.endTime || "—"}</td>
-               <td class="px-3 py-2">${subs.length}</td>`
-            : `<td class="px-3 py-2 text-slate-400 italic" colspan="4">Chưa làm bài</td>`;
+            .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0));
+          const best = bestAttemptOf(subs);
+          const cell = best
+            ? `<td class="px-3 py-2 font-extrabold text-[#125894] text-sm">${Number(best.score).toFixed(2)}</td>
+               <td class="px-3 py-2 font-bold">${subs.length}${maxA ? "/" + maxA : ""}</td>
+               <td class="px-3 py-2"><div class="flex flex-wrap gap-1">${subs.map((r, k) => `<span class="px-2 py-0.5 rounded-md ${r === best ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-slate-100 text-slate-700"} font-bold whitespace-nowrap" title="${escHtml(r.endTime || "")}">Lần ${k + 1}: ${Number(r.score).toFixed(2)}</span>`).join("")}</div></td>
+               <td class="px-3 py-2">${best.correct}/${best.totalQuestions}</td>
+               <td class="px-3 py-2">${best.endTime || "—"}</td>`
+            : `<td class="px-3 py-2 text-slate-400 italic" colspan="5">Chưa làm bài</td>`;
           return `<tr class="border-t border-slate-100"><td class="px-3 py-2 text-slate-500">${i + 1}</td><td class="px-3 py-2 font-bold text-slate-800">${st.name}</td>${cell}</tr>`;
         }).join("");
         results = `
           <div class="space-y-2">
-            <h4 class="font-extrabold text-sm text-slate-900">Kết quả làm bài: ${selectedExam.title}</h4>
+            <h4 class="font-extrabold text-sm text-slate-900">Kết quả làm bài: ${selectedExam.title} <span class="font-semibold text-slate-500">(${maxA ? "tối đa " + maxA + " lần/học sinh" : "không giới hạn số lần"} • điểm hiển thị là điểm cao nhất)</span></h4>
             <div class="rounded-2xl border border-slate-200 overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead class="bg-slate-50 text-slate-600 font-bold">
-                  <tr><th class="px-3 py-2 w-10">STT</th><th class="px-3 py-2">Họ và tên</th><th class="px-3 py-2">Điểm (lần gần nhất)</th><th class="px-3 py-2">Số câu đúng</th><th class="px-3 py-2">Thời điểm nộp</th><th class="px-3 py-2">Số lần làm</th></tr>
+                  <tr><th class="px-3 py-2 w-10">STT</th><th class="px-3 py-2">Họ và tên</th><th class="px-3 py-2">Điểm cao nhất</th><th class="px-3 py-2">Số lần làm</th><th class="px-3 py-2">Điểm từng lần</th><th class="px-3 py-2">Số câu đúng (lần cao nhất)</th><th class="px-3 py-2">Thời điểm nộp</th></tr>
                 </thead>
-                <tbody>${resRows || `<tr><td colspan="6" class="px-3 py-6 text-center text-slate-400 italic">Không có học sinh phù hợp.</td></tr>`}</tbody>
+                <tbody>${resRows || `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400 italic">Không có học sinh phù hợp.</td></tr>`}</tbody>
               </table>
             </div>
           </div>`;
@@ -5523,6 +5555,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             const winText = (ex.openAtMs || ex.closeAtMs)
               ? `<p class="text-[11px] font-bold ${blockMsg ? "text-amber-700" : "text-emerald-700"} mt-1">⏰ ${ex.openAtMs ? "Mở từ " + fmtAssignTime(ex.openAtMs) : "Mở ngay"}${ex.closeAtMs ? " • Kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}</p>`
               : "";
+            let attemptText = "";
+            if (!isTeacher) {
+              const maxA = examMaxAttempts(ex);
+              const done = getStudentAttempts(ex.id, loggedAccount && loggedAccount.studentId);
+              const best = bestAttemptOf(done);
+              if (maxA || done.length) {
+                attemptText = `<p class="text-[11px] font-bold text-slate-700 mt-1">🔁 ${maxA ? `Đã làm ${done.length}/${maxA} lần` : (done.length ? `Đã làm ${done.length} lần (không giới hạn)` : "Không giới hạn số lần")}${best ? ` • Điểm cao nhất: <span class="text-[#125894]">${Number(best.score).toFixed(2)}</span>` : ""}</p>`;
+              }
+            }
             return `
               <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-[#1870B8]/60 transition overflow-hidden shadow-2xs">
                 <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -5536,7 +5577,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                     </div>
                     <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">${ex.title}</h3>
                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">${ex.subtitle || "Đề luyện tập trắc nghiệm trực tuyến chuẩn cấu trúc."}</p>
-                    ${winText}
+                    ${winText}${attemptText}
                   </div>
 
                   <div class="flex items-center gap-2 shrink-0">
@@ -5545,7 +5586,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                         Truy cập đề ngay →
                       </button>
                     ` : blockMsg ? `
-                      <button type="button" disabled title="${blockMsg}" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-500 text-xs sm:text-sm font-extrabold cursor-not-allowed whitespace-nowrap">${examWindowState(ex) === "upcoming" ? "Chưa mở" : "Đã kết thúc"}</button>
+                      <button type="button" disabled title="${blockMsg}" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-500 text-xs sm:text-sm font-extrabold cursor-not-allowed whitespace-nowrap">${examWindowState(ex) === "upcoming" ? "Chưa mở" : (examWindowState(ex) === "closed" ? "Đã kết thúc" : "Hết lượt làm")}</button>
                     ` : `
                       <button type="button" onclick="openPracticeModeModal('${ex.id}')" class="px-4 py-2.5 rounded-xl bg-[#C62026] hover:bg-[#A3181D] active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
                         <span>Bắt đầu luyện tập</span>
@@ -7917,6 +7958,19 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (typeof window.saveSubmissionToCloud === "function") {
         window.saveSubmissionToCloud(submissionRecord);
       }
+      try {
+        const infoEl = document.getElementById("resAttemptInfo");
+        if (infoEl) {
+          if (submissionRecord.studentId) {
+            const all = getStudentAttempts(submissionRecord.examId, submissionRecord.studentId);
+            const best = bestAttemptOf(all);
+            const maxA = examMaxAttempts(ACTIVE_EXAM);
+            infoEl.innerHTML = `Lần làm thứ ${all.length}${maxA ? "/" + maxA : ""}<br><span class="text-[#125894]">Điểm cao nhất của bạn: ${best ? Number(best.score).toFixed(2) : "--"}</span>`
+              + (maxA && all.length >= maxA ? `<br><span class="text-[#C62026]">Đã hết lượt làm đề này</span>` : "");
+            infoEl.classList.remove("hidden");
+          } else { infoEl.classList.add("hidden"); }
+        }
+      } catch (e) {}
 
       examScreen.classList.add("hidden");
       examHeaderControls.classList.add("hidden");
@@ -8171,6 +8225,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       renderAssignClassList(ids);
       document.getElementById("newExamOpenAt").value = toLocalInputValue(ex && ex.openAtMs);
       document.getElementById("newExamCloseAt").value = toLocalInputValue(ex && ex.closeAtMs);
+      { const ma = document.getElementById("newExamMaxAttempts"); if (ma) ma.value = examMaxAttempts(ex); }
       const hint = document.getElementById("assignClassHint");
       if (hint) hint.textContent = builderAssignLegacy
         ? "Đề này đang mở cho mọi học sinh (chưa cấu hình giao lớp). Chọn lớp để chỉ giao cho các lớp đó."
@@ -9091,6 +9146,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         openAtMs: assign.openAtMs || null,
         closeAtMs: assign.closeAtMs || null
       };
+      { const maEl = document.getElementById("newExamMaxAttempts"); const ma = parseInt(maEl ? maEl.value : "0", 10); assignFields.maxAttempts = (ma > 0 ? Math.min(ma, 99) : 0); }
       if (!assign.keepLegacy) assignFields.assignedClassIds = assign.ids;
       assignFields.folderId = document.getElementById("newExamFolder")?.value || null;
 
@@ -9226,6 +9282,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               <span class="font-bold">Giao về:</span> ${Array.isArray(ex.assignedClassIds)
                 ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
                 : "Tất cả học sinh (chưa cấu hình)"}
+              <br><span class="font-bold">Số lần làm:</span> ${examMaxAttempts(ex) ? "tối đa " + examMaxAttempts(ex) + " lần/học sinh" : "không giới hạn"}
               ${(ex.openAtMs || ex.closeAtMs) ? `<br><span class="font-bold">Thời gian:</span> ${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}` : ""}
             </div>
             <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-200/80">
