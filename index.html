@@ -773,6 +773,9 @@
   <!-- MÀN HÌNH 2: GIAO DIỆN CHIA ĐÔI 50/50 (ĐỀ BÀI BÊN TRÁI – CÂU HỎI BÊN PHẢI) -->
   <div id="examScreen" class="hidden min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] flex flex-col lg:overflow-hidden">
 
+    <!-- Thanh phát file nghe (Listening) của phần đang mở -->
+    <div id="examAudioBar" class="hidden shrink-0"></div>
+
     <!-- Thanh chuyển nhanh giữa 6 Phần thi (Cố định phía trên trên mọi thiết bị) -->
     <div class="sticky top-14 sm:top-16 lg:static bg-white border-b border-slate-200 px-3 sm:px-6 py-2 shrink-0 z-30 shadow-2xs">
       <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
@@ -1605,6 +1608,8 @@
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">Số lần học viên được làm <span class="font-medium text-slate-500">(0 = không giới hạn)</span></label>
                   <input type="number" id="newExamMaxAttempts" min="0" max="99" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm font-semibold">
+                  <label class="block text-xs font-bold text-slate-700 mb-1 mt-3">Số lần nghe khi Thi thật <span class="font-medium text-slate-500">(0 = không giới hạn; chỉ áp dụng file MP3)</span></label>
+                  <input type="number" id="newExamAudioMaxPlays" min="0" max="9" step="1" value="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm font-semibold">
                 </div>
                 <p class="text-[11px] text-slate-500 leading-relaxed sm:pt-5">Nhập <b>0</b>: học viên làm không giới hạn số lần. Nhập số (ví dụ <b>2</b>): mỗi học viên chỉ làm tối đa số lần đó. Điểm hiển thị cho giáo viên là <b>điểm cao nhất</b>, kèm điểm từng lần.</p>
               </div>
@@ -1654,6 +1659,12 @@
                   <span class="text-[11px] font-semibold text-slate-500">Khung bên trái — học viên đọc ở đây</span>
                 </div>
                 <div class="builder-pane-body p-4 space-y-3">
+                  <div class="p-3 rounded-xl bg-violet-50 border border-violet-200 space-y-1.5" style="background:#F5F3FF;border-color:#DDD6FE">
+                    <label for="builderSectionAudio" class="block text-xs font-extrabold" style="color:#5B21B6">🎧 File nghe của phần này (Listening – không bắt buộc)</label>
+                    <input type="text" id="builderSectionAudio" placeholder="Dán link Google Drive hoặc link file .mp3 (vd: audio/unit1.mp3)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm">
+                    <p class="text-[11px] text-slate-600 leading-relaxed"><b>Google Drive:</b> chia sẻ "Bất kỳ ai có đường liên kết" rồi dán link. <b>File MP3:</b> tải lên thư mục <code>audio</code> của kho GitHub rồi gõ <code>audio/tên-file.mp3</code> — dạng này giới hạn được số lần nghe khi Thi thật.</p>
+                    <div id="builderAudioPreview"></div>
+                  </div>
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label class="block text-xs font-bold text-slate-700">Nội dung Đề bài / Ngữ liệu đọc (Khung bên trái)</label>
@@ -5247,6 +5258,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const sec = editingMultiSections[editingActiveSecIdx];
         sec.instruction = document.getElementById("newExamInstruction").value.trim() || sec.instruction;
         sec.passageTitle = document.getElementById("newExamPassageTitle").value.trim();
+        { const au = (document.getElementById("builderSectionAudio")?.value || "").trim(); if (au) sec.audioUrl = au; else delete sec.audioUrl; }
         sec.topicName = (document.getElementById("newExamSectionTopic")?.value || "").trim();
         const mText = document.getElementById("builderMatchOptions")?.value || "";
         const mo = parseMatchOptionsText(mText);
@@ -5271,6 +5283,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       document.getElementById("newExamInstruction").value = sec.instruction || "";
       document.getElementById("newExamPassageTitle").value = sec.passageTitle || "";
+      const auEl = document.getElementById("builderSectionAudio");
+      if (auEl) { auEl.value = sec.audioUrl || ""; if (typeof renderBuilderAudioPreview === "function") renderBuilderAudioPreview(); }
       const topicEl = document.getElementById("newExamSectionTopic");
       if (topicEl) topicEl.value = sec.topicName || "";
       const mEl = document.getElementById("builderMatchOptions");
@@ -6095,6 +6109,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     });
 
     function hideAllMainScreens() {
+      try { window.stopExamAudio && window.stopExamAudio(); } catch (e) {}
       startScreen.classList.add("hidden");
       practiceListScreen.classList.add("hidden");
       examScreen.classList.add("hidden");
@@ -6475,6 +6490,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       state.isTeachingMode = false;
       state.teachRevealed = {};
       state.practiceChecked = {};
+      state.audioPlays = {};
       state.activeSectionId = EXAM_SECTIONS[0].id;
       state.activeQuestionNum = EXAM_SECTIONS[0].questions[0].num;
       state.sectionPassageHtmlCache = {};
@@ -6616,8 +6632,131 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
 
     // 5. RENDER GIAO DIỆN CHIA ĐÔI & THANH THEO DÕI CUỐI MÀN HÌNH
+    // ===================== FILE NGHE (LISTENING) =====================
+    // Link Google Drive → trình phát Drive; link .mp3 (hoặc đường dẫn audio/...) → trình phát riêng,
+    // Thi thật giới hạn số lần nghe (ACTIVE_EXAM.audioMaxPlays) và không cho tua.
+    function driveFileId(url) {
+      const u = String(url || "");
+      let m = u.match(/drive\.google\.com\/file\/d\/([\w-]{10,})/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:.*&)?id=([\w-]{10,})/);
+      return m ? m[1] : "";
+    }
+    function audioKind(url) {
+      if (!url) return "";
+      if (driveFileId(url)) return "drive";
+      return "file";
+    }
+    const examAudio = new Audio();
+    examAudio.preload = "metadata";
+    let examAudioKey = "";
+    state.audioPlays = state.audioPlays || {};
+    function audioLimitActive() {
+      const max = (ACTIVE_EXAM && ACTIVE_EXAM.audioMaxPlays) || 0;
+      return max > 0 && state.examMode === "timed" && !state.isReviewMode && !state.isSubmitted && !state.isTeachingMode;
+    }
+    function fmtAudioTime(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+    function stopExamAudio() { try { examAudio.pause(); } catch (e) {} }
+    window.stopExamAudio = stopExamAudio;
+    function paintAudioControls() {
+      const bar = document.getElementById("examAudioBar");
+      if (!bar || bar.dataset.kind !== "file") return;
+      const secId = bar.dataset.sec;
+      const max = (ACTIVE_EXAM && ACTIVE_EXAM.audioMaxPlays) || 0;
+      const limited = audioLimitActive();
+      const used = state.audioPlays[secId] || 0;
+      const out = limited && used >= max && examAudio.paused;
+      const btn = document.getElementById("auPlayBtn");
+      if (btn) {
+        btn.textContent = examAudio.paused ? (out ? "Hết lượt nghe" : "▶ Nghe") : "❚❚ Tạm dừng";
+        btn.disabled = out;
+        btn.style.opacity = out ? ".5" : "1";
+      }
+      const d = examAudio.duration || 0, c = examAudio.currentTime || 0;
+      const fill = document.getElementById("auFill"); if (fill) fill.style.width = (d ? (c / d * 100) : 0) + "%";
+      const tm = document.getElementById("auTime"); if (tm) tm.textContent = fmtAudioTime(c) + " / " + (d ? fmtAudioTime(d) : "--:--");
+      const cnt = document.getElementById("auCount");
+      if (cnt) { cnt.textContent = limited ? `Đã nghe ${Math.min(used, max)}/${max} lần` : ""; cnt.style.display = limited ? "" : "none"; }
+      const sp = document.getElementById("auSpeed"); if (sp) sp.style.display = limited ? "none" : "";
+      const track = document.getElementById("auTrack"); if (track) track.style.cursor = limited ? "default" : "pointer";
+    }
+    ["timeupdate", "play", "pause", "ended", "loadedmetadata"].forEach(ev => examAudio.addEventListener(ev, paintAudioControls));
+    examAudio.addEventListener("error", () => {
+      const tm = document.getElementById("auTime");
+      if (tm && examAudio.src) tm.textContent = "Không mở được file nghe – kiểm tra lại đường dẫn";
+    });
+    window.toggleExamAudio = function () {
+      const bar = document.getElementById("examAudioBar");
+      if (!bar) return;
+      const secId = bar.dataset.sec;
+      if (!examAudio.paused) { examAudio.pause(); return; }
+      const max = (ACTIVE_EXAM && ACTIVE_EXAM.audioMaxPlays) || 0;
+      const fresh = examAudio.ended || examAudio.currentTime < 0.3;
+      if (audioLimitActive() && fresh) {
+        const used = state.audioPlays[secId] || 0;
+        if (used >= max) { showToast(`Em đã nghe đủ ${max} lần cho phần này.`); paintAudioControls(); return; }
+        state.audioPlays[secId] = used + 1;
+      }
+      if (examAudio.ended) examAudio.currentTime = 0;
+      examAudio.play().catch(() => showToast("Không phát được file nghe. Kiểm tra lại đường dẫn file.", "error"));
+    };
+    window.seekExamAudio = function (ev) {
+      if (audioLimitActive() || !examAudio.duration) return;
+      const r = ev.currentTarget.getBoundingClientRect();
+      examAudio.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * examAudio.duration;
+    };
+    window.setExamAudioSpeed = function (v) { examAudio.playbackRate = parseFloat(v) || 1; };
+    function renderAudioBar() {
+      const bar = document.getElementById("examAudioBar");
+      if (!bar) return;
+      const sec = (EXAM_SECTIONS || []).find(x => x.id === state.activeSectionId);
+      const url = (sec && sec.audioUrl) ? String(sec.audioUrl).trim() : "";
+      const key = (ACTIVE_EXAM && ACTIVE_EXAM.id) + "|" + (sec && sec.id) + "|" + url + "|" + (state.startTimeFormatted || "");
+      if (key === examAudioKey) { paintAudioControls(); return; }
+      examAudioKey = key;
+      stopExamAudio();
+      if (!url) { bar.classList.add("hidden"); bar.innerHTML = ""; bar.dataset.kind = ""; examAudio.removeAttribute("src"); return; }
+      const kind = audioKind(url);
+      bar.dataset.kind = kind; bar.dataset.sec = sec.id;
+      bar.classList.remove("hidden");
+      const wrap = (inner) => `<div style="background:#F5F3FF;border-bottom:1px solid #DDD6FE;padding:8px 16px"><div class="max-w-[1600px] mx-auto" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">${inner}</div></div>`;
+      if (kind === "drive") {
+        examAudio.removeAttribute("src");
+        bar.innerHTML = wrap(`<span style="font-weight:800;color:#5B21B6;font-size:13px;white-space:nowrap">🎧 File nghe</span><iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveFileId(url))}/preview" allow="autoplay" style="flex:1;min-width:240px;height:62px;border:0;border-radius:10px;background:#fff"></iframe>`);
+        return;
+      }
+      examAudio.src = url;
+      examAudio.playbackRate = 1;
+      bar.innerHTML = wrap(`
+        <span style="font-weight:800;color:#5B21B6;font-size:13px;white-space:nowrap">🎧 File nghe</span>
+        <button type="button" id="auPlayBtn" onclick="toggleExamAudio()" style="min-height:38px;padding:0 16px;border:0;border-radius:10px;background:#5B21B6;color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">▶ Nghe</button>
+        <div id="auTrack" onclick="seekExamAudio(event)" style="flex:1;min-width:140px;height:8px;border-radius:99px;background:#DDD6FE;position:relative;overflow:hidden"><div id="auFill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#7C3AED;border-radius:99px"></div></div>
+        <span id="auTime" style="font-size:12px;font-weight:700;color:#4C1D95;white-space:nowrap">0:00 / --:--</span>
+        <span id="auCount" style="font-size:12px;font-weight:800;color:#B91C1C;white-space:nowrap"></span>
+        <select id="auSpeed" onchange="setExamAudioSpeed(this.value)" style="padding:6px 8px;border:1px solid #C4B5FD;border-radius:8px;font-size:12px;font-weight:700;background:#fff">
+          <option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option>
+        </select>`);
+      paintAudioControls();
+    }
+    window.renderAudioBar = renderAudioBar;
+    // Xem trước file nghe trong trang Tạo đề
+    function renderBuilderAudioPreview() {
+      const box = document.getElementById("builderAudioPreview");
+      const url = (document.getElementById("builderSectionAudio")?.value || "").trim();
+      if (!box) return;
+      if (!url) { box.innerHTML = ""; return; }
+      if (audioKind(url) === "drive") {
+        box.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveFileId(url))}/preview" style="width:100%;height:62px;border:0;border-radius:10px;background:#fff"></iframe>`;
+      } else if (/drive\.google\.com/.test(url)) {
+        box.innerHTML = `<p class="text-[11px] font-bold text-[#D12F3A]">Link Google Drive chưa đúng dạng. Hãy dùng link chia sẻ file có dạng drive.google.com/file/d/…</p>`;
+      } else {
+        box.innerHTML = `<audio controls preload="none" src="${escHtml(url)}" style="width:100%;height:40px"></audio>`;
+      }
+    }
+    window.renderBuilderAudioPreview = renderBuilderAudioPreview;
+    document.getElementById("builderSectionAudio")?.addEventListener("change", renderBuilderAudioPreview);
+
     function renderAll() {
       try { updateExamModePill(); } catch (e) {}
+      try { renderAudioBar(); } catch (e) { console.warn(e); }
       renderSectionTabs();
       renderSplitPanes();
       renderBottomTracker();
@@ -8665,6 +8804,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function finalizeSubmission() {
       if (state.isSubmitted) return;
+      try { stopExamAudio(); } catch (e) {}
       state.isSubmitted = true;
       exitExamFullscreen();
       state.endTimeFormatted = formatDateTime(new Date());
@@ -9018,6 +9158,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("newExamOpenAt").value = toLocalInputValue(ex && ex.openAtMs);
       document.getElementById("newExamCloseAt").value = toLocalInputValue(ex && ex.closeAtMs);
       { const ma = document.getElementById("newExamMaxAttempts"); if (ma) ma.value = examMaxAttempts(ex); }
+      { const ap = document.getElementById("newExamAudioMaxPlays"); if (ap) ap.value = (ex && typeof ex.audioMaxPlays === "number") ? ex.audioMaxPlays : 2; }
       const hint = document.getElementById("assignClassHint");
       if (hint) hint.textContent = builderAssignLegacy
         ? "Đề này đang mở cho mọi học viên (chưa cấu hình giao lớp). Chọn lớp để chỉ giao cho các lớp đó."
@@ -9950,7 +10091,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (action === "preview") {
         window.__previewExam = {
           id: "__builder_preview__", title: (title || "Đề chưa đặt tên") + " (xem trước)", durationMinutes: duration,
-          subtitle: "Bản xem trước", isBuiltIn: false, sections: finalSections.map(x => x.sec)
+          subtitle: "Bản xem trước", isBuiltIn: false, sections: finalSections.map(x => x.sec),
+          audioMaxPlays: Math.max(0, parseInt(document.getElementById("newExamAudioMaxPlays")?.value || "0", 10) || 0)
         };
         window.__keepBuilder = true;
         window.previewExamAsTeacher("__builder_preview__");
@@ -9978,6 +10120,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         closeAtMs: assign.closeAtMs || null
       };
       { const maEl = document.getElementById("newExamMaxAttempts"); const ma = parseInt(maEl ? maEl.value : "0", 10); assignFields.maxAttempts = (ma > 0 ? Math.min(ma, 99) : 0); }
+      { const apEl = document.getElementById("newExamAudioMaxPlays"); const ap = parseInt(apEl ? apEl.value : "0", 10); assignFields.audioMaxPlays = (ap > 0 ? Math.min(ap, 9) : 0); }
       if (!assign.keepLegacy) assignFields.assignedClassIds = assign.ids;
       assignFields.folderId = document.getElementById("newExamFolder")?.value || null;
 
