@@ -216,7 +216,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- THANH TIÊU ĐỀ THƯƠNG HIỆU MCS ENGLISH CENTER -->
-  <header class="sticky top-0 z-40 bg-white border-b-2 border-[#0089CF] shadow-xs">
+  <header class="sticky top-0 z-40 bg-white border-b-2 border-[#0089CF] shadow-xs" style="position:sticky">
     <div class="max-w-[1600px] mx-auto px-2.5 sm:px-6 min-h-14 sm:h-16 py-1.5 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
       <!-- Brand Logo MCS English Center -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
@@ -228,6 +228,64 @@
           <span class="text-[9px] sm:text-xs font-bold tracking-tight text-slate-500 truncate block">Trung tâm Ngoại ngữ • Open up the world</span>
         </div>
       </div>
+
+      <!-- THANH ĐIỀU HƯỚNG CHÍNH -->
+      <style id="siteNavStyles">
+        #siteNav{display:none;align-items:center;gap:4px;margin-left:auto;margin-right:8px}
+        @media(min-width:1100px){#siteNav{display:flex}}
+        .sn-link{position:relative;display:flex;align-items:center;gap:4px;padding:8px 12px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#0B3C66;cursor:pointer;border-radius:10px;white-space:nowrap}
+        .sn-link:hover{color:#F0424C}
+        .sn-link.on{color:#F0424C}
+        .sn-link svg{width:14px;height:14px;transition:transform .15s}
+        .sn-dd{position:relative}
+        .sn-link.hidden,#siteNavMobile button.hidden,.sn-admin.hidden{display:none!important}
+        .sn-menu{display:none;position:absolute;top:100%;left:0;min-width:250px;white-space:nowrap;background:#fff;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.12);padding:6px;z-index:60}
+        .sn-dd:hover .sn-menu,.sn-dd:focus-within .sn-menu{display:block}
+        .sn-dd:hover>.sn-link svg{transform:rotate(180deg)}
+        .sn-menu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#334155;border-radius:10px;cursor:pointer}
+        .sn-menu button:hover{background:#F0F9FF;color:#0089CF}
+        .sn-burger{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;border:1px solid #E2E8F0;background:#fff;color:#0B3C66;cursor:pointer;margin-left:auto}
+        @media(min-width:1100px){.sn-burger{display:none}}
+        #siteNavMobile{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid #E2E8F0;box-shadow:0 12px 24px rgba(15,23,42,.1);padding:8px 12px 12px;z-index:50}
+        #siteNavMobile.open{display:block}
+        #siteNavMobile button{display:block;width:100%;text-align:left;padding:12px 10px;border:0;border-bottom:1px solid #F1F5F9;background:none;font:inherit;font-size:15px;font-weight:700;color:#0B3C66;cursor:pointer}
+        #siteNavMobile button.sub{padding-left:26px;font-weight:600;color:#475569;font-size:14px}
+        #siteNavMobile button.on{color:#F0424C}
+        @media(min-width:1100px){#siteNavMobile{display:none!important}}
+        header:has(#examHeaderControls.flex) #siteNav,header:has(#examHeaderControls.flex) .sn-burger{display:none!important}
+        #goHomeBtn,#navPracticeBtn{display:none!important}
+        .sn-admin{padding:9px 18px;border-radius:12px;border:1.5px solid #0B3C66;background:#fff;color:#0B3C66;font:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+        .sn-admin:hover{background:#0B3C66;color:#fff}
+        #headerUserBadge{background:transparent!important;border:0!important;padding:0!important;gap:10px!important}
+        .sn-avatar{width:40px;height:40px;border-radius:50%;background:#0089CF;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 2px #fff,0 0 0 3px #BAE3F7}
+        #headerBadgeName{font-size:14px!important;color:#0B3C66!important}
+        @media(max-width:640px){.sn-avatar{width:34px;height:34px;font-size:14px}#headerBadgeRole{display:none}}
+        .hm-bar{display:none}
+        @media(max-width:1099px){.hm-bar{display:block}}
+      </style>
+      <nav id="siteNav" aria-label="Điều hướng chính">
+        <button type="button" class="sn-link on" data-sn="about">Trang chủ</button>
+        <div class="sn-dd">
+          <button type="button" class="sn-link" data-sn="courses">Khóa học <svg viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg></button>
+          <div class="sn-menu">
+            <button type="button" data-sn="courses" data-sn-sub="thcs">Khối THCS – Cambridge &amp; Cơ bản</button>
+            <button type="button" data-sn="courses" data-sn-sub="thpt">Khối THPT – Cơ bản &amp; IELTS</button>
+          </div>
+        </div>
+        <button type="button" class="sn-link" data-sn="placement">Kiểm tra trình độ</button>
+        <button type="button" class="sn-link hidden" data-sn="practice" id="snPracticeLink">Luyện đề</button>
+        <button type="button" class="sn-link" data-sn="register">Đăng ký tư vấn</button>
+      </nav>
+      <div id="siteNavMobile">
+        <button type="button" data-sn="about">Trang chủ</button>
+        <button type="button" data-sn="courses">Khóa học</button>
+        <button type="button" class="sub" data-sn="courses" data-sn-sub="thcs">Khối THCS</button>
+        <button type="button" class="sub" data-sn="courses" data-sn-sub="thpt">Khối THPT</button>
+        <button type="button" data-sn="placement">Kiểm tra trình độ</button>
+        <button type="button" data-sn="practice" class="hidden" id="snPracticeLinkM">Luyện đề</button>
+        <button type="button" data-sn="register">Đăng ký tư vấn</button>
+      </div>
+      <button type="button" class="sn-burger" id="snBurger" aria-label="Mở menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
       <!-- Header Right Controls -->
       <div class="flex items-center flex-wrap sm:flex-nowrap justify-end gap-1.5 sm:gap-3 shrink-0 max-w-full">
@@ -247,6 +305,9 @@
           <span>Luyện đề</span>
         </button>
 
+        <!-- Nút vào trang Quản trị / Bảng giáo viên -->
+        <button type="button" id="snAdminBtn" class="sn-admin hidden">Quản trị</button>
+
         <!-- Nút Đăng nhập trên thanh tiêu đề -->
         <button id="headerAuthBtn" type="button" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white hover:bg-blue-50 text-[#0089CF] font-bold text-xs sm:text-sm border border-[#0089CF]/40 flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -257,6 +318,7 @@
 
         <!-- Huy hiệu tài khoản sau khi đăng nhập -->
         <div id="headerUserBadge" class="hidden items-center gap-1.5 sm:gap-2 pl-2.5 sm:pl-3 pr-1.5 sm:pr-2 py-1 sm:py-1.5 rounded-xl bg-blue-50 border border-blue-200 max-w-full">
+          <span class="sn-avatar" id="headerAvatar">?</span>
           <div class="text-left leading-tight min-w-0">
             <div id="headerBadgeName" class="text-[11px] sm:text-xs font-extrabold text-slate-900 truncate max-w-[110px] sm:max-w-[160px]">Tài khoản</div>
             <div id="headerBadgeRole" class="text-[10px] font-bold text-[#0089CF] truncate">Học sinh</div>
@@ -4865,6 +4927,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
 
     function openTeacherDashboard() {
+      if (typeof window.setNavActive === "function") window.setNavActive("");
       if (!hasTeacherOrAdminAccess()) {
         openUserLoginModal("teacher");
         return;
@@ -5759,6 +5822,20 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const teacherBanner = document.getElementById("teacherAccessBanner");
       const candidateBox = document.getElementById("studentCandidateFormBox");
 
+      const snAdmin = document.getElementById("snAdminBtn");
+      if (snAdmin) {
+        const staff = !!loggedAccount && (loggedAccount.role === "admin" || loggedAccount.role === "teacher" || isAdminLoggedIn());
+        snAdmin.classList.toggle("hidden", !staff);
+        snAdmin.textContent = isAdminLoggedIn() ? "Quản trị" : "Bảng giáo viên";
+      }
+      const isStu = !!(loggedAccount && loggedAccount.role === "student");
+      ["snPracticeLink", "snPracticeLinkM"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", !isStu));
+      const av = document.getElementById("headerAvatar");
+      if (av && loggedAccount) {
+        const nm = String(loggedAccount.name || "?").trim();
+        const parts = nm.split(/\s+/);
+        av.textContent = ((loggedAccount.role === "admin" ? parts[0] : parts.pop()) || "?").charAt(0).toUpperCase();
+      }
       if (loggedAccount) {
         headerAuthBtn.classList.add("hidden");
         headerUserBadge.classList.remove("hidden");
@@ -6043,6 +6120,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function setHomeTab(name) {
       document.querySelectorAll("[data-hmtab]").forEach((b) => b.classList.toggle("on", b.dataset.hmtab === name));
       document.querySelectorAll("[data-hmpanel]").forEach((p) => { p.style.display = p.dataset.hmpanel === name ? "" : "none"; });
+      if (typeof window.setNavActive === "function") window.setNavActive(name);
       try { sessionStorage.setItem("mc_home_tab", name); } catch (e) {}
     }
     document.querySelectorAll("[data-hmtab]").forEach((b) => b.addEventListener("click", () => setHomeTab(b.dataset.hmtab)));
@@ -6051,6 +6129,34 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.querySelectorAll("[data-hmsub]").forEach((x) => x.classList.toggle("on", x === b));
       document.querySelectorAll("[data-hmsubpanel]").forEach((p) => { p.style.display = p.dataset.hmsubpanel === b.dataset.hmsub ? "" : "none"; });
     }));
+    // ===== THANH ĐIỀU HƯỚNG CHÍNH =====
+    function setNavActive(key) {
+      document.querySelectorAll("#siteNav .sn-link, #siteNavMobile button").forEach(b => b.classList.toggle("on", b.dataset.sn === key && !b.dataset.snSub));
+    }
+    window.setNavActive = setNavActive;
+    function navGo(key, sub) {
+      document.getElementById("siteNavMobile")?.classList.remove("open");
+      if (!examScreen.classList.contains("hidden") && !state.isSubmitted) {
+        showToast("Bạn đang trong giờ làm bài. Hãy nhấn Nộp bài để kết thúc phiên thi.");
+        return;
+      }
+      if (key === "practice") { showPracticeListPage(); setNavActive("practice"); return; }
+      if (startScreen.classList.contains("hidden")) showHomeScreen();
+      if (key === "register") { goRegForm(); setNavActive("register"); return; }
+      setHomeTab(key);
+      if (sub) document.querySelector(`[data-hmsub="${sub}"]`)?.click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll("#siteNav [data-sn], #siteNavMobile [data-sn]").forEach(b =>
+      b.addEventListener("click", () => navGo(b.dataset.sn, b.dataset.snSub)));
+    document.getElementById("snBurger")?.addEventListener("click", (e) => {
+      const m = document.getElementById("siteNavMobile");
+      const open = !m.classList.contains("open");
+      m.classList.toggle("open", open);
+      e.currentTarget.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.getElementById("snAdminBtn")?.addEventListener("click", () => openTeacherDashboard());
+
     function goRegForm() {
       setHomeTab("courses");
       setTimeout(() => document.getElementById("regFormBox")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
