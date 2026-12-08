@@ -2006,12 +2006,36 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         .stg-btn{min-height:40px;padding:0 16px;border-radius:12px;border:1.5px solid #0B3C66;background:#fff;color:#0B3C66;font-weight:800;font-size:13px;cursor:pointer}
         .stg-btn.navy{background:#0B3C66;color:#fff}.stg-btn.red{border-color:#F0424C;background:#F0424C;color:#fff}
         .stg-btn:disabled{opacity:.5;cursor:wait}
+        .qt-badge{padding:4px 12px;border-radius:10px;font-size:13px;font-weight:800}
+        .qt-badge.ok{background:#DCFCE7;color:#166534}.qt-badge.warn{background:#FEF3C7;color:#92400E}.qt-badge.bad{background:#FEE2E2;color:#B91C1C}.qt-badge.idle{background:#F1F5F9;color:#475569}
+        .qt-row{display:grid;grid-template-columns:200px minmax(0,1fr) auto;align-items:center;gap:16px;padding:9px 0}
+        .qt-l{font-size:15px;font-weight:600;color:#1E293B}
+        .qt-bar{height:12px;border-radius:99px;background:#E2E8F0;overflow:hidden}
+        .qt-bar>div{height:100%;width:0;border-radius:99px;background:#16A34A;transition:width .4s}
+        .qt-bar.qt-na{background:repeating-linear-gradient(45deg,#F1F5F9,#F1F5F9 6px,#E2E8F0 6px,#E2E8F0 12px)}
+        .qt-v{font-size:13px;color:#64748B;white-space:nowrap;text-align:right}.qt-v b{font-size:15px;color:#16A34A;margin-right:4px}
+        .qt-v a{color:#0089CF;font-weight:700;text-decoration:none}
+        .qt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+        .qt-grid div{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:10px 12px}
+        .qt-grid b{display:block;font-size:20px;color:#0B3C66}.qt-grid span{font-size:12px;color:#64748B}
+        @media(max-width:700px){.qt-row{grid-template-columns:1fr auto}.qt-row .qt-bar{grid-column:1 / -1;order:3}}
       </style>
       <div class="stg-card">
-        <h3>Dung lượng đã dùng</h3>
-        <p class="sub">Gói Firebase miễn phí cho 1 GiB lưu trữ. Bấm nút để đếm lại (mỗi lần đếm đọc toàn bộ dữ liệu một lượt, nên chỉ bấm khi cần).</p>
-        <button type="button" id="stgCalcBtn" class="stg-btn navy">Tính dung lượng</button>
-        <div id="stgResult" style="margin-top:14px"></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px">
+          <h3 style="font-size:20px;color:#0B3C66;margin:0">Hạn mức miễn phí của hệ thống</h3>
+          <span id="qtBadge" class="qt-badge ok">Chưa cập nhật</span>
+          <button type="button" id="stgCalcBtn" class="stg-btn" style="margin-left:auto">↻ Cập nhật</button>
+        </div>
+        <p class="sub" style="margin:10px 0 6px">Số liệu đếm trực tiếp từ dữ liệu Firebase (gói Spark miễn phí). Hạn mức đọc/ghi làm mới lúc <b>15:00</b> hằng ngày (giờ Việt Nam; mùa hè ở Mỹ là 14:00). Vượt hạn mức thì đăng nhập, mở đề, nộp bài sẽ lỗi tới lần làm mới tiếp theo.</p>
+        <div id="qtRows">
+          <div class="qt-row"><span class="qt-l">Dung lượng lưu trữ</span><div class="qt-bar"><div id="qtStoreBar"></div></div><span class="qt-v"><b id="qtStorePct">–</b> <span id="qtStoreTxt">– / 1.024 MB</span></span></div>
+          <div class="qt-row"><span class="qt-l">Số tài liệu đang lưu</span><div class="qt-bar"><div id="qtDocBar"></div></div><span class="qt-v"><b id="qtDocPct">–</b> <span id="qtDocTxt">–</span></span></div>
+          <div class="qt-row"><span class="qt-l">Lượt đọc hôm nay</span><div class="qt-bar qt-na"></div><span class="qt-v"><span>– / 50.000 · <a href="https://console.firebase.google.com/project/mcs-english-online-examination/firestore/usage" target="_blank" rel="noopener">xem trên Firebase ↗</a></span></span></div>
+          <div class="qt-row"><span class="qt-l">Lượt ghi hôm nay</span><div class="qt-bar qt-na"></div><span class="qt-v"><span>– / 20.000 · <a href="https://console.firebase.google.com/project/mcs-english-online-examination/firestore/usage" target="_blank" rel="noopener">xem trên Firebase ↗</a></span></span></div>
+        </div>
+        <p class="sub" style="margin:8px 0 0">Firebase không cho website tự đọc số lượt đọc/ghi trong ngày, nên hai dòng này mở trang thống kê của Firebase. Mỗi lần bấm <b>Cập nhật</b>, trang đọc lại toàn bộ dữ liệu một lượt.</p>
+        <div id="stgSummary" class="qt-grid"></div>
+        <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;font-weight:800;color:#0B3C66">Chi tiết từng loại dữ liệu</summary><div id="stgResult"></div></details>
       </div>
       <div class="stg-card">
         <h3>Xuất Excel rồi dọn bài nộp cũ</h3>
@@ -5061,30 +5085,66 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // ===== DUNG LƯỢNG & DỌN BÀI NỘP CŨ (Quản trị) =====
     const STG_LABELS = { exams: "Danh mục đề thi", exam_contents: "Nội dung đề thi (câu hỏi, bài đọc, ảnh)", exam_submissions: "Bài nộp của học viên", students: "Tài khoản học viên", teachers: "Tài khoản giáo viên", classes: "Lớp học", flashcards: "Flashcard", registrations: "Đăng ký tư vấn", exam_folders: "Thư mục đề", credentials: "Mật khẩu (bảo mật)" };
     function fmtBytes(b) { if (b < 1024) return b + " B"; if (b < 1048576) return (b / 1024).toFixed(1) + " KB"; return (b / 1048576).toFixed(2) + " MB"; }
-    document.getElementById("stgCalcBtn")?.addEventListener("click", async (e) => {
-      const btn = e.currentTarget, box = document.getElementById("stgResult");
-      if (typeof window.collectStorageStats !== "function") { showToast("Chưa kết nối được hệ thống dữ liệu.", "error"); return; }
-      btn.disabled = true; btn.textContent = "Đang đếm…";
+    const QT_KEY = "mc_quota_cache_v1";
+    function qtColor(pct) { return pct >= 90 ? "#DC2626" : pct >= 70 ? "#D97706" : "#16A34A"; }
+    function qtPaint(st, at) {
+      const total = Object.values(st).reduce((a, x) => a + x.bytes, 0);
+      const docs = Object.values(st).reduce((a, x) => a + x.n, 0);
+      const LIMIT = 1024 * 1048576, DOC_SOFT = 200000;
+      const pS = total / LIMIT * 100, pD = docs / DOC_SOFT * 100;
+      const pctTxt = (p) => (p > 0 && p < 1 ? "<1" : Math.round(p)) + "%";
+      const set = (bar, pctEl, txtEl, p, txt) => {
+        const b = document.getElementById(bar); if (b) { b.style.width = Math.max(p > 0 ? 1 : 0, Math.min(100, p)) + "%"; b.style.background = qtColor(p); }
+        const pe = document.getElementById(pctEl); if (pe) { pe.textContent = pctTxt(p); pe.style.color = qtColor(p); }
+        const te = document.getElementById(txtEl); if (te) te.textContent = txt;
+      };
+      set("qtStoreBar", "qtStorePct", "qtStoreTxt", pS, `${(total / 1048576).toFixed(1)} MB / 1.024 MB`);
+      set("qtDocBar", "qtDocPct", "qtDocTxt", pD, `${docs.toLocaleString("vi-VN")} / ${DOC_SOFT.toLocaleString("vi-VN")} (mức gợi ý)`);
+      const worst = Math.max(pS, pD);
+      const badge = document.getElementById("qtBadge");
+      if (badge) {
+        badge.className = "qt-badge " + (worst >= 90 ? "bad" : worst >= 70 ? "warn" : "ok");
+        badge.textContent = (worst >= 90 ? "Gần hết" : worst >= 70 ? "Sắp đầy" : "Bình thường") + (at ? " · " + new Date(at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "");
+      }
+      const n = (k) => ((st[k] || {}).n || 0).toLocaleString("vi-VN");
+      const sum = document.getElementById("stgSummary");
+      if (sum) sum.innerHTML = [["exams", "Đề thi"], ["exam_submissions", "Bài nộp"], ["students", "Học viên"], ["teachers", "Giáo viên"], ["classes", "Lớp học"], ["registrations", "Đăng ký tư vấn"]]
+        .map(([k, l]) => `<div><b>${n(k)}</b><span>${l}</span></div>`).join("");
+      const exN = (st.exams || {}).n || 0;
+      const avgExam = exN ? (((st.exams || {}).bytes || 0) + ((st.exam_contents || {}).bytes || 0)) / exN : 0;
+      const subN = (st.exam_submissions || {}).n || 0;
+      const avgSub = subN ? st.exam_submissions.bytes / subN : 4096;
+      const room = LIMIT - total;
+      const box = document.getElementById("stgResult");
+      if (box) box.innerHTML = `
+        <p class="sub" style="margin-top:10px">Ước tính còn chứa thêm khoảng <b>${avgExam ? Math.floor(room / avgExam).toLocaleString("vi-VN") : "—"} đề</b> cỡ trung bình hiện tại (${fmtBytes(avgExam || 0)}/đề) hoặc <b>${Math.floor(room / avgSub).toLocaleString("vi-VN")} bài nộp</b>.</p>
+        <table class="stg-tbl"><thead><tr><th>Loại dữ liệu</th><th>Số mục</th><th>Dung lượng</th></tr></thead><tbody>
+        ${Object.entries(st).map(([k, v]) => `<tr><td>${escHtml(STG_LABELS[k] || k)}</td><td>${v.err ? "—" : v.n.toLocaleString("vi-VN")}</td><td>${v.err ? "chưa có quyền đọc" : fmtBytes(v.bytes)}</td></tr>`).join("")}
+        </tbody></table>`;
+    }
+    async function qtRefresh(force) {
+      const btn = document.getElementById("stgCalcBtn");
+      try {
+        const c = JSON.parse(sessionStorage.getItem(QT_KEY) || "null");
+        if (!force && c && Date.now() - c.at < 10 * 60 * 1000) { qtPaint(c.st, c.at); return; }
+      } catch (e) {}
+      if (btn) { btn.disabled = true; btn.textContent = "Đang cập nhật…"; }
+      const ready = await waitFirebaseReady(8000);
+      if (!ready || typeof window.collectStorageStats !== "function") {
+        if (btn) { btn.disabled = false; btn.textContent = "↻ Cập nhật"; }
+        if (force) showToast("Chưa kết nối được hệ thống dữ liệu.", "error");
+        return;
+      }
       try {
         const st = await window.collectStorageStats();
-        const total = Object.values(st).reduce((a, x) => a + x.bytes, 0);
-        const LIMIT = 1024 * 1048576;
-        const pct = Math.min(100, total / LIMIT * 100);
-        const exN = (st.exams || {}).n || 0;
-        const avgExam = exN ? (((st.exams || {}).bytes || 0) + ((st.exam_contents || {}).bytes || 0)) / exN : 0;
-        const subN = (st.exam_submissions || {}).n || 0;
-        const avgSub = subN ? st.exam_submissions.bytes / subN : 4096;
-        const room = LIMIT - total;
-        box.innerHTML = `
-          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#0B3C66;margin-bottom:6px"><span>Đã dùng khoảng ${fmtBytes(total)} / 1 GiB</span><span>${pct < 0.1 ? "< 0.1" : pct.toFixed(1)}%</span></div>
-          <div class="stg-bar"><div style="width:${Math.max(pct, 0.5)}%"></div></div>
-          <p class="sub" style="margin-top:10px">Ước tính còn chứa thêm được khoảng <b>${avgExam ? Math.floor(room / avgExam).toLocaleString("vi-VN") : "—"} đề</b> cỡ trung bình hiện tại (${fmtBytes(avgExam || 0)}/đề) hoặc <b>${Math.floor(room / avgSub).toLocaleString("vi-VN")} bài nộp</b>. Con số là ước tính theo kích thước dữ liệu.</p>
-          <table class="stg-tbl"><thead><tr><th>Loại dữ liệu</th><th>Số mục</th><th>Dung lượng</th></tr></thead><tbody>
-          ${Object.entries(st).map(([k, v]) => `<tr><td>${escHtml(STG_LABELS[k] || k)}</td><td>${v.err ? "—" : v.n.toLocaleString("vi-VN")}</td><td>${v.err ? "chưa có quyền đọc" : fmtBytes(v.bytes)}</td></tr>`).join("")}
-          </tbody></table>`;
-      } catch (err) { console.warn(err); showToast("Không tính được dung lượng.", "error"); }
-      finally { btn.disabled = false; btn.textContent = "Tính dung lượng"; }
-    });
+        const at = Date.now();
+        try { sessionStorage.setItem(QT_KEY, JSON.stringify({ st, at })); } catch (e) {}
+        qtPaint(st, at);
+      } catch (err) { console.warn(err); showToast("Không cập nhật được số liệu.", "error"); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "↻ Cập nhật"; } }
+    }
+    document.getElementById("stgCalcBtn")?.addEventListener("click", () => qtRefresh(true));
+
     function cleanupTargets() {
       const v = document.getElementById("cleanupBefore")?.value;
       if (!v) return null;
@@ -5212,7 +5272,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (tab === "manage_teachers") { populateTeacherAccountClassCheckboxes(); renderTeacherAccountsList(); }
       if (tab === "manage_students") renderStudentAccountsUI();
       if (tab === "registrations") renderRegistrationsUI();
-      if (tab === "storage") renderCleanupPreview();
+      if (tab === "storage") { renderCleanupPreview(); qtRefresh(false); }
       sessView = "teacher"; sessTab = tab; persistSession();
       navPush("teacher", tab, tab === "flashcards" ? (window.__fcMode || "list") : "");
     }
