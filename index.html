@@ -572,7 +572,7 @@
           <div class="flex items-start gap-2.5">
             <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5">✓</span>
             <div>
-              <div class="text-xs sm:text-sm font-extrabold text-emerald-900">Đặc quyền Tài khoản Giáo viên / Quản lý</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-900">Đặc quyền Tài khoản Giáo viên / Quản trị</div>
               <p class="text-xs text-emerald-700 mt-0.5">Bạn được phép truy cập trực tiếp tất cả các đề thi trong hệ thống mà không cần nhập thông tin thí sinh.</p>
             </div>
           </div>
@@ -585,7 +585,7 @@
         <div id="studentCandidateFormBox" class="p-4 sm:p-5 rounded-2xl bg-amber-50/80 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hidden">
           <div class="space-y-0.5">
             <div class="text-xs sm:text-sm font-extrabold text-amber-900">Bạn chưa đăng nhập tài khoản</div>
-            <p class="text-xs text-amber-800">Vui lòng đăng nhập bằng tài khoản được Giáo viên/Quản lý cấp để chọn đề và bắt đầu luyện đề.</p>
+            <p class="text-xs text-amber-800">Vui lòng đăng nhập bằng tài khoản được Giáo viên/Quản trị cấp để chọn đề và bắt đầu luyện đề.</p>
           </div>
           <button type="button" onclick="openUserLoginModal('student')" class="px-4 py-2.5 rounded-xl bg-[#0089CF] hover:bg-[#006EAB] text-white font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer">
             Đăng nhập ngay
@@ -887,11 +887,46 @@
   <!-- MÀN HÌNH 4: GIAO DIỆN GIÁO VIÊN – QUẢN LÝ & THỐNG KÊ KẾT QUẢ TOÀN BỘ HỌC SINH -->
   <main id="teacherScreen" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
     <!-- Cụm điều hướng & Tab chức năng Giáo viên CỐ ĐỊNH phía trên khi cuộn trang -->
-    <div class="sticky top-14 sm:top-16 z-30 bg-slate-100/95 backdrop-blur-md pt-1 pb-2 space-y-2.5 border-b border-slate-200/80">
+    <style id="adminLayoutStyles">
+      .adm-head{display:none}
+      @media (min-width:1024px){
+        #teacherScreen.adm{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start}
+        #teacherScreen.adm>*{grid-column:2;min-width:0}
+        #teacherScreen.adm>.adm-side{grid-column:1;grid-row:1 / span 60;position:sticky;top:5rem;margin-top:0!important;border:0;background:transparent;padding:0}
+        #teacherScreen.adm>.adm-side+*{margin-top:0!important}
+        #teacherScreen.adm .adm-tabs{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+        #teacherScreen.adm .adm-tabs .teacher-tab-btn{width:100%;justify-content:flex-start;padding:11px 14px!important;border-radius:12px!important}
+        #teacherScreen.adm .adm-tabs .teacher-tab-btn>span:last-child:not(:first-child){margin-left:auto}
+        #teacherScreen.adm .adm-tabs .teacher-tab-btn{text-align:left;line-height:1.3}
+        #teacherScreen.adm .adm-tabs .teacher-tab-btn>span:last-child:not(:first-child){white-space:nowrap;flex-shrink:0}
+      }
+      #teacherScreen.adm .adm-head{display:block;background:#0B3C66;color:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
+      #teacherScreen.adm .adm-head img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:contain}
+      #teacherScreen.adm .adm-head .t{font-weight:800;font-size:15px}
+      #teacherScreen.adm .adm-head .e{font-size:11px;color:#BAE3F7;word-break:break-all}
+      #teacherScreen.adm .adm-head button{margin-top:10px;width:100%;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+      #teacherScreen.adm .adm-head button:hover{background:rgba(255,255,255,.18)}
+      #teacherScreen.adm #teacherFilterControls{display:none!important}
+      #teacherScreen.adm [data-teacher-tab=create_class]{order:1}
+      #teacherScreen.adm [data-teacher-tab=manage_teachers]{order:2}
+      #teacherScreen.adm [data-teacher-tab=manage_students]{order:3}
+      #teacherScreen.adm [data-teacher-tab=create_exam]{order:4}
+      #teacherScreen.adm [data-teacher-tab=manage_exams]{order:5}
+      #teacherScreen.adm [data-teacher-tab=flashcards]{order:6}
+      @media (max-width:1023px){#teacherScreen.adm>.adm-side{position:static}#teacherScreen.adm .adm-tabs{flex-wrap:nowrap;overflow-x:auto}#teacherScreen.adm .adm-tabs .teacher-tab-btn{white-space:nowrap}}
+    </style>
+    <div class="adm-side sticky top-14 sm:top-16 z-30 bg-slate-100/95 backdrop-blur-md pt-1 pb-2 space-y-2.5 border-b border-slate-200/80">
+      <div class="adm-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <img id="admHeadLogo" alt="Logo MCS English Center">
+          <div style="min-width:0"><div class="t">Quản trị website</div><div class="e" id="admHeadEmail"></div></div>
+        </div>
+        <button type="button" onclick="showHomeScreen()">Xem website ↗</button>
+      </div>
       <!-- Thanh điều khiển nhanh Cổng Giáo viên (chỉ hiện cho Giáo viên, Quản lý không cần) -->
       <!-- Thanh chuyển Tab chức năng Giáo viên -->
       <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="adm-tabs flex flex-wrap items-center gap-1.5">
           <button type="button" data-teacher-tab="class_info" data-teacher-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0089CF] text-white cursor-pointer flex items-center gap-1.5">
             Thông tin lớp học
           </button>
@@ -1960,34 +1995,6 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     </div>
   </div>
 
-  <!-- MODAL XÁC THỰC GIÁO VIÊN -->
-  <div id="teacherLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-      <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#0089CF] flex items-center justify-center mb-4">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-        </svg>
-      </div>
-      <h3 class="text-lg font-bold text-slate-900">Đăng nhập Cổng Giáo viên</h3>
-      <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-        Nhập mã truy cập Giáo viên để xem bảng điểm và thống kê bài làm của toàn bộ học sinh. (Mã mặc định: <b class="text-[#0089CF]">MC2026</b>)
-      </p>
-      <form id="teacherLoginForm" class="mt-4 space-y-4">
-        <div>
-          <input type="password" id="teacherPasscodeInput" required="" placeholder="Nhập mã Giáo viên (MC2026)..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-[#0089CF] focus:ring-2 focus:ring-blue-100 outline-none text-sm font-semibold">
-        </div>
-        <div class="flex items-center justify-end gap-2">
-          <button type="button" id="cancelTeacherLoginBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer">
-            Đóng
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0089CF] hover:bg-[#006EAB] text-white font-bold text-xs cursor-pointer">
-            Truy cập ngay
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- MODAL ĐĂNG NHẬP TÀI KHOẢN (KHI BẤM NÚT ĐĂNG NHẬP TRÊN THANH TIÊU ĐỀ) -->
   <div id="userLoginModal" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
@@ -2009,12 +2016,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100">
         <button type="button" id="modalRoleStudentBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Học sinh</button>
         <button type="button" id="modalRoleTeacherBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Giáo viên</button>
-        <button type="button" id="modalRoleAdminBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Quản lý</button>
+        <button type="button" id="modalRoleAdminBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Quản trị</button>
       </div>
 
       <form id="modalStudentLoginForm" class="space-y-3 hidden">
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
-          <b>Lưu ý:</b> Dùng tên đăng nhập và mật khẩu do Giáo viên / Quản lý cấp cho bạn.
+          <b>Lưu ý:</b> Dùng tên đăng nhập và mật khẩu do Giáo viên / Quản trị cấp cho bạn.
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Tên đăng nhập <span class="text-[#F0424C]">*</span></label>
@@ -2034,7 +2041,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       <form id="modalTeacherAccountLoginForm" class="space-y-3 hidden">
         <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-[#006EAB] leading-relaxed">
-          <b>Lưu ý:</b> Dùng tên đăng nhập và mật khẩu do Quản lý cấp cho bạn.
+          <b>Lưu ý:</b> Dùng tên đăng nhập và mật khẩu do Quản trị cấp cho bạn.
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Tên đăng nhập <span class="text-[#F0424C]">*</span></label>
@@ -2053,15 +2060,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       </form>
 
       <form id="modalTeacherLoginForm" class="space-y-3 hidden">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Mã xác thực Quản lý <span class="text-[#F0424C]">*</span></label>
-          <div class="relative">
-            <input type="password" id="modalTeacherCode" required="" placeholder="Nhập mã quản lý..." class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-semibold">
-            <button type="button" data-toggle-password-for="modalTeacherCode" class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer" tabindex="-1" title="Hiện/ẩn mật khẩu"></button>
-          </div>
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-slate-700 leading-relaxed">
+          Trang <b>Quản trị</b> chỉ dành cho email Google đã được cấp quyền. Bấm nút bên dưới và chọn đúng tài khoản Google của bạn.
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#F0424C] hover:bg-[#D12F3A] text-white font-extrabold text-sm cursor-pointer">
-          Đăng nhập Cổng Quản lý
+        <button type="submit" id="adminGoogleBtn" class="w-full py-3 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-800 font-extrabold text-sm cursor-pointer flex items-center justify-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          <span>Đăng nhập Quản trị bằng Google</span>
         </button>
       </form>
     </div>
@@ -2283,7 +2287,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ============================================================================
@@ -2339,6 +2343,30 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       );
     }
 
+    // ĐĂNG NHẬP QUẢN TRỊ BẰNG GOOGLE: chỉ các email trong ADMIN_EMAILS được vào trang Quản trị
+    window.adminGoogleSignIn = async function () {
+      if (!auth) throw new Error("no-firebase");
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      const cred = await signInWithPopup(auth, provider);
+      currentUser = cred.user;
+      return { email: (cred.user.email || "").toLowerCase(), name: cred.user.displayName || "", photo: cred.user.photoURL || "" };
+    };
+    window.adminGoogleSignOut = async function () {
+      if (!auth) return;
+      try {
+        if (auth.currentUser && !auth.currentUser.isAnonymous) {
+          await signOut(auth);
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+      } catch (e) { console.warn(e); }
+    };
+    window.currentAuthEmail = function () {
+      const u = auth && auth.currentUser;
+      return u && !u.isAnonymous ? (u.email || "").toLowerCase() : "";
+    };
+
     async function initCloudSync() {
       try {
         if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("DÁN_")) {
@@ -2353,9 +2381,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           currentUser = cred.user;
         } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
+          // Giữ lại phiên đăng nhập Google (Quản trị) nếu có; nếu chưa đăng nhập thì vào ẩn danh
+          const existing = await new Promise((res) => { const un = onAuthStateChanged(auth, (u) => { un(); res(u); }); });
+          if (existing) currentUser = existing;
+          else { const cred = await signInAnonymously(auth); currentUser = cred.user; }
         }
+        window.__authReady = true;
+        if (typeof window.onAuthUserReady === "function") window.onAuthUserReady(currentUser);
 
         if (!currentUser) return;
 
@@ -3648,7 +3680,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     // Nhãn dùng trong màn hình quản lý đề: thêm dấu hiệu đề do Quản lý ra
     function manageExamBadge(ex) {
-      return formatExamPurposeBadge(ex) + (ex && ex.authorRole === "admin" ? " • 🛡 Đề của Quản lý" : "");
+      return formatExamPurposeBadge(ex) + (ex && ex.authorRole === "admin" ? " • 🛡 Đề của Quản trị" : "");
     }
     function canModifyExam(ex) {
       return !(ex && ex.authorRole === "admin") || isAdminLoggedIn();
@@ -3994,7 +4026,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // =========================================================================
     // 2A. XÁC THỰC GIÁO VIÊN / QUẢN LÝ & QUẢN LÝ LỚP HỌC – DANH SÁCH HỌC SINH
     // =========================================================================
-    const ADMIN_PASSCODE = "MC2026";
+    // Email Google được quyền Quản trị (thêm email khác vào danh sách nếu cần)
+    const ADMIN_EMAILS = ["phamvietcuongpvc070699@gmail.com"];
     let isTeacherAuthenticated = false;
     let loggedAccount = null; // { role: "admin" | "teacher" | "student", ... }
 
@@ -4107,6 +4140,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // và ẩn các tab/khối chỉ dành cho Giáo viên (chấm điểm/thống kê/ra đề) khi Quản lý đăng nhập
     function updateAdminOnlyTabsVisibility() {
       const admin = isAdminLoggedIn();
+      const ts = document.getElementById("teacherScreen");
+      if (ts) ts.classList.toggle("adm", !!admin);
+      if (admin) {
+        const lg = document.getElementById("admHeadLogo");
+        const src = document.querySelector('img[alt="Logo MCS English Center"]');
+        if (lg && src && !lg.src) lg.src = src.src;
+        const em = document.getElementById("admHeadEmail");
+        if (em) em.textContent = (loggedAccount && (loggedAccount.email || loggedAccount.name)) || "";
+      }
       document.querySelectorAll("[data-admin-only-tab]").forEach(btn => {
         btn.classList.toggle("hidden", !admin);
       });
@@ -4319,7 +4361,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (visibleClasses.length === 0) {
         examWrap.classList.add("hidden");
         searchWrap.classList.add("hidden");
-        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Bạn chưa được phân quyền lớp học nào. Liên hệ Quản lý để được thêm lớp.</div>`;
+        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Bạn chưa được phân quyền lớp học nào. Liên hệ Quản trị để được thêm lớp.</div>`;
         return;
       }
 
@@ -5405,7 +5447,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         headerUserBadge.classList.add("flex");
         badgeName.textContent = loggedAccount.name;
         badgeRole.textContent = loggedAccount.role === "admin"
-          ? "Quản lý hệ thống"
+          ? "Quản trị website"
           : (loggedAccount.role === "teacher" ? "Giáo viên" : `Lớp ${loggedAccount.className}`);
         if (manageBtn) {
           // Nút "Quản lý đề & điểm" trên thanh tiêu đề chỉ dành cho Quản lý; Giáo viên đã
@@ -5547,23 +5589,54 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       showToast(`Đã đăng nhập Giáo viên: ${found.name}!`);
     });
 
-    document.getElementById("modalTeacherLoginForm")?.addEventListener("submit", (e) => {
+    document.getElementById("modalTeacherLoginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pass = (document.getElementById("modalTeacherCode")?.value || "").trim();
-      if (pass.toUpperCase() !== ADMIN_PASSCODE) {
-        showToast("Mã xác thực Quản lý không chính xác!");
+      if (typeof window.adminGoogleSignIn !== "function") {
+        showToast("Chưa kết nối được máy chủ đăng nhập. Hãy tải lại trang rồi thử lại.", "error");
         return;
       }
-      isTeacherAuthenticated = true;
-      loggedAccount = { role: "admin", name: "Quản lý hệ thống" };
-      persistSession();
-      document.getElementById("userLoginModal").classList.add("hidden");
-      updateHeaderAccountUI();
-      openTeacherDashboard();
-      showToast("Đã đăng nhập quyền Quản lý!");
+      const btn = document.getElementById("adminGoogleBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const g = await window.adminGoogleSignIn();
+        if (!ADMIN_EMAILS.includes(g.email)) {
+          await window.adminGoogleSignOut();
+          showToast(`Email ${g.email} không có quyền Quản trị.`, "error");
+          return;
+        }
+        isTeacherAuthenticated = true;
+        loggedAccount = { role: "admin", name: g.name || "Quản trị viên", email: g.email };
+        persistSession();
+        document.getElementById("userLoginModal").classList.add("hidden");
+        updateHeaderAccountUI();
+        openTeacherDashboard();
+        showToast("Đã đăng nhập Quản trị!");
+      } catch (err) {
+        const code = (err && err.code) || "";
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
+        if (code === "auth/operation-not-allowed") showToast("Chưa bật đăng nhập Google trong Firebase (Authentication → Sign-in method → Google).", "error");
+        else if (code === "auth/unauthorized-domain") showToast("Tên miền này chưa được cho phép trong Firebase (Authentication → Settings → Authorized domains).", "error");
+        else if (code === "auth/popup-blocked") showToast("Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.", "error");
+        else showToast("Đăng nhập Google không thành công" + (code ? ` (${code})` : "") + ".", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
 
+    // Khi tải lại trang: phiên Quản trị chỉ còn hiệu lực nếu vẫn đang đăng nhập đúng email Google quản trị
+    window.onAuthUserReady = function () {
+      if (!isAdminLoggedIn()) return;
+      const em = typeof window.currentAuthEmail === "function" ? window.currentAuthEmail() : "";
+      if (!ADMIN_EMAILS.includes(em)) {
+        loggedAccount = null; isTeacherAuthenticated = false;
+        sessView = "home"; sessTab = ""; persistSession();
+        updateHeaderAccountUI(); showHomeScreen();
+        showToast("Phiên Quản trị đã hết. Vui lòng đăng nhập lại bằng Google.", "error");
+      }
+    };
+
     document.getElementById("headerLogoutBtn")?.addEventListener("click", () => {
+      if (isAdminLoggedIn() && typeof window.adminGoogleSignOut === "function") window.adminGoogleSignOut();
       loggedAccount = null;
       isTeacherAuthenticated = false;
       sessView = "home"; sessTab = "";
@@ -8330,7 +8403,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (!classes.length) {
         box.innerHTML = allowed === null
           ? `<span class="text-xs text-slate-500 font-semibold">Hệ thống chưa có lớp nào. Hãy tạo lớp ở tab <b>Tạo lớp</b> rồi quay lại để giao đề.</span>`
-          : `<span class="text-xs text-slate-500 font-semibold">Bạn chưa được phân công lớp nào. Hãy nhờ Quản lý thêm lớp cho tài khoản của bạn.</span>`;
+          : `<span class="text-xs text-slate-500 font-semibold">Bạn chưa được phân công lớp nào. Hãy nhờ Quản trị thêm lớp cho tài khoản của bạn.</span>`;
         return;
       }
       box.innerHTML = classes.map(c => `
@@ -8472,7 +8545,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
 
       if (!canModifyExam(targetExam)) {
-        showToast("Đề này do Quản lý ra nên chỉ Quản lý được chỉnh sửa. Bạn vẫn có thể xem đề và giảng dạy.", "error");
+        showToast("Đề này do Quản trị ra nên chỉ Quản trị được chỉnh sửa. Bạn vẫn có thể xem đề và giảng dạy.", "error");
         return;
       }
       // Biểu mẫu soạn đề nằm ở tab "Tạo đề thi" nên phải chuyển sang tab đó trước khi nạp dữ liệu
@@ -9334,7 +9407,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           if (prevEx.authorId) examPayload.authorId = prevEx.authorId;
         } else {
           examPayload.authorRole = isAdminLoggedIn() ? "admin" : "teacher";
-          examPayload.authorName = isAdminLoggedIn() ? "Quản lý" : ((loggedAccount && (loggedAccount.name || loggedAccount.fullName)) || "");
+          examPayload.authorName = isAdminLoggedIn() ? "Quản trị" : ((loggedAccount && (loggedAccount.name || loggedAccount.fullName)) || "");
           if (loggedAccount && loggedAccount.teacherId) examPayload.authorId = loggedAccount.teacherId;
         }
       }
@@ -9667,7 +9740,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     window.deleteCustomExam = function(examId) {
       const delTarget = getAllAvailableExams().find(ex => ex.id === examId);
       if (delTarget && !canModifyExam(delTarget)) {
-        showToast("Đề này do Quản lý ra nên chỉ Quản lý được xóa.", "error");
+        showToast("Đề này do Quản trị ra nên chỉ Quản trị được xóa.", "error");
         return;
       }
       CUSTOM_EXAMS_LIST = CUSTOM_EXAMS_LIST.filter(ex => ex.id !== examId);
