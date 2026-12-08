@@ -2977,9 +2977,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       };
 
       window.deleteClassRecord = async function(classId) {
+        const stuIds = window.allStudentsList.filter(s => s.classId === classId).map(s => s.id);
         window.allClassesList = window.allClassesList.filter(c => c.id !== classId);
         window.allStudentsList = window.allStudentsList.filter(s => s.classId !== classId);
         if (typeof window.onRosterDataChanged === "function") window.onRosterDataChanged();
+        // Xóa luôn tài khoản học viên của lớp trên hệ thống (trước đây chỉ xóa trên màn hình nên học viên vẫn còn lại)
+        for (const id of stuIds) { if (!id || id.startsWith("local_")) continue; try { await deleteDoc(doc(db, "students", id)); await deleteDoc(doc(db, "credentials", id)); } catch (err) { console.warn("Lỗi xóa học viên:", err); } }
         if (!classId || classId.startsWith("local_")) return;
         try { await deleteDoc(doc(db, "classes", classId)); }
         catch (err) { console.warn("Lỗi xóa lớp:", err); }
@@ -3495,9 +3498,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
       };
       window.deleteClassRecord = async function(classId) {
+        const stuIds = window.allStudentsList.filter(s => s.classId === classId).map(s => s.id);
         window.allClassesList = window.allClassesList.filter(c => c.id !== classId);
         window.allStudentsList = window.allStudentsList.filter(s => s.classId !== classId);
         if (typeof window.onRosterDataChanged === "function") window.onRosterDataChanged();
+        for (const id of stuIds) { if (!id || id.startsWith("local_")) continue; try { await dbApi.doc("students/" + id).delete(); } catch (err) { console.warn("Lỗi xóa học viên:", err); } }
         if (!classId || classId.startsWith("local_")) return;
         try { await dbApi.doc("classes/" + classId).delete(); }
         catch (err) { console.warn("Lỗi xóa lớp:", err); }
@@ -4729,9 +4734,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const classBadge = document.getElementById("classCountBadge");
       const teacherBadge = document.getElementById("teacherCountBadge");
       const allowed = getAllowedClassIdsForCurrentUser();
-      const students = allowed === null
+      const liveClass = new Set(window.allClassesList.map(c => c.id));
+      const students = (allowed === null
         ? window.allStudentsList
-        : window.allStudentsList.filter(s => allowed.includes(s.classId));
+        : window.allStudentsList.filter(s => allowed.includes(s.classId))).filter(s => liveClass.has(s.classId));
       if (studentBadge) studentBadge.textContent = `${students.length} HV`;
       if (classBadge) classBadge.textContent = `${window.allClassesList.length} lớp`;
       if (teacherBadge) teacherBadge.textContent = `${window.allTeachersList.length} GV`;
@@ -4853,6 +4859,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     });
     document.getElementById("acctCollapseAllBtn")?.addEventListener("click", () => { acctOpenClasses.clear(); renderStudentAccountsUI(); });
 
+    window.cleanOrphanStudents = async function() {
+      if (!isAdminLoggedIn()) return;
+      const liveIds = new Set(window.allClassesList.map(c => c.id));
+      const list = window.allStudentsList.filter(s => !liveIds.has(s.classId));
+      if (!list.length) return;
+      if (!confirm(`Xóa vĩnh viễn ${list.length} tài khoản học viên không thuộc lớp nào? Kết quả làm bài cũ của các em vẫn được giữ.`)) return;
+      showToast(`Đang xóa ${list.length} tài khoản…`);
+      for (const st of list) { try { await window.deleteStudentAccount(st.id); } catch (e) { console.warn(e); } }
+      showToast(`Đã xóa ${list.length} tài khoản học viên không thuộc lớp nào.`);
+      renderStudentAccountsUI();
+    };
     function renderStudentAccountsUI() {
       updateRosterBadge();
       const filterSelect = document.getElementById("rosterFilterClassSelect");
@@ -4895,12 +4912,18 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <div class="acct-stat"><b>${allStu.length - done}</b><span>chưa làm đề nào</span></div>`;
       }
 
+      const liveIds = new Set(window.allClassesList.map(c => c.id));
+      const orphans = isAdminLoggedIn() ? window.allStudentsList.filter(s => !liveIds.has(s.classId)) : [];
+      const orphanHtml = orphans.length ? `<div class="acct-empty" style="text-align:left;background:#FFF7E6;border-color:#F5C26B;color:#7A4B00;margin-bottom:12px">
+          <b>Có ${orphans.length} tài khoản học viên không thuộc lớp nào</b> (lớp của các em đã bị xóa trước đây nhưng tài khoản còn sót lại). Các tài khoản này không hiện trong danh sách bên dưới.
+          <div style="margin-top:8px"><button type="button" onclick="window.cleanOrphanStudents()" style="min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#F0424C;color:#fff;font-weight:800;cursor:pointer">Xóa ${orphans.length} tài khoản không thuộc lớp nào</button></div></div>` : "";
+
       if (visibleClasses.length === 0) {
-        listContainer.innerHTML = `<div class="acct-empty">Chưa có lớp học nào. Hãy tạo lớp ở tab "Tạo lớp".</div>`;
+        listContainer.innerHTML = orphanHtml + `<div class="acct-empty">Chưa có lớp học nào. Hãy tạo lớp ở tab "Tạo lớp".</div>`;
         return;
       }
 
-      listContainer.innerHTML = visibleClasses.map(cls => {
+      listContainer.innerHTML = orphanHtml + visibleClasses.map(cls => {
         const students = studentsOf(cls.id);
         const isOpen = acctOpenClasses.has(cls.id) || !!keyword;
         const doneCount = students.filter(s => getStudentActivityStats(s).examCount > 0).length;
