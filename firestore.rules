@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// Quy tắc bảo mật Firestore cho MCS English Center.
+// Dán toàn bộ nội dung này vào: Firebase Console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Quản trị = đăng nhập Google bằng đúng email dưới đây (thêm email khác vào danh sách nếu cần)
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['phamvietcuongpvc070699@gmail.com'];
+    }
+
+    // Người dùng thường chỉ được cập nhật thời điểm đăng nhập gần nhất
+    function onlyLastLogin() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']);
+    }
+
+    function validRegistration() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['parentName', 'phone', 'studentName', 'grade', 'course', 'campus', 'note', 'createdAt', 'status'])
+        && d.parentName is string && d.parentName.size() > 0 && d.parentName.size() <= 80
+        && d.phone is string && d.phone.size() >= 9 && d.phone.size() <= 20
+        && (!('note' in d) || (d.note is string && d.note.size() <= 500))
+        && d.status == 'new';
+    }
+
+    // Tài khoản học viên / giáo viên: chỉ chứa mật khẩu đã băm; chỉ Quản trị được tạo, sửa, xóa
+    match /students/{id} {
+      allow read: if signedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn() && onlyLastLogin());
+    }
+    match /teachers/{id} {
+      allow read: if signedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn() && onlyLastLogin());
+    }
+
+    // Mật khẩu dạng chữ (để Quản trị xem và gửi lại cho học viên): chỉ Quản trị
+    match /credentials/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Đăng ký tư vấn của phụ huynh: ai cũng gửi được, chỉ Quản trị xem / sửa / xóa
+    match /registrations/{id} {
+      allow create: if signedIn() && validRegistration();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Lớp, đề thi, thư mục đề, bài nộp, flashcard: người dùng đã vào trang
+    match /classes/{id} {
+      allow read, write: if signedIn();
+    }
+    match /exams/{id} {
+      allow read, write: if signedIn();
+    }
+    match /exam_folders/{id} {
+      allow read, write: if signedIn();
+    }
+    match /exam_submissions/{id} {
+      allow read, write: if signedIn();
+    }
+    match /flashcards/{id} {
+      allow read, write: if signedIn();
+    }
+  }
+}

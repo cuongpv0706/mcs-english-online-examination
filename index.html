@@ -374,6 +374,16 @@
       .hm-card:has(.hm-fee){display:flex;flex-direction:column}.hm-fee{margin-top:auto;padding-top:10px;border-top:1px dashed #CBD5E1}.hm-fee b{display:block;font-size:18px;color:#F0424C}.hm-fee span{font-size:12px;color:#64748B}
       @media(min-width:1100px){.hm-grid.c5{grid-template-columns:repeat(5,minmax(0,1fr))}}
       @media(min-width:700px) and (max-width:1099px){.hm-grid.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      .reg-form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:14px;text-align:left}
+      @media(min-width:700px){.reg-form{grid-template-columns:repeat(2,minmax(0,1fr))}.reg-form .full{grid-column:1 / -1}}
+      .reg-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:#334155}
+      .reg-form label b{color:#F0424C;display:inline}
+      .reg-form label>span.lb{display:block}
+      .reg-form input,.reg-form select,.reg-form textarea{padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;font:inherit;font-weight:500;background:#fff;outline:none}
+      .reg-form input:focus,.reg-form select:focus,.reg-form textarea:focus{border-color:#0089CF;box-shadow:0 0 0 3px rgba(0,137,207,.15)}
+      .reg-form label.chk{flex-direction:row;align-items:flex-start;gap:8px;font-weight:500}
+      .reg-form label.chk input{margin-top:3px;width:16px;height:16px}
+      .reg-form button:disabled{opacity:.6;cursor:wait}
     </style>
     <div class="hm-bar" id="homeTabBar" role="tablist">
       <div class="hm-bar-in">
@@ -448,7 +458,7 @@
           <div class="hm-card"><span class="hm-tag red">Cơ sở 2</span><h3>Trường THCS &amp; THPT Marie Curie II</h3><p>Lô 75 Trần Nguyên Đán, P. Lê Thanh Nghị, TP Hải Phòng</p></div>
         </div>
         <div class="hm-hero" style="margin-top:22px;margin-bottom:0;grid-template-columns:minmax(0,1fr)">
-          <div style="text-align:center"><h2 class="hm-h">Đăng ký tư vấn</h2><p class="hm-sub">Liên hệ trung tâm để được tư vấn lộ trình và xếp lớp phù hợp. Hotline / Zalo: 0985 913 365 (Thầy Cường)</p><button type="button" class="hm-cta" data-hmgo="placement">Làm bài kiểm tra trình độ trước →</button></div>
+          <div style="text-align:center"><h2 class="hm-h">Đăng ký tư vấn</h2><p class="hm-sub">Liên hệ trung tâm để được tư vấn lộ trình và xếp lớp phù hợp. Hotline / Zalo: 0985 913 365 (Thầy Cường)</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button type="button" class="hm-cta" data-hmreg="1">Đăng ký tư vấn</button><button type="button" class="hm-cta blue" data-hmgo="placement">Làm bài kiểm tra trình độ →</button></div></div>
         </div>
       </div>
 
@@ -482,7 +492,27 @@
         <h3 class="hm-h2" style="margin-top:6px">Hướng dẫn đăng ký trên ứng dụng VNEDU</h3>
         <div class="hm-grid c4"><div class="hm-card"><span class="hm-tag">Bước 1</span><h3>Mở VNEDU</h3><p>Chọn học sinh của năm học 2026–2027 (không chọn hồ sơ năm học 2025–2026).</p></div><div class="hm-card"><span class="hm-tag">Bước 2</span><h3>Vào Tiện ích</h3><p>Chọn mục Đăng ký dịch vụ.</p></div><div class="hm-card"><span class="hm-tag">Bước 3</span><h3>Chọn dịch vụ</h3><p>Chọn “Đăng ký học T.Anh tại TT Ngoại ngữ Marie Curie tại trường NH2627”.</p></div><div class="hm-card"><span class="hm-tag">Bước 4</span><h3>Xác nhận</h3><p>Kiểm tra thông tin và nhấn ĐĂNG KÝ để hoàn tất.</p></div></div>
         <p class="hm-sub" style="margin-top:12px">Cần hỗ trợ, Quý Phụ huynh liên hệ số điện thoại ghi trong phần mô tả của từng dịch vụ. Nếu chưa nhận được phản hồi qua điện thoại, vui lòng liên hệ Zalo OA của nhà trường.</p>
-        <div class="hm-hero" style="grid-template-columns:minmax(0,1fr);margin-bottom:0"><div style="text-align:center"><h3 class="hm-h2">Đăng ký tư vấn miễn phí cho con</h3><p class="hm-sub">Hotline / Zalo: <b>0985 913 365</b> (Thầy Cường)</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><a class="hm-cta" href="tel:0985913365" style="text-decoration:none">Gọi hotline</a><a class="hm-cta blue" href="https://zalo.me/0985913365" target="_blank" rel="noopener" style="text-decoration:none">Chat Zalo</a><button type="button" class="hm-cta blue" data-hmgo="placement">Kiểm tra trình độ</button></div></div></div>
+        <div class="hm-hero" id="regFormBox" style="grid-template-columns:minmax(0,1fr);margin-bottom:0">
+          <div>
+            <div style="text-align:center"><h3 class="hm-h2">Đăng ký tư vấn miễn phí cho con</h3><p class="hm-sub">Điền thông tin bên dưới, trung tâm sẽ gọi lại tư vấn lộ trình và xếp lớp. Hoặc liên hệ Hotline / Zalo: <b>0985 913 365</b> (Thầy Cường)</p></div>
+            <form id="regForm" class="reg-form" autocomplete="on">
+              <label><span class="lb">Họ tên phụ huynh <b>*</b></span><input name="parentName" required maxlength="80" placeholder="VD: Nguyễn Văn A"></label>
+              <label><span class="lb">Số điện thoại / Zalo <b>*</b></span><input name="phone" required maxlength="15" inputmode="tel" pattern="[0-9 +.]{9,15}" placeholder="VD: 0912 345 678"></label>
+              <label>Họ tên học sinh<input name="studentName" maxlength="80" placeholder="VD: Nguyễn Minh B"></label>
+              <label>Con đang học<select name="grade"><option value="">— Chọn lớp —</option><option>Lớp 1</option><option>Lớp 2</option><option>Lớp 3</option><option>Lớp 4</option><option>Lớp 5</option><option>Lớp 6</option><option>Lớp 7</option><option>Lớp 8</option><option>Lớp 9</option><option>Lớp 10</option><option>Lớp 11</option><option>Lớp 12</option></select></label>
+              <label>Khóa học quan tâm<select name="course"><option value="">— Chọn khóa học —</option><option>Starters (Lớp 1-2)</option><option>Movers (Lớp 3-4)</option><option>Flyers</option><option>KET for Schools</option><option>PET for Schools</option><option>Tiếng Anh Cơ Bản THCS (Lớp 6-9)</option><option>Tiếng Anh Cơ Bản THPT (Lớp 10-12)</option><option>IELTS Foundation</option><option>IELTS Pre-Intermediate</option><option>IELTS Intermediate</option><option>IELTS Upper-Intermediate</option><option>Chưa rõ – cần tư vấn</option></select></label>
+              <label>Cơ sở muốn học<select name="campus"><option value="">— Chọn cơ sở —</option><option>CS1 – Lô 46 Lương Thế Vinh</option><option>CS2 – Lô 75 Trần Nguyên Đán</option></select></label>
+              <label class="full">Ghi chú<textarea name="note" rows="2" maxlength="500" placeholder="Thời gian thuận tiện để gọi, trình độ hiện tại của con..."></textarea></label>
+              <label class="full chk"><input type="checkbox" name="agree" required> Tôi đồng ý để Trung tâm Tiếng Anh MCE liên hệ tư vấn qua số điện thoại trên.</label>
+              <div class="full" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+                <button type="submit" class="hm-cta" id="regSubmitBtn">Gửi đăng ký</button>
+                <a class="hm-cta blue" href="tel:0985913365" style="text-decoration:none">Gọi hotline</a>
+                <a class="hm-cta blue" href="https://zalo.me/0985913365" target="_blank" rel="noopener" style="text-decoration:none">Chat Zalo</a>
+              </div>
+            </form>
+            <div id="regDone" style="display:none;text-align:center;padding:18px"><div style="font-size:34px">✅</div><h3 class="hm-h2">Đã gửi đăng ký!</h3><p class="hm-sub">Cảm ơn Quý Phụ huynh. Trung tâm sẽ liên hệ trong thời gian sớm nhất.</p><button type="button" class="hm-cta blue" id="regAgainBtn">Gửi đăng ký khác</button></div>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 3: KIỂM TRA TRÌNH ĐỘ -->
@@ -907,6 +937,7 @@
       #teacherScreen.adm .adm-head button{margin-top:10px;width:100%;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
       #teacherScreen.adm .adm-head button:hover{background:rgba(255,255,255,.18)}
       #teacherScreen.adm #teacherFilterControls{display:none!important}
+      #teacherScreen.adm [data-teacher-tab=registrations]{order:0}
       #teacherScreen.adm [data-teacher-tab=create_class]{order:1}
       #teacherScreen.adm [data-teacher-tab=manage_teachers]{order:2}
       #teacherScreen.adm [data-teacher-tab=manage_students]{order:3}
@@ -941,9 +972,13 @@
             <span>Flashcard</span>
             <span id="flashcardCountBadge" class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-extrabold">0 từ</span>
           </button>
-          <button type="button" data-teacher-tab="create_class" data-admin-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
+          <button type="button" data-teacher-tab="create_class" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Tạo lớp</span>
             <span id="classCountBadge" class="px-1.5 py-0.5 rounded-md bg-blue-100 text-[#0089CF] text-[10px] font-extrabold">0 lớp</span>
+          </button>
+          <button type="button" data-teacher-tab="registrations" data-admin-only-tab="1" class="teacher-tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
+            <span>Đăng ký tư vấn</span>
+            <span id="regCountBadge" class="px-1.5 py-0.5 rounded-md bg-red-100 text-[#F0424C] text-[10px] font-extrabold">0 mới</span>
           </button>
           <button type="button" data-teacher-tab="manage_teachers" data-admin-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Quản lý tài khoản Giáo viên</span>
@@ -1722,6 +1757,7 @@
               </button>
             </div>
 
+            <p id="teacherClassNote" class="hidden text-[11px] text-slate-600 leading-relaxed p-2.5 rounded-xl bg-blue-50 border border-blue-200">Lớp bạn tạo sẽ tự thuộc quyền phụ trách của bạn. Tài khoản học viên do <b>Quản trị</b> cấp và xếp vào lớp.</p>
             <form id="createClassForm" class="flex gap-2">
               <input type="text" id="newClassNameInput" required="" placeholder="Nhập tên lớp (VD: 12A1, 12A2)..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-bold uppercase">
               <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#0089CF] hover:bg-[#006EAB] text-white font-extrabold text-xs sm:text-sm whitespace-nowrap cursor-pointer">
@@ -1860,6 +1896,24 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     </style>
 
     <!-- TAB 5: QUẢN LÝ TÀI KHOẢN GIÁO VIÊN (CHỈ QUẢN LÝ) -->
+    <div id="teacherTabRegistrations" class="hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Đăng ký tư vấn của phụ huynh</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Phụ huynh gửi từ form ở tab Khóa học trên trang chủ. Đổi trạng thái sau khi gọi lại để theo dõi.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="regStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="">Tất cả trạng thái</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="enrolled">Đã xếp lớp</option><option value="closed">Không tiếp tục</option>
+            </select>
+            <input id="regSearch" type="search" placeholder="Tìm tên / SĐT..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+          </div>
+        </div>
+        <div id="regList" class="space-y-2.5"></div>
+      </div>
+    </div>
+
     <div id="teacherTabManageTeachers" class="hidden">
       <div class="acct-card">
         <div class="acct-top">
@@ -2288,7 +2342,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, getDoc, getDocs, query, where, limit, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ============================================================================
     // CẤU HÌNH FIREBASE CỦA BẠN
@@ -2343,6 +2397,159 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       );
     }
 
+    // =====================================================================================
+    // ĐỒNG BỘ DỮ LIỆU THEO VAI TRÒ (tiết kiệm lượt đọc Firestore + không lộ dữ liệu không cần)
+    //  - Khách / phụ huynh: không tải dữ liệu nào
+    //  - Học viên: lớp của mình, đề giao cho lớp mình (hoặc mở cho tất cả), bài làm của chính mình
+    //  - Giáo viên: tài khoản của mình, các lớp, học viên + bài nộp của lớp mình phụ trách, đề, flashcard
+    //  - Quản trị: toàn bộ (kèm mật khẩu ở bộ sưu tập riêng "credentials" và danh sách đăng ký tư vấn)
+    // =====================================================================================
+    let roleSubs = [], dynSubs = [], roleKey = "", dynKey = "", examsFirst = true;
+    function unsubList(arr) { arr.forEach((u) => { try { u(); } catch (e) {} }); arr.length = 0; }
+    function listenQ(q, onDocs, label, bucket) {
+      const un = onSnapshot(q, (snap) => {
+        const arr = []; snap.forEach((d) => arr.push({ ...d.data(), id: d.id })); onDocs(arr);
+      }, (err) => console.warn("Lỗi đồng bộ " + label + ":", err));
+      (bucket || roleSubs).push(un);
+    }
+    function listenD(ref, onDoc, label, bucket) {
+      const un = onSnapshot(ref, (d) => onDoc(d.exists() ? { ...d.data(), id: d.id } : null),
+        (err) => console.warn("Lỗi đồng bộ " + label + ":", err));
+      (bucket || roleSubs).push(un);
+    }
+    // Ghép kết quả của nhiều truy vấn (vd. "in" tối đa 30 giá trị / truy vấn)
+    function listenMany(queries, onMerged, label, bucket) {
+      if (!queries.length) { onMerged([]); return; }
+      const parts = queries.map(() => null);
+      queries.forEach((q, i) => listenQ(q, (docs) => {
+        parts[i] = docs;
+        if (parts.every((x) => x)) { const m = new Map(); parts.flat().forEach((d) => m.set(d.id, d)); onMerged([...m.values()]); }
+      }, label, bucket));
+    }
+    function chunk(a, n) { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r; }
+    const SORTS = {
+      subs: (a, b) => (b.submittedAtMs || 0) - (a.submittedAtMs || 0),
+      classes: (a, b) => (a.className || "").localeCompare(b.className || "", "vi"),
+      fc: (a, b) => (a.createdAt || 0) - (b.createdAt || 0),
+      reg: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+    };
+    function setList(key, arr, sortFn, cbName) {
+      if (sortFn) arr.sort(sortFn);
+      window[key] = arr;
+      const badge = document.getElementById("cloudSyncBadge");
+      if (badge) badge.textContent = `● Đã đồng bộ (${(window.allSubmissionsList || []).length} bài nộp)`;
+      if (cbName && typeof window[cbName] === "function") { try { window[cbName](); } catch (e) { console.warn(e); } }
+    }
+    function emitExams(docs) {
+      const first = examsFirst; examsFirst = false;
+      if (typeof window.onExamsRemoteChanged === "function") window.onExamsRemoteChanged(docs, first);
+    }
+    function emitFolders(docs) { if (typeof window.onFoldersRemoteChanged === "function") window.onFoldersRemoteChanged(docs); }
+
+    // Mật khẩu: chỉ Quản trị đọc được (bộ sưu tập credentials); tài khoản chỉ giữ bản băm
+    let credMap = {}, rawStudents = [], rawTeachers = [];
+    const withCred = (list) => list.map((x) => (credMap[x.id] && credMap[x.id].password) ? { ...x, password: credMap[x.id].password } : x);
+    function pushStudents() { setList("allStudentsList", withCred(rawStudents), null, "onRosterDataChanged"); }
+    function pushTeachers() { setList("allTeachersList", withCred(rawTeachers), null, "onTeacherAccountsChanged"); }
+    const migratingIds = new Set();
+    async function migrateSecrets(coll, docs) {
+      for (const d of docs) {
+        if (typeof d.password !== "string" || !d.password || migratingIds.has(d.id)) continue;
+        migratingIds.add(d.id);
+        try {
+          const hash = await window.hashAccountPassword(d.username || "", d.password);
+          await setDoc(doc(db, "credentials", d.id), { kind: coll === "teachers" ? "teacher" : "student", username: d.username || "", password: d.password });
+          await updateDoc(doc(db, coll, d.id), { passwordHash: hash, password: deleteField() });
+        } catch (e) { console.warn("Chưa chuyển được mật khẩu sang dạng bảo mật:", d.id, e); migratingIds.delete(d.id); }
+      }
+    }
+    async function migrateExamFlags(docs) {
+      for (const d of docs) {
+        const want = !Array.isArray(d.assignedClassIds);
+        if (d.openToAll === want) continue;
+        try { await updateDoc(doc(db, "exams", d.id), { openToAll: want }); } catch (e) { console.warn(e); }
+      }
+    }
+
+    function resetLists() {
+      rawStudents = []; rawTeachers = []; credMap = {};
+      window.allSubmissionsList = []; window.allClassesList = []; window.allStudentsList = [];
+      window.allTeachersList = []; window.allFlashcardsList = []; window.allRegistrationsList = [];
+    }
+
+    window.startRoleSync = function () {
+      if (!db || !currentUser) return;
+      const ctx = (typeof window.getRoleContext === "function" && window.getRoleContext()) || { role: "" };
+      const key = [ctx.role, ctx.id || "", ctx.classId || ""].join(":");
+      if (key === roleKey) return;
+      roleKey = key; dynKey = "";
+      unsubList(roleSubs); unsubList(dynSubs);
+      window.__examsFullSync = ctx.role === "admin" || ctx.role === "teacher";
+      resetLists();
+      ["refreshTeacherDashboard", "onRosterDataChanged", "onTeacherAccountsChanged", "onFlashcardsChanged", "onRegistrationsChanged"]
+        .forEach((n) => { if (typeof window[n] === "function") { try { window[n](); } catch (e) {} } });
+
+      if (ctx.role === "admin") {
+        listenQ(collection(db, "exam_submissions"), (d) => setList("allSubmissionsList", d, SORTS.subs, "refreshTeacherDashboard"), "bài nộp");
+        listenQ(collection(db, "classes"), (d) => setList("allClassesList", d, SORTS.classes, "onRosterDataChanged"), "lớp");
+        listenQ(collection(db, "credentials"), (d) => { credMap = {}; d.forEach((c) => { credMap[c.id] = c; }); pushStudents(); pushTeachers(); }, "mật khẩu");
+        listenQ(collection(db, "students"), (d) => { rawStudents = d; pushStudents(); migrateSecrets("students", d); }, "học viên");
+        listenQ(collection(db, "teachers"), (d) => { rawTeachers = d; pushTeachers(); migrateSecrets("teachers", d); }, "giáo viên");
+        listenQ(collection(db, "flashcards"), (d) => setList("allFlashcardsList", d, SORTS.fc, "onFlashcardsChanged"), "flashcard");
+        listenQ(collection(db, "registrations"), (d) => setList("allRegistrationsList", d, SORTS.reg, "onRegistrationsChanged"), "đăng ký");
+        listenQ(collection(db, "exams"), (d) => { emitExams(d); migrateExamFlags(d); }, "đề thi");
+        listenQ(collection(db, "exam_folders"), emitFolders, "thư mục đề");
+      } else if (ctx.role === "teacher" && ctx.id) {
+        let tDoc = null, classes = [];
+        const recompute = () => {
+          if (!tDoc) return;
+          const allowed = [...new Set([...(tDoc.classIds || []), ...classes.filter((c) => c.ownerTeacherId === ctx.id).map((c) => c.id)])].sort();
+          const k = allowed.join(",");
+          if (k === dynKey) return;
+          dynKey = k; unsubList(dynSubs);
+          const groups = chunk(allowed, 30);
+          listenMany(groups.map((ids) => query(collection(db, "students"), where("classId", "in", ids))),
+            (d) => { rawStudents = d; pushStudents(); }, "học viên của lớp", dynSubs);
+          listenMany(groups.map((ids) => query(collection(db, "exam_submissions"), where("classId", "in", ids))),
+            (d) => setList("allSubmissionsList", d, SORTS.subs, "refreshTeacherDashboard"), "bài nộp của lớp", dynSubs);
+        };
+        listenD(doc(db, "teachers", ctx.id), (t) => { tDoc = t || { id: ctx.id, classIds: [] }; rawTeachers = t ? [t] : []; pushTeachers(); recompute(); }, "tài khoản giáo viên");
+        listenQ(collection(db, "classes"), (d) => { classes = d; setList("allClassesList", d, SORTS.classes, "onRosterDataChanged"); recompute(); }, "lớp");
+        listenQ(collection(db, "flashcards"), (d) => setList("allFlashcardsList", d, SORTS.fc, "onFlashcardsChanged"), "flashcard");
+        listenQ(collection(db, "exams"), emitExams, "đề thi");
+        listenQ(collection(db, "exam_folders"), emitFolders, "thư mục đề");
+      } else if (ctx.role === "student" && ctx.id) {
+        if (ctx.classId) listenD(doc(db, "classes", ctx.classId), (c) => setList("allClassesList", c ? [c] : [], null, "onRosterDataChanged"), "lớp của học viên");
+        listenQ(query(collection(db, "exam_submissions"), where("studentId", "==", ctx.id)),
+          (d) => { setList("allSubmissionsList", d, SORTS.subs, "refreshTeacherDashboard"); if (typeof window.renderHomeExamCatalog === "function") { try { window.renderHomeExamCatalog(); } catch (e) {} } }, "bài làm của học viên");
+        const qs = [query(collection(db, "exams"), where("openToAll", "==", true))];
+        if (ctx.classId) qs.push(query(collection(db, "exams"), where("assignedClassIds", "array-contains", ctx.classId)));
+        listenMany(qs, emitExams, "đề được giao");
+      } else {
+        emitExams([]); emitFolders([]);
+      }
+    };
+
+    // Đăng nhập Học viên / Giáo viên: chỉ đọc ĐÚNG 1 tài khoản theo tên đăng nhập (không tải cả danh sách)
+    window.findAccountByUsername = async function (kind, username) {
+      const coll = kind === "teacher" ? "teachers" : "students";
+      const snap = await getDocs(query(collection(db, coll), where("username", "==", username), limit(1)));
+      let r = null; snap.forEach((d) => { r = { ...d.data(), id: d.id }; });
+      return r;
+    };
+    window.fetchClassDoc = async function (id) {
+      if (!id) return null;
+      const d = await getDoc(doc(db, "classes", id));
+      return d.exists() ? { ...d.data(), id: d.id } : null;
+    };
+    // Đăng ký tư vấn của phụ huynh
+    window.submitRegistration = async function (data) {
+      if (!db) throw new Error("no-firebase");
+      await addDoc(collection(db, "registrations"), data);
+    };
+    window.updateRegistration = async function (id, patch) { await updateDoc(doc(db, "registrations", id), patch); };
+    window.deleteRegistration = async function (id) { await deleteDoc(doc(db, "registrations", id)); };
+
     // ĐĂNG NHẬP QUẢN TRỊ BẰNG GOOGLE: chỉ các email trong ADMIN_EMAILS được vào trang Quản trị
     window.adminGoogleSignIn = async function () {
       if (!auth) throw new Error("no-firebase");
@@ -2388,42 +2595,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
         window.__authReady = true;
         if (typeof window.onAuthUserReady === "function") window.onAuthUserReady(currentUser);
+        window.__firebaseOk = true;
 
         if (!currentUser) return;
 
-        watchCollection("exam_submissions", "allSubmissionsList",
-          (a, b) => (b.submittedAtMs || 0) - (a.submittedAtMs || 0),
-          () => { if (typeof window.refreshTeacherDashboard === "function") window.refreshTeacherDashboard(); });
-
-        watchCollection("classes", "allClassesList",
-          (a, b) => (a.className || "").localeCompare(b.className || "", "vi"),
-          () => { if (typeof window.onRosterDataChanged === "function") window.onRosterDataChanged(); });
-
-        watchCollection("students", "allStudentsList", null,
-          () => { if (typeof window.onRosterDataChanged === "function") window.onRosterDataChanged(); });
-
-        watchCollection("teachers", "allTeachersList", null,
-          () => { if (typeof window.onTeacherAccountsChanged === "function") window.onTeacherAccountsChanged(); });
-
-        watchCollection("flashcards", "allFlashcardsList",
-          (a, b) => (a.createdAt || 0) - (b.createdAt || 0),
-          () => { if (typeof window.onFlashcardsChanged === "function") window.onFlashcardsChanged(); });
-
-        // Đề thi & thư mục đề dùng chung (cùng cách hoạt động như bản chạy trong Claude Artifact)
-        let examsFirstSnap = true;
-        onSnapshot(collection(db, "exams"),
-          (snap) => {
-            const docs = []; snap.forEach((d) => docs.push({ ...d.data(), id: d.id }));
-            const first = examsFirstSnap; examsFirstSnap = false;
-            if (typeof window.onExamsRemoteChanged === "function") window.onExamsRemoteChanged(docs, first);
-          },
-          (err) => console.warn("Lỗi đồng bộ exams:", err));
-        onSnapshot(collection(db, "exam_folders"),
-          (snap) => {
-            const docs = []; snap.forEach((d) => docs.push({ ...d.data(), id: d.id }));
-            if (typeof window.onFoldersRemoteChanged === "function") window.onFoldersRemoteChanged(docs);
-          },
-          (err) => console.warn("Lỗi đồng bộ thư mục đề:", err));
+        window.startRoleSync();
 
         // Chỉ sau khi Firebase kết nối THÀNH CÔNG mới "nâng cấp" các hàm lưu/xóa dữ liệu (vốn
         // đã có sẵn bản thuần cục bộ ở script bên dưới, để trang luôn dùng được ngay cả khi
@@ -2451,6 +2627,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         try {
           const clean = JSON.parse(JSON.stringify(exam));
           if (window.examDocTooLarge && window.examDocTooLarge(clean)) return false;
+          clean.openToAll = !Array.isArray(clean.assignedClassIds);
           await setDoc(doc(db, "exams", clean.id), clean);
           return true;
         } catch (err) {
@@ -2515,13 +2692,18 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       };
 
       // ---- Tài khoản Học sinh ----
-      window.saveStudentAccount = async function(studentData) {
+      window.saveStudentAccount = async function(data) {
         try {
-          const ref = await addDoc(collection(db, "students"), studentData);
-          return { id: ref.id, ...studentData };
+          const clean = { ...data }; const pw = clean.password; delete clean.password;
+          if (pw) clean.passwordHash = await window.hashAccountPassword(clean.username || "", pw);
+          const ref = doc(collection(db, "students"));
+          if (pw) await setDoc(doc(db, "credentials", ref.id), { kind: "student", username: clean.username || "", password: pw });
+          await setDoc(ref, clean);
+          return { id: ref.id, ...data };
         } catch (err) {
           console.warn("Không thể tạo tài khoản học sinh trên cloud:", err);
-          const local = { id: "local_" + Date.now() + Math.random().toString(36).slice(2, 6), ...studentData };
+          if (typeof showToast === "function") showToast("Không lưu được tài khoản lên hệ thống. Hãy kiểm tra đã đăng nhập Quản trị.", "error");
+          const local = { id: "local_" + Date.now() + Math.random().toString(36).slice(2, 6), ...data };
           window.allStudentsList = [...window.allStudentsList, local];
           if (typeof window.onRosterDataChanged === "function") window.onRosterDataChanged();
           return local;
@@ -2532,18 +2714,23 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         window.allStudentsList = window.allStudentsList.filter(s => s.id !== studentId);
         if (typeof window.onRosterDataChanged === "function") window.onRosterDataChanged();
         if (!studentId || studentId.startsWith("local_")) return;
-        try { await deleteDoc(doc(db, "students", studentId)); }
+        try { await deleteDoc(doc(db, "students", studentId)); await deleteDoc(doc(db, "credentials", studentId)); }
         catch (err) { console.warn("Lỗi xóa học sinh:", err); }
       };
 
       // ---- Tài khoản Giáo viên ----
-      window.saveTeacherAccount = async function(teacherData) {
+      window.saveTeacherAccount = async function(data) {
         try {
-          const ref = await addDoc(collection(db, "teachers"), teacherData);
-          return { id: ref.id, ...teacherData };
+          const clean = { ...data }; const pw = clean.password; delete clean.password;
+          if (pw) clean.passwordHash = await window.hashAccountPassword(clean.username || "", pw);
+          const ref = doc(collection(db, "teachers"));
+          if (pw) await setDoc(doc(db, "credentials", ref.id), { kind: "teacher", username: clean.username || "", password: pw });
+          await setDoc(ref, clean);
+          return { id: ref.id, ...data };
         } catch (err) {
           console.warn("Không thể tạo tài khoản giáo viên trên cloud:", err);
-          const local = { id: "local_" + Date.now() + Math.random().toString(36).slice(2, 6), ...teacherData };
+          if (typeof showToast === "function") showToast("Không lưu được tài khoản lên hệ thống. Hãy kiểm tra đã đăng nhập Quản trị.", "error");
+          const local = { id: "local_" + Date.now() + Math.random().toString(36).slice(2, 6), ...data };
           window.allTeachersList = [...window.allTeachersList, local];
           if (typeof window.onTeacherAccountsChanged === "function") window.onTeacherAccountsChanged();
           return local;
@@ -2554,7 +2741,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         window.allTeachersList = window.allTeachersList.filter(t => t.id !== teacherId);
         if (typeof window.onTeacherAccountsChanged === "function") window.onTeacherAccountsChanged();
         if (!teacherId || teacherId.startsWith("local_")) return;
-        try { await deleteDoc(doc(db, "teachers", teacherId)); }
+        try { await deleteDoc(doc(db, "teachers", teacherId)); await deleteDoc(doc(db, "credentials", teacherId)); }
         catch (err) { console.warn("Lỗi xóa giáo viên:", err); }
       };
 
@@ -2582,14 +2769,34 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         window.allStudentsList = window.allStudentsList.map(s => s.id === studentId ? { ...s, ...patch } : s);
         if (typeof window.onRosterDataChanged === "function") window.onRosterDataChanged();
         if (!studentId || studentId.startsWith("local_")) return;
-        try { await updateDoc(doc(db, "students", studentId), patch); }
+        try {
+          const p = { ...patch };
+          if (typeof p.password === "string" && p.password) {
+            const rec = (window.allStudentsList || []).find(x => x.id === studentId) || {};
+            const uname = p.username || rec.username || "";
+            await setDoc(doc(db, "credentials", studentId), { kind: "student", username: uname, password: p.password });
+            p.passwordHash = await window.hashAccountPassword(uname, p.password);
+          }
+          if ("password" in p) p.password = deleteField();
+          await updateDoc(doc(db, "students", studentId), p);
+        }
         catch (err) { console.warn("Lỗi cập nhật học sinh:", err); }
       };
       window.updateTeacherAccount = async function(teacherId, patch) {
         window.allTeachersList = window.allTeachersList.map(t => t.id === teacherId ? { ...t, ...patch } : t);
         if (typeof window.onTeacherAccountsChanged === "function") window.onTeacherAccountsChanged();
         if (!teacherId || teacherId.startsWith("local_")) return;
-        try { await updateDoc(doc(db, "teachers", teacherId), patch); }
+        try {
+          const p = { ...patch };
+          if (typeof p.password === "string" && p.password) {
+            const rec = (window.allTeachersList || []).find(x => x.id === teacherId) || {};
+            const uname = p.username || rec.username || "";
+            await setDoc(doc(db, "credentials", teacherId), { kind: "teacher", username: uname, password: p.password });
+            p.passwordHash = await window.hashAccountPassword(uname, p.password);
+          }
+          if ("password" in p) p.password = deleteField();
+          await updateDoc(doc(db, "teachers", teacherId), p);
+        }
         catch (err) { console.warn("Lỗi cập nhật giáo viên:", err); }
       };
     }
@@ -3944,7 +4151,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const MIG_KEY = "mc_exams_migrated_v1";
       let migrated = false;
       try { migrated = localStorage.getItem(MIG_KEY) === "1"; } catch (e) {}
-      if (isFirst && !migrated) {
+      if (isFirst && !migrated && window.__examsFullSync) {
         const cloudIds = new Set(docs.map(d => d.id));
         const localOnly = [...CUSTOM_EXAMS_LIST];
         const ov = loadBuiltInExamOverride();
@@ -4081,6 +4288,38 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function hasTeacherOrAdminAccess() {
       return isAdminLoggedIn() || (loggedAccount && loggedAccount.role === "teacher");
     }
+    // Cho mô-đun Firebase biết đang là ai để chỉ tải đúng phần dữ liệu cần thiết
+    window.getRoleContext = function () {
+      if (isAdminLoggedIn()) return { role: "admin" };
+      if (loggedAccount && loggedAccount.role === "teacher") return { role: "teacher", id: loggedAccount.teacherId };
+      if (loggedAccount && loggedAccount.role === "student") return { role: "student", id: loggedAccount.studentId, classId: loggedAccount.classId || "" };
+      return { role: "" };
+    };
+    function resyncRoleData() { if (typeof window.startRoleSync === "function") window.startRoleSync(); }
+    // Băm mật khẩu (SHA-256) để tài khoản không lưu mật khẩu dạng chữ thường
+    window.hashAccountPassword = async function (username, pw) {
+      const data = new TextEncoder().encode("mce|" + String(username || "").toLowerCase() + "|" + String(pw || ""));
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    };
+    async function waitFirebaseReady(ms) {
+      const t0 = Date.now();
+      while (!window.__firebaseOk && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 150));
+      return !!window.__firebaseOk;
+    }
+    // Tìm 1 tài khoản theo tên đăng nhập: online thì hỏi thẳng máy chủ; ngoại tuyến thì tìm trong danh sách trên máy
+    async function lookupAccount(kind, username) {
+      if (await waitFirebaseReady(6000) && typeof window.findAccountByUsername === "function") {
+        try { return await window.findAccountByUsername(kind, username); }
+        catch (e) { console.warn(e); return undefined; }
+      }
+      const list = kind === "teacher" ? window.allTeachersList : window.allStudentsList;
+      return list.find(x => (x.username || "").toLowerCase() === username) || null;
+    }
+    async function accountPasswordMatches(rec, pw) {
+      if (rec.passwordHash) return (await window.hashAccountPassword(rec.username || "", pw)) === rec.passwordHash;
+      return typeof rec.password === "string" && rec.password === pw;
+    }
     // Danh sách classId mà tài khoản hiện tại được phép thấy/quản lý. null = thấy tất cả (Quản lý).
     function getAllowedClassIdsForCurrentUser() {
       if (isAdminLoggedIn()) return null;
@@ -4089,7 +4328,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         // đã lưu lúc đăng nhập (loggedAccount.classIds), để khi Quản lý thêm/bớt lớp cho Giáo viên
         // này, thay đổi có hiệu lực NGAY trên giao diện của Giáo viên mà không cần đăng nhập lại.
         const liveRecord = window.allTeachersList.find(t => t.id === loggedAccount.teacherId);
-        return (liveRecord ? liveRecord.classIds : loggedAccount.classIds) || [];
+        const assigned = (liveRecord ? liveRecord.classIds : loggedAccount.classIds) || [];
+        const owned = (window.allClassesList || []).filter(c => c.ownerTeacherId === loggedAccount.teacherId).map(c => c.id);
+        return [...new Set([...assigned, ...owned])];
       }
       return [];
     }
@@ -4164,6 +4405,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // TAB "Tạo lớp": populate select chọn lớp + danh sách lớp (sĩ số, nút xóa)
     function renderClassManagementUI() {
       updateRosterBadge();
+      const adminView = isAdminLoggedIn();
+      const rosterForm = document.getElementById("addStudentsToClassForm");
+      const rosterBox = rosterForm ? rosterForm.closest(".rounded-3xl") : null;
+      if (rosterBox) rosterBox.classList.toggle("hidden", !adminView);
+      document.getElementById("seedSampleRosterBtn")?.classList.toggle("hidden", !adminView);
+      const tNote = document.getElementById("teacherClassNote");
+      if (tNote) tNote.classList.toggle("hidden", adminView);
       const targetSelect = document.getElementById("targetRosterClassSelect");
       const listContainer = document.getElementById("classListOnly");
 
@@ -4177,17 +4425,20 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
 
       if (!listContainer) return;
-      if (window.allClassesList.length === 0) {
+      const allowedIds = getAllowedClassIdsForCurrentUser();
+      const shownClasses = allowedIds === null ? window.allClassesList : window.allClassesList.filter(c => allowedIds.includes(c.id));
+      if (shownClasses.length === 0) {
         listContainer.innerHTML = `<div class="sm:col-span-2 p-8 text-center text-xs text-slate-400">Chưa có lớp học nào. Hãy tạo lớp ở khối bên trái.</div>`;
         return;
       }
-      listContainer.innerHTML = window.allClassesList.map(cls => {
+      listContainer.innerHTML = shownClasses.map(cls => {
         const count = studentsOf(cls.id).length;
         return `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-1 rounded-lg bg-[#0089CF] text-white text-xs font-extrabold">Lớp ${cls.className}</span>
               <span class="text-xs font-bold text-slate-600">Sĩ số: ${count} học sinh</span>
+              ${cls.ownerTeacherName ? `<span class="text-[11px] font-semibold text-slate-500">• GV tạo: ${escHtml(cls.ownerTeacherName)}</span>` : ""}
             </div>
             <button type="button" onclick="deleteRosterClass('${cls.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#F0424C] text-xs font-bold cursor-pointer shrink-0">
               Xóa lớp
@@ -4495,6 +4746,57 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (typeof updateHeaderAccountUI === "function") updateHeaderAccountUI();
     }
 
+    // ===== Đăng ký tư vấn (Quản trị) =====
+    window.allRegistrationsList = window.allRegistrationsList || [];
+    const REG_STATUS = { new: ["Mới", "#F0424C", "#FDECEE"], contacted: ["Đã liên hệ", "#B45309", "#FEF3C7"], enrolled: ["Đã xếp lớp", "#047857", "#D1FAE5"], closed: ["Không tiếp tục", "#475569", "#F1F5F9"] };
+    function renderRegistrationsUI() {
+      const list = window.allRegistrationsList || [];
+      const badge = document.getElementById("regCountBadge");
+      if (badge) badge.textContent = `${list.filter(r => (r.status || "new") === "new").length} mới`;
+      const box = document.getElementById("regList");
+      if (!box || document.getElementById("teacherTabRegistrations")?.classList.contains("hidden")) return;
+      const st = document.getElementById("regStatusFilter")?.value || "";
+      const kw = (document.getElementById("regSearch")?.value || "").trim().toLowerCase();
+      const rows = list.filter(r => (!st || (r.status || "new") === st) &&
+        (!kw || [r.parentName, r.studentName, r.phone].some(x => String(x || "").toLowerCase().includes(kw))));
+      if (!rows.length) { box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">${list.length ? "Không có đăng ký phù hợp bộ lọc." : "Chưa có đăng ký nào."}</div>`; return; }
+      box.innerHTML = rows.map(r => {
+        const [lab, fg, bg] = REG_STATUS[r.status || "new"] || REG_STATUS.new;
+        const when = r.createdAt ? new Date(r.createdAt).toLocaleString("vi-VN") : "";
+        const tel = String(r.phone || "").replace(/[^0-9+]/g, "");
+        const opts = Object.entries(REG_STATUS).map(([k, v]) => `<option value="${k}" ${k === (r.status || "new") ? "selected" : ""}>${v[0]}</option>`).join("");
+        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center gap-3">
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold" style="color:${fg};background:${bg}">${lab}</span>
+              <b class="text-sm text-slate-900">${escHtml(r.parentName || "")}</b>
+              <a href="tel:${escHtml(tel)}" class="text-sm font-extrabold text-[#0089CF]">${escHtml(r.phone || "")}</a>
+              <span class="text-[11px] text-slate-500">${escHtml(when)}</span>
+            </div>
+            <div class="text-xs text-slate-700">${[r.studentName ? "HS: <b>" + escHtml(r.studentName) + "</b>" : "", r.grade ? escHtml(r.grade) : "", r.course ? "Khóa: <b>" + escHtml(r.course) + "</b>" : "", r.campus ? escHtml(r.campus) : ""].filter(Boolean).join(" • ")}</div>
+            ${r.note ? `<div class="text-xs text-slate-600 italic">“${escHtml(r.note)}”</div>` : ""}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select onchange="setRegStatus('${r.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">${opts}</select>
+            <a href="https://zalo.me/${escHtml(tel.replace(/^\+84/, "0"))}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#0089CF] text-xs font-bold">Zalo</a>
+            <button type="button" onclick="removeRegistration('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#F0424C] text-xs font-bold cursor-pointer">Xóa</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    window.onRegistrationsChanged = renderRegistrationsUI;
+    window.setRegStatus = async function (id, status) {
+      try { await window.updateRegistration(id, { status, updatedAt: Date.now() }); showToast("Đã cập nhật trạng thái."); }
+      catch (e) { console.warn(e); showToast("Không cập nhật được trạng thái.", "error"); }
+    };
+    window.removeRegistration = async function (id) {
+      if (!confirm("Xóa đăng ký này?")) return;
+      try { await window.deleteRegistration(id); showToast("Đã xóa đăng ký."); }
+      catch (e) { console.warn(e); showToast("Không xóa được đăng ký.", "error"); }
+    };
+    document.getElementById("regStatusFilter")?.addEventListener("change", renderRegistrationsUI);
+    document.getElementById("regSearch")?.addEventListener("input", renderRegistrationsUI);
+
     window.onRosterDataChanged = function() {
       updateRosterBadge();
       const createClassTab = document.getElementById("teacherTabCreateClass");
@@ -4517,12 +4819,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       create_class: { idle: "bg-blue-50 text-[#0089CF] hover:bg-blue-100", active: "bg-[#0089CF] text-white" },
       flashcards: { idle: "bg-amber-50 text-amber-700 hover:bg-amber-100", active: "bg-amber-500 text-white" },
       manage_teachers: { idle: "bg-red-50 text-[#F0424C] hover:bg-red-100", active: "bg-[#F0424C] text-white" },
-      manage_students: { idle: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100", active: "bg-emerald-600 text-white" }
+      manage_students: { idle: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100", active: "bg-emerald-600 text-white" },
+      registrations: { idle: "bg-red-50 text-[#F0424C] hover:bg-red-100", active: "bg-[#F0424C] text-white" }
     };
 
     function setTeacherActiveTab(tab) {
       // Chặn Giáo viên thường mở nhầm 3 tab chỉ dành cho Quản lý, và chặn Quản lý mở nhầm 3 tab chỉ dành cho Giáo viên
-      const adminOnlyTabs = ["create_class", "manage_teachers", "manage_students"];
+      const adminOnlyTabs = ["manage_teachers", "manage_students", "registrations"];
       const teacherOnlyTabs = ["class_info"];
       if (adminOnlyTabs.includes(tab) && !isAdminLoggedIn()) {
         tab = "class_info";
@@ -4545,6 +4848,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("teacherTabCreateClass")?.classList.toggle("hidden", tab !== "create_class");
       document.getElementById("teacherTabFlashcards")?.classList.toggle("hidden", tab !== "flashcards");
       document.getElementById("teacherTabManageTeachers")?.classList.toggle("hidden", tab !== "manage_teachers");
+      document.getElementById("teacherTabRegistrations")?.classList.toggle("hidden", tab !== "registrations");
       document.getElementById("teacherTabManageStudents")?.classList.toggle("hidden", tab !== "manage_students");
 
       if (tab === "class_info") renderTeacherClassInfoUI();
@@ -4555,6 +4859,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (tab === "create_class") renderClassManagementUI();
       if (tab === "manage_teachers") { populateTeacherAccountClassCheckboxes(); renderTeacherAccountsList(); }
       if (tab === "manage_students") renderStudentAccountsUI();
+      if (tab === "registrations") renderRegistrationsUI();
       sessView = "teacher"; sessTab = tab; persistSession();
       navPush("teacher", tab, tab === "flashcards" ? (window.__fcMode || "list") : "");
     }
@@ -5072,7 +5377,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     document.getElementById("createClassForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!isAdminLoggedIn()) return;
+      if (!hasTeacherOrAdminAccess()) return;
       const input = document.getElementById("newClassNameInput");
       const rawName = (input?.value || "").trim().toUpperCase();
       if (!rawName) return;
@@ -5082,7 +5387,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return;
       }
 
-      window.saveClassRecord({ className: rawName, createdAt: Date.now() });
+      const classData = { className: rawName, createdAt: Date.now() };
+      if (!isAdminLoggedIn() && loggedAccount && loggedAccount.role === "teacher") {
+        classData.ownerTeacherId = loggedAccount.teacherId;
+        classData.ownerTeacherName = loggedAccount.name || "";
+      }
+      window.saveClassRecord(classData);
       if (input) input.value = "";
       showToast(`Đã tạo lớp ${rawName} thành công!`);
     });
@@ -5167,7 +5477,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     });
 
     window.deleteRosterClass = function(classId) {
-      if (!isAdminLoggedIn()) return;
+      if (!isAdminLoggedIn()) {
+        const cls = (window.allClassesList || []).find(c => c.id === classId);
+        const isOwner = cls && loggedAccount && loggedAccount.role === "teacher" && cls.ownerTeacherId === loggedAccount.teacherId;
+        if (!isOwner) { showToast("Bạn chỉ xóa được lớp do chính mình tạo.", "error"); return; }
+        if ((window.allStudentsList || []).some(st => st.classId === classId)) {
+          showToast("Lớp đã có học viên. Nhờ Quản trị chuyển hoặc xóa tài khoản học viên trước khi xóa lớp.", "error");
+          return;
+        }
+      }
       window.deleteClassRecord(classId);
       showToast("Đã xóa lớp học.");
     };
@@ -5541,52 +5859,63 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     document.getElementById("modalRoleTeacherBtn")?.addEventListener("click", () => openUserLoginModal("teacher"));
     document.getElementById("modalRoleAdminBtn")?.addEventListener("click", () => openUserLoginModal("admin"));
 
-    document.getElementById("modalStudentLoginForm")?.addEventListener("submit", (e) => {
+    document.getElementById("modalStudentLoginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const username = (document.getElementById("modalStudentUsername")?.value || "").trim().toLowerCase();
       const password = document.getElementById("modalStudentPassword")?.value || "";
-      const found = window.allStudentsList.find(s => (s.username || "").toLowerCase() === username);
-      if (!found || found.password !== password) {
-        showToast("Sai tên đăng nhập hoặc mật khẩu Học sinh!");
-        return;
-      }
-      const cls = window.allClassesList.find(c => c.id === found.classId);
-      loggedAccount = {
-        role: "student",
-        studentId: found.id,
-        name: found.name,
-        classId: found.classId,
-        className: cls ? cls.className : "--"
-      };
-      persistSession();
-      document.getElementById("userLoginModal").classList.add("hidden");
-      updateHeaderAccountUI();
-      renderHomeExamCatalog();
-      if (typeof window.touchStudentLogin === "function") window.touchStudentLogin(found.id);
-      showToast(`Đăng nhập thành công: ${loggedAccount.name} (${loggedAccount.className})`);
+      const btn = e.submitter; if (btn) btn.disabled = true;
+      try {
+        const found = await lookupAccount("student", username);
+        if (found === undefined) { showToast("Không kết nối được hệ thống. Hãy kiểm tra mạng rồi thử lại.", "error"); return; }
+        if (!found || !(await accountPasswordMatches(found, password))) {
+          showToast("Sai tên đăng nhập hoặc mật khẩu Học sinh!");
+          return;
+        }
+        let cls = (window.allClassesList || []).find(c => c.id === found.classId);
+        if (!cls && typeof window.fetchClassDoc === "function") { try { cls = await window.fetchClassDoc(found.classId); } catch (err) {} }
+        loggedAccount = {
+          role: "student",
+          studentId: found.id,
+          name: found.name,
+          classId: found.classId,
+          className: cls ? cls.className : "--"
+        };
+        persistSession();
+        resyncRoleData();
+        document.getElementById("userLoginModal").classList.add("hidden");
+        updateHeaderAccountUI();
+        renderHomeExamCatalog();
+        if (typeof window.touchStudentLogin === "function") window.touchStudentLogin(found.id);
+        showToast(`Đăng nhập thành công: ${loggedAccount.name} (${loggedAccount.className})`);
+      } finally { if (btn) btn.disabled = false; }
     });
 
-    document.getElementById("modalTeacherAccountLoginForm")?.addEventListener("submit", (e) => {
+    document.getElementById("modalTeacherAccountLoginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const username = (document.getElementById("modalTeacherUsername")?.value || "").trim().toLowerCase();
       const password = document.getElementById("modalTeacherUserPassword")?.value || "";
-      const found = window.allTeachersList.find(t => (t.username || "").toLowerCase() === username);
-      if (!found || found.password !== password) {
-        showToast("Sai tên đăng nhập hoặc mật khẩu Giáo viên!");
-        return;
-      }
-      loggedAccount = {
-        role: "teacher",
-        teacherId: found.id,
-        name: found.name,
-        classIds: found.classIds || []
-      };
-      persistSession();
-      document.getElementById("userLoginModal").classList.add("hidden");
-      updateHeaderAccountUI();
-      openTeacherDashboard();
-      if (typeof window.touchTeacherLogin === "function") window.touchTeacherLogin(found.id);
-      showToast(`Đã đăng nhập Giáo viên: ${found.name}!`);
+      const btn = e.submitter; if (btn) btn.disabled = true;
+      try {
+        const found = await lookupAccount("teacher", username);
+        if (found === undefined) { showToast("Không kết nối được hệ thống. Hãy kiểm tra mạng rồi thử lại.", "error"); return; }
+        if (!found || !(await accountPasswordMatches(found, password))) {
+          showToast("Sai tên đăng nhập hoặc mật khẩu Giáo viên!");
+          return;
+        }
+        loggedAccount = {
+          role: "teacher",
+          teacherId: found.id,
+          name: found.name,
+          classIds: found.classIds || []
+        };
+        persistSession();
+        resyncRoleData();
+        document.getElementById("userLoginModal").classList.add("hidden");
+        updateHeaderAccountUI();
+        openTeacherDashboard();
+        if (typeof window.touchTeacherLogin === "function") window.touchTeacherLogin(found.id);
+        showToast(`Đã đăng nhập Giáo viên: ${found.name}!`);
+      } finally { if (btn) btn.disabled = false; }
     });
 
     document.getElementById("modalTeacherLoginForm")?.addEventListener("submit", async (e) => {
@@ -5607,6 +5936,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         isTeacherAuthenticated = true;
         loggedAccount = { role: "admin", name: g.name || "Quản trị viên", email: g.email };
         persistSession();
+        resyncRoleData();
         document.getElementById("userLoginModal").classList.add("hidden");
         updateHeaderAccountUI();
         openTeacherDashboard();
@@ -5630,6 +5960,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (!ADMIN_EMAILS.includes(em)) {
         loggedAccount = null; isTeacherAuthenticated = false;
         sessView = "home"; sessTab = ""; persistSession();
+        resyncRoleData();
         updateHeaderAccountUI(); showHomeScreen();
         showToast("Phiên Quản trị đã hết. Vui lòng đăng nhập lại bằng Google.", "error");
       }
@@ -5641,6 +5972,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       isTeacherAuthenticated = false;
       sessView = "home"; sessTab = "";
       persistSession();
+      resyncRoleData();
       updateHeaderAccountUI();
       showHomeScreen();
       renderHomeExamCatalog();
@@ -5719,6 +6051,35 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.querySelectorAll("[data-hmsub]").forEach((x) => x.classList.toggle("on", x === b));
       document.querySelectorAll("[data-hmsubpanel]").forEach((p) => { p.style.display = p.dataset.hmsubpanel === b.dataset.hmsub ? "" : "none"; });
     }));
+    function goRegForm() {
+      setHomeTab("courses");
+      setTimeout(() => document.getElementById("regFormBox")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    }
+    document.querySelectorAll("[data-hmreg]").forEach((b) => b.addEventListener("click", goRegForm));
+    document.getElementById("regForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const val = (n) => String((f.elements[n] && f.elements[n].value) || "").trim();
+      const data = {
+        parentName: val("parentName").slice(0, 80), phone: val("phone").slice(0, 20),
+        studentName: val("studentName").slice(0, 80), grade: val("grade"), course: val("course"),
+        campus: val("campus"), note: val("note").slice(0, 500), createdAt: Date.now(), status: "new"
+      };
+      if (!data.parentName || data.phone.replace(/\D/g, "").length < 9) { showToast("Vui lòng nhập họ tên và số điện thoại hợp lệ.", "error"); return; }
+      const btn = document.getElementById("regSubmitBtn"); if (btn) btn.disabled = true;
+      try {
+        if (!(await waitFirebaseReady(6000)) || typeof window.submitRegistration !== "function") throw new Error("offline");
+        await window.submitRegistration(data);
+        f.reset(); f.style.display = "none"; const dn = document.getElementById("regDone"); if (dn) { dn.classList.remove("hidden"); dn.style.display = "block"; }
+      } catch (err) {
+        console.warn(err);
+        showToast("Chưa gửi được đăng ký. Quý Phụ huynh vui lòng gọi 0985 913 365 hoặc nhắn Zalo.", "error");
+      } finally { if (btn) btn.disabled = false; }
+    });
+    document.getElementById("regAgainBtn")?.addEventListener("click", () => {
+      const dn = document.getElementById("regDone"); if (dn) dn.style.display = "none";
+      const f = document.getElementById("regForm"); if (f) f.style.display = "";
+    });
     document.getElementById("hmStartTestBtn")?.addEventListener("click", () => showPracticeListPage());
     try { const t = sessionStorage.getItem("mc_home_tab"); if (t) setHomeTab(t); } catch (e) {}
 
