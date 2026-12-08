@@ -988,47 +988,73 @@
   <main id="teacherScreen" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
     <!-- Cụm điều hướng & Tab chức năng Giáo viên CỐ ĐỊNH phía trên khi cuộn trang -->
     <style id="adminLayoutStyles">
-      .adm-head{display:none}
-      @media (min-width:1024px){
-        #teacherScreen.adm{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start}
-        #teacherScreen.adm>*{grid-column:2;min-width:0}
-        #teacherScreen.adm>.adm-side{grid-column:1;grid-row:1 / span 60;position:sticky;top:5rem;margin-top:0!important;border:0;background:transparent;padding:0}
-        #teacherScreen.adm>.adm-side+*{margin-top:0!important}
-        #teacherScreen.adm .adm-tabs{flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:100%}
-        #teacherScreen.adm .adm-tabs .teacher-tab-btn{width:100%;justify-content:flex-start;padding:11px 14px!important;border-radius:12px!important}
-        #teacherScreen.adm .adm-tabs .teacher-tab-btn>span:last-child:not(:first-child){margin-left:auto}
-        #teacherScreen.adm .adm-tabs .teacher-tab-btn{text-align:left;line-height:1.3}
-        #teacherScreen.adm .adm-tabs .teacher-tab-btn>span:last-child:not(:first-child){white-space:nowrap;flex-shrink:0}
-      }
-      #teacherScreen.adm .adm-head{display:block;background:#0B3C66;color:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
-      #teacherScreen.adm .adm-head img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:contain}
-      #teacherScreen.adm .adm-head .t{font-weight:800;font-size:15px}
-      #teacherScreen.adm .adm-head .e{font-size:11px;color:#BAE3F7;word-break:break-all}
-      #teacherScreen.adm .adm-head button{margin-top:10px;width:100%;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
-      #teacherScreen.adm .adm-head button:hover{background:rgba(255,255,255,.18)}
+      .adm-head,.adm-grp{display:none}
+      /* ===== Bố cục Quản trị: cột menu trái + nội dung phải ===== */
+      #teacherScreen.adm{max-width:1440px}
       #teacherScreen.adm #teacherFilterControls{display:none!important}
-      #teacherScreen.adm [data-teacher-tab=registrations]{order:0}
-      #teacherScreen.adm [data-teacher-tab=create_class]{order:1}
-      #teacherScreen.adm [data-teacher-tab=manage_teachers]{order:2}
-      #teacherScreen.adm [data-teacher-tab=manage_students]{order:3}
-      #teacherScreen.adm [data-teacher-tab=create_exam]{order:4}
-      #teacherScreen.adm [data-teacher-tab=manage_exams]{order:5}
-      #teacherScreen.adm [data-teacher-tab=flashcards]{order:6}
-      #teacherScreen.adm [data-teacher-tab=storage]{order:7}
-      @media (max-width:1023px){#teacherScreen.adm>.adm-side{position:static}#teacherScreen.adm .adm-tabs{flex-wrap:nowrap;overflow-x:auto}#teacherScreen.adm .adm-tabs .teacher-tab-btn{white-space:nowrap}}
+      #teacherScreen.adm .adm-side{background:transparent!important;border:0!important;backdrop-filter:none!important}
+      #teacherScreen.adm .adm-side>.bg-white{background:#fff;border:1px solid #E2E8F0!important;border-radius:20px!important;padding:10px!important;box-shadow:0 1px 3px rgba(15,23,42,.05)!important}
+      #teacherScreen.adm .adm-head{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+      #teacherScreen.adm .adm-head img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0}
+      #teacherScreen.adm .adm-head .t{font-weight:800;font-size:15px;color:#0B3C66;line-height:1.2}
+      #teacherScreen.adm .adm-head .e{font-size:11.5px;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #teacherScreen.adm .adm-head .v{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#0089CF;background:none;border:0;padding:0;cursor:pointer}
+      #teacherScreen.adm .adm-head .v:hover{text-decoration:underline}
+      #teacherScreen.adm .adm-tabs .teacher-tab-btn{position:relative;display:flex!important;align-items:center;gap:10px!important;background:transparent!important;color:#334155!important;font-weight:600!important;font-size:14px!important;border-radius:12px!important;padding:10px 12px!important;box-shadow:none!important;transition:background .15s,color .15s}
+      #teacherScreen.adm .adm-tabs .teacher-tab-btn:hover{background:#F1F5F9!important;color:#0B3C66!important}
+      #teacherScreen.adm .adm-tabs .teacher-tab-btn.is-active{background:#0B3C66!important;color:#fff!important;font-weight:700!important}
+      #teacherScreen.adm .adm-tabs .teacher-tab-btn::before{content:"";width:18px;height:18px;flex-shrink:0;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;opacity:.85}
+      #teacherScreen.adm .adm-tabs .teacher-tab-btn>span:not(:first-child){margin-left:auto;background:#F1F5F9!important;color:#475569!important;font-size:11px!important;font-weight:700!important;border-radius:99px!important;padding:2px 8px!important;white-space:nowrap}
+      #teacherScreen.adm .adm-tabs .teacher-tab-btn.is-active>span:not(:first-child){background:rgba(255,255,255,.18)!important;color:#fff!important}
+      #teacherScreen.adm .adm-tabs .teacher-tab-btn.hidden{display:none!important}
+      #teacherScreen.adm [data-teacher-tab=registrations]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h16v12H5.17L4%2017.17V4z%27/%3E%3Cpath%20d%3D%27M8%209h8M8%2013h5%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h16v12H5.17L4%2017.17V4z%27/%3E%3Cpath%20d%3D%27M8%209h8M8%2013h5%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=create_class]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M12%208v6M9%2011h6%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M12%208v6M9%2011h6%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=manage_teachers]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=manage_students]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=create_exam]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%203H6a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V9z%27/%3E%3Cpath%20d%3D%27M14%203v6h6M12%2012v6M9%2015h6%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%203H6a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V9z%27/%3E%3Cpath%20d%3D%27M14%203v6h6M12%2012v6M9%2015h6%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=manage_exams]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%207a2%202%200%200%201%202-2h4l2%202h8a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%207a2%202%200%200%201%202-2h4l2%202h8a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=flashcards]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%276%27%20width%3D%2714%27%20height%3D%2712%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M7%203h12a2%202%200%200%201%202%202v11%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%276%27%20width%3D%2714%27%20height%3D%2712%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M7%203h12a2%202%200%200%201%202%202v11%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=storage]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%276%27%20rx%3D%278%27%20ry%3D%273%27/%3E%3Cpath%20d%3D%27M4%206v6c0%201.7%203.6%203%208%203s8-1.3%208-3V6M4%2012v6c0%201.7%203.6%203%208%203s8-1.3%208-3v-6%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%276%27%20rx%3D%278%27%20ry%3D%273%27/%3E%3Cpath%20d%3D%27M4%206v6c0%201.7%203.6%203%208%203s8-1.3%208-3V6M4%2012v6c0%201.7%203.6%203%208%203s8-1.3%208-3v-6%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm .adm-grp{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;padding:12px 12px 4px}
+      #teacherScreen.adm .adm-grp[data-g=g1]{padding-top:4px}
+      #teacherScreen.adm .adm-grp[data-g=g1]{order:0}#teacherScreen.adm [data-teacher-tab=registrations]{order:1}
+      #teacherScreen.adm .adm-grp[data-g=g2]{order:10}#teacherScreen.adm [data-teacher-tab=create_class]{order:11}#teacherScreen.adm [data-teacher-tab=manage_teachers]{order:12}#teacherScreen.adm [data-teacher-tab=manage_students]{order:13}
+      #teacherScreen.adm .adm-grp[data-g=g3]{order:20}#teacherScreen.adm [data-teacher-tab=create_exam]{order:21}#teacherScreen.adm [data-teacher-tab=manage_exams]{order:22}#teacherScreen.adm [data-teacher-tab=flashcards]{order:23}
+      #teacherScreen.adm .adm-grp[data-g=g4]{order:30}#teacherScreen.adm [data-teacher-tab=storage]{order:31}
+      /* Đang ở trang Quản trị: thanh trên cùng chỉ giữ logo + tài khoản */
+      body:has(#teacherScreen.adm:not(.hidden)) #siteNav,body:has(#teacherScreen.adm:not(.hidden)) .sn-burger,body:has(#teacherScreen.adm:not(.hidden)) #snAdminBtn{display:none!important}
+      @media (min-width:1024px){
+        #teacherScreen.adm{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start}
+        #teacherScreen.adm>*{grid-column:2;min-width:0}
+        #teacherScreen.adm>.adm-side{grid-column:1;grid-row:1 / span 60;position:sticky;top:5rem;margin-top:0!important;padding:0!important}
+        #teacherScreen.adm>.adm-side+*{margin-top:0!important}
+        #teacherScreen.adm .adm-tabs{flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:100%;gap:2px!important}
+        #teacherScreen.adm .adm-tabs .teacher-tab-btn{width:100%;text-align:left;line-height:1.3}
+      }
+      @media (max-width:1023px){
+        #teacherScreen.adm>.adm-side{position:static}
+        #teacherScreen.adm .adm-tabs{flex-wrap:nowrap!important;overflow-x:auto}
+        #teacherScreen.adm .adm-tabs .teacher-tab-btn{white-space:nowrap;border:1px solid #E2E8F0!important}
+        #teacherScreen.adm .adm-grp{display:none}
+      }
     </style>
     <div class="adm-side sticky top-14 sm:top-16 z-30 bg-slate-100/95 backdrop-blur-md pt-1 pb-2 space-y-2.5 border-b border-slate-200/80">
       <div class="adm-head">
-        <div style="display:flex;align-items:center;gap:10px">
-          <img id="admHeadLogo" alt="Logo MCS English Center">
-          <div style="min-width:0"><div class="t">Quản trị website</div><div class="e" id="admHeadEmail"></div></div>
+        <img id="admHeadLogo" alt="Logo MCS English Center">
+        <div style="min-width:0">
+          <div class="t">Quản trị website</div>
+          <div class="e" id="admHeadEmail"></div>
+          <button type="button" class="v" onclick="showHomeScreen()">Xem website ↗</button>
         </div>
-        <button type="button" onclick="showHomeScreen()">Xem website ↗</button>
       </div>
       <!-- Thanh điều khiển nhanh Cổng Giáo viên (chỉ hiện cho Giáo viên, Quản lý không cần) -->
       <!-- Thanh chuyển Tab chức năng Giáo viên -->
       <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
         <div class="adm-tabs flex flex-wrap items-center gap-1.5">
+          <div class="adm-grp" data-g="g1">Tuyển sinh</div>
+          <div class="adm-grp" data-g="g2">Lớp &amp; tài khoản</div>
+          <div class="adm-grp" data-g="g3">Đề thi</div>
+          <div class="adm-grp" data-g="g4">Hệ thống</div>
           <button type="button" data-teacher-tab="class_info" data-teacher-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0089CF] text-white cursor-pointer flex items-center gap-1.5">
             Thông tin lớp học
           </button>
@@ -5248,7 +5274,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const key = b.dataset.teacherTab;
         const colors = TEACHER_TAB_COLORS[key] || TEACHER_TAB_COLORS.class_info;
         const isActive = key === tab;
-        b.className = `teacher-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer flex items-center gap-1.5 transition ${isActive ? colors.active : colors.idle}`;
+        b.className = `teacher-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer flex items-center gap-1.5 transition ${isActive ? colors.active : colors.idle}${isActive ? " is-active" : ""}`;
       });
       // className ở trên bị ghi đè toàn bộ nên phải áp dụng lại việc ẩn tab chỉ-dành-cho-Quản-lý ngay sau đó
       updateAdminOnlyTabsVisibility();
