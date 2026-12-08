@@ -1014,6 +1014,7 @@
       #teacherScreen.adm [data-teacher-tab=create_exam]{order:4}
       #teacherScreen.adm [data-teacher-tab=manage_exams]{order:5}
       #teacherScreen.adm [data-teacher-tab=flashcards]{order:6}
+      #teacherScreen.adm [data-teacher-tab=storage]{order:7}
       @media (max-width:1023px){#teacherScreen.adm>.adm-side{position:static}#teacherScreen.adm .adm-tabs{flex-wrap:nowrap;overflow-x:auto}#teacherScreen.adm .adm-tabs .teacher-tab-btn{white-space:nowrap}}
     </style>
     <div class="adm-side sticky top-14 sm:top-16 z-30 bg-slate-100/95 backdrop-blur-md pt-1 pb-2 space-y-2.5 border-b border-slate-200/80">
@@ -1049,6 +1050,9 @@
           <button type="button" data-teacher-tab="registrations" data-admin-only-tab="1" class="teacher-tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Đăng ký tư vấn</span>
             <span id="regCountBadge" class="px-1.5 py-0.5 rounded-md bg-red-100 text-[#F0424C] text-[10px] font-extrabold">0 mới</span>
+          </button>
+          <button type="button" data-teacher-tab="storage" data-admin-only-tab="1" class="teacher-tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
+            <span>Dung lượng &amp; Dọn dữ liệu</span>
           </button>
           <button type="button" data-teacher-tab="manage_teachers" data-admin-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Tài khoản Giáo viên</span>
@@ -1989,6 +1993,38 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     </style>
 
     <!-- TAB 5: QUẢN LÝ TÀI KHOẢN GIÁO VIÊN (CHỈ QUẢN LÝ) -->
+    <div id="teacherTabStorage" class="hidden space-y-4">
+      <style>
+        .stg-card{background:#fff;border:1px solid #E2E8F0;border-radius:24px;padding:22px}
+        .stg-card h3{margin:0 0 4px;font-size:16px;font-weight:800;color:#0F172A}
+        .stg-card .sub{margin:0 0 14px;font-size:12px;color:#64748B;line-height:1.6}
+        .stg-bar{height:14px;border-radius:99px;background:#E2E8F0;overflow:hidden}
+        .stg-bar>div{height:100%;background:linear-gradient(90deg,#0089CF,#0B3C66);border-radius:99px}
+        .stg-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+        .stg-tbl th{text-align:left;font-size:11px;text-transform:uppercase;color:#64748B;padding:8px;border-bottom:1px solid #E2E8F0}
+        .stg-tbl td{padding:8px;border-bottom:1px solid #F1F5F9}
+        .stg-btn{min-height:40px;padding:0 16px;border-radius:12px;border:1.5px solid #0B3C66;background:#fff;color:#0B3C66;font-weight:800;font-size:13px;cursor:pointer}
+        .stg-btn.navy{background:#0B3C66;color:#fff}.stg-btn.red{border-color:#F0424C;background:#F0424C;color:#fff}
+        .stg-btn:disabled{opacity:.5;cursor:wait}
+      </style>
+      <div class="stg-card">
+        <h3>Dung lượng đã dùng</h3>
+        <p class="sub">Gói Firebase miễn phí cho 1 GiB lưu trữ. Bấm nút để đếm lại (mỗi lần đếm đọc toàn bộ dữ liệu một lượt, nên chỉ bấm khi cần).</p>
+        <button type="button" id="stgCalcBtn" class="stg-btn navy">Tính dung lượng</button>
+        <div id="stgResult" style="margin-top:14px"></div>
+      </div>
+      <div class="stg-card">
+        <h3>Xuất Excel rồi dọn bài nộp cũ</h3>
+        <p class="sub">Chọn mốc ngày: các bài nộp <b>trước</b> ngày này sẽ được xuất ra file Excel để lưu trữ, sau đó có thể xóa khỏi hệ thống. Đề thi, lớp và tài khoản <b>không</b> bị ảnh hưởng.</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+          <label style="font-size:13px;font-weight:700;color:#334155">Bài nộp trước ngày <input type="date" id="cleanupBefore" style="margin-left:6px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;font:inherit"></label>
+          <button type="button" id="cleanupExportBtn" class="stg-btn">1. Xuất Excel</button>
+          <button type="button" id="cleanupDeleteBtn" class="stg-btn red">2. Xóa các bài nộp này</button>
+        </div>
+        <p id="cleanupInfo" class="sub" style="margin-top:12px"></p>
+      </div>
+    </div>
+
     <div id="teacherTabRegistrations" class="hidden">
       <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-3">
@@ -2563,9 +2599,23 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         } catch (e) { console.warn("Chưa chuyển được mật khẩu sang dạng bảo mật:", d.id, e); migratingIds.delete(d.id); }
       }
     }
+    const splittingIds = new Set();
     async function migrateExamFlags(docs) {
       for (const d of docs) {
         const want = !Array.isArray(d.assignedClassIds);
+        if (Array.isArray(d.sections) && d.sections.length && !splittingIds.has(d.id)) {
+          // Đề cũ còn nội dung trong "exams" → chuyển nội dung sang "exam_contents" (chỉ bỏ khỏi exams khi đã chép xong)
+          splittingIds.add(d.id);
+          try {
+            const meta = { ...d }; const sections = meta.sections; delete meta.sections; delete meta.id;
+            const rev = window.examContentRev(sections);
+            await setDoc(doc(db, "exam_contents", d.id), { sections, rev });
+            meta.totalQuestions = sections.reduce((a, sc) => a + ((sc.questions || []).length), 0);
+            meta.sectionCount = sections.length; meta.contentRev = rev; meta.openToAll = want;
+            await setDoc(doc(db, "exams", d.id), meta);
+          } catch (e) { console.warn("Chưa tách được nội dung đề (kiểm tra quy tắc exam_contents):", d.id, e); }
+          continue;
+        }
         if (d.openToAll === want) continue;
         try { await updateDoc(doc(db, "exams", d.id), { openToAll: want }); } catch (e) { console.warn(e); }
       }
@@ -2642,6 +2692,35 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const d = await getDoc(doc(db, "classes", id));
       return d.exists() ? { ...d.data(), id: d.id } : null;
     };
+    // Tải nội dung 1 đề khi cần mở (đề cũ chưa tách thì lấy trong tài liệu exams)
+    window.fetchExamContent = async function (id) {
+      try {
+        const c = await getDoc(doc(db, "exam_contents", id));
+        if (c.exists() && Array.isArray(c.data().sections)) return { sections: c.data().sections, rev: c.data().rev || "" };
+      } catch (e) { console.warn("Không đọc được exam_contents:", e); }
+      const m = await getDoc(doc(db, "exams", id));
+      if (m.exists() && Array.isArray(m.data().sections) && m.data().sections.length) return { sections: m.data().sections, rev: m.data().contentRev || "" };
+      return null;
+    };
+    // Thống kê dung lượng cho Quản trị: đếm tài liệu và ước tính kích thước
+    window.collectStorageStats = async function () {
+      const sizeOf = (o) => new Blob([JSON.stringify(o)]).size;
+      const out = {};
+      for (const name of ["exams", "exam_contents", "exam_submissions", "students", "teachers", "classes", "flashcards", "registrations", "exam_folders", "credentials"]) {
+        try {
+          const snap = await getDocs(collection(db, name));
+          let bytes = 0, n = 0; snap.forEach((d) => { n++; bytes += sizeOf(d.data()) + 64; });
+          out[name] = { n, bytes };
+        } catch (e) { out[name] = { n: 0, bytes: 0, err: true }; }
+      }
+      return out;
+    };
+    window.deleteSubmissionsBulk = async function (ids) {
+      let ok = 0;
+      for (const id of ids) { try { await deleteDoc(doc(db, "exam_submissions", id)); ok++; } catch (e) { console.warn(e); } }
+      return ok;
+    };
+
     // Đăng ký tư vấn của phụ huynh
     window.submitRegistration = async function (data) {
       if (!db) throw new Error("no-firebase");
@@ -2723,12 +2802,37 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       };
 
       // ---- Đề thi & thư mục đề ----
+      // Đề thi lưu 2 phần: "exams" = danh mục nhẹ (tên, lớp, số câu...), "exam_contents" = câu hỏi, bài đọc, ảnh.
+      // Danh sách đề chỉ tải phần nhẹ; nội dung chỉ tải khi mở đề → tiết kiệm lượt đọc và băng thông.
       window.persistExamDoc = async function(exam) {
         try {
           const clean = JSON.parse(JSON.stringify(exam));
-          if (window.examDocTooLarge && window.examDocTooLarge(clean)) return false;
+          const metaOnly = !!clean._metaOnly || !Array.isArray(clean.sections) || !clean.sections.length;
+          delete clean._metaOnly;
           clean.openToAll = !Array.isArray(clean.assignedClassIds);
-          await setDoc(doc(db, "exams", clean.id), clean);
+          if (metaOnly) {
+            // Chỉ đổi thông tin chung (thư mục, giao lớp...) của đề chưa tải nội dung: KHÔNG đụng tới nội dung
+            delete clean.sections;
+            await setDoc(doc(db, "exams", clean.id), clean, { merge: true });
+            return true;
+          }
+          if (window.examDocTooLarge && window.examDocTooLarge(clean)) return false;
+          const sections = clean.sections;
+          const rev = window.examContentRev(sections);
+          clean.totalQuestions = sections.reduce((a, sc) => a + ((sc.questions || []).length), 0);
+          clean.sectionCount = sections.length;
+          clean.contentRev = rev;
+          try {
+            await setDoc(doc(db, "exam_contents", clean.id), { sections, rev });
+            delete clean.sections;
+            await setDoc(doc(db, "exams", clean.id), clean);
+          } catch (e2) {
+            // Chưa cập nhật quy tắc bảo mật cho exam_contents → lưu cả đề vào 1 tài liệu như cũ
+            console.warn("Lưu nội dung đề tách riêng chưa được, lưu theo cách cũ:", e2);
+            clean.sections = sections;
+            await setDoc(doc(db, "exams", clean.id), clean);
+          }
+          if (window.rememberExamContent) window.rememberExamContent(clean.id, sections, rev);
           return true;
         } catch (err) {
           console.warn("Không thể lưu đề thi lên cloud:", err);
@@ -2739,6 +2843,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       window.removeExamDoc = async function(examId) {
         try { await deleteDoc(doc(db, "exams", examId)); }
         catch (err) { console.warn("Không thể xóa đề thi trên cloud:", err); }
+        try { await deleteDoc(doc(db, "exam_contents", examId)); } catch (err) {}
       };
       window.persistFolderDoc = async function(f) {
         try { await setDoc(doc(db, "exam_folders", f.id), JSON.parse(JSON.stringify(f))); }
@@ -4024,6 +4129,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function getResolvedBuiltInExam() {
       const override = loadBuiltInExamOverride();
+      if (override && override._metaOnly) {
+        const { sections, _metaOnly, ...meta } = override;
+        return { ...DEFAULT_EXAM_OBJECT, ...meta, id: DEFAULT_EXAM_OBJECT.id, isBuiltIn: true, isModified: true, _metaOnly: true };
+      }
       if (override) {
         return { ...DEFAULT_EXAM_OBJECT, ...override, id: DEFAULT_EXAM_OBJECT.id, isBuiltIn: true, isModified: true };
       }
@@ -4161,6 +4270,55 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return "";
     }
 
+    // ===== NỘI DUNG ĐỀ: tải khi cần, nhớ tạm trong phiên =====
+    const EXAM_CONTENT_CACHE = {}; // id -> { rev, sections }
+    window.examContentRev = function (sections) {
+      const str = JSON.stringify(sections || []);
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return h.toString(36) + "_" + str.length.toString(36);
+    };
+    window.rememberExamContent = function (id, sections, rev) {
+      EXAM_CONTENT_CACHE[id] = { rev: rev || window.examContentRev(sections), sections };
+    };
+    function examQuestionCount(ex) {
+      if (!ex) return 0;
+      if (ex._metaOnly || !Array.isArray(ex.sections) || !ex.sections.length) return ex.totalQuestions || 0;
+      return ex.sections.reduce((acc, s) => acc + ((s.questions || []).length), 0);
+    }
+    window.examQuestionCount = examQuestionCount;
+    function applyContentToExam(ex, c) {
+      ex.sections = JSON.parse(JSON.stringify(c.sections));
+      delete ex._metaOnly;
+    }
+    async function ensureExamContent(examId) {
+      if (window.__previewExam && examId === window.__previewExam.id) return true;
+      const isBuiltIn = examId === DEFAULT_EXAM_OBJECT.id;
+      const ex = isBuiltIn ? null : CUSTOM_EXAMS_LIST.find(e => e.id === examId);
+      if (!isBuiltIn && !ex) return false;
+      if (ex && !ex._metaOnly && Array.isArray(ex.sections) && ex.sections.length) return true;
+      if (isBuiltIn) {
+        const ov = loadBuiltInExamOverride();
+        if (!ov || !ov._metaOnly) return true;
+      }
+      let c = EXAM_CONTENT_CACHE[examId];
+      if (!c && typeof window.fetchExamContent === "function") {
+        try { c = await window.fetchExamContent(examId); } catch (e) { console.warn(e); c = null; }
+        if (c) EXAM_CONTENT_CACHE[examId] = c;
+      }
+      if (!c) { showToast("Không tải được nội dung đề. Kiểm tra kết nối mạng rồi thử lại.", "error"); return false; }
+      if (ex) applyContentToExam(ex, c);
+      if (isBuiltIn) {
+        try {
+          const ov = loadBuiltInExamOverride() || {};
+          delete ov._metaOnly; ov.sections = c.sections;
+          localStorage.setItem(BUILTIN_EXAM_OVERRIDE_KEY, JSON.stringify(ov));
+        } catch (e) {}
+      }
+      return true;
+    }
+    window.ensureExamContent = ensureExamContent;
+
     function getAllAvailableExams() {
       return [getResolvedBuiltInExam(), ...CUSTOM_EXAMS_LIST];
     }
@@ -4251,6 +4409,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     // Nhận dữ liệu đề thi từ CSDL dùng chung (realtime). Lần đầu: đẩy các đề đang chỉ có trên máy này lên CSDL (1 lần).
     window.onExamsRemoteChanged = function(docs, isFirst) {
+      docs = docs.map(d => {
+        if (Array.isArray(d.sections) && d.sections.length) {
+          EXAM_CONTENT_CACHE[d.id] = { rev: d.contentRev || window.examContentRev(d.sections), sections: d.sections };
+          return d;
+        }
+        const c = EXAM_CONTENT_CACHE[d.id];
+        if (c && (!d.contentRev || !c.rev || c.rev === d.contentRev)) return { ...d, sections: JSON.parse(JSON.stringify(c.sections)) };
+        if (c) delete EXAM_CONTENT_CACHE[d.id];
+        return { ...d, sections: [], _metaOnly: true };
+      });
       const MIG_KEY = "mc_exams_migrated_v1";
       let migrated = false;
       try { migrated = localStorage.getItem(MIG_KEY) === "1"; } catch (e) {}
@@ -4889,6 +5057,79 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }).join("");
     }
     window.onRegistrationsChanged = renderRegistrationsUI;
+
+    // ===== DUNG LƯỢNG & DỌN BÀI NỘP CŨ (Quản trị) =====
+    const STG_LABELS = { exams: "Danh mục đề thi", exam_contents: "Nội dung đề thi (câu hỏi, bài đọc, ảnh)", exam_submissions: "Bài nộp của học viên", students: "Tài khoản học viên", teachers: "Tài khoản giáo viên", classes: "Lớp học", flashcards: "Flashcard", registrations: "Đăng ký tư vấn", exam_folders: "Thư mục đề", credentials: "Mật khẩu (bảo mật)" };
+    function fmtBytes(b) { if (b < 1024) return b + " B"; if (b < 1048576) return (b / 1024).toFixed(1) + " KB"; return (b / 1048576).toFixed(2) + " MB"; }
+    document.getElementById("stgCalcBtn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget, box = document.getElementById("stgResult");
+      if (typeof window.collectStorageStats !== "function") { showToast("Chưa kết nối được hệ thống dữ liệu.", "error"); return; }
+      btn.disabled = true; btn.textContent = "Đang đếm…";
+      try {
+        const st = await window.collectStorageStats();
+        const total = Object.values(st).reduce((a, x) => a + x.bytes, 0);
+        const LIMIT = 1024 * 1048576;
+        const pct = Math.min(100, total / LIMIT * 100);
+        const exN = (st.exams || {}).n || 0;
+        const avgExam = exN ? (((st.exams || {}).bytes || 0) + ((st.exam_contents || {}).bytes || 0)) / exN : 0;
+        const subN = (st.exam_submissions || {}).n || 0;
+        const avgSub = subN ? st.exam_submissions.bytes / subN : 4096;
+        const room = LIMIT - total;
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#0B3C66;margin-bottom:6px"><span>Đã dùng khoảng ${fmtBytes(total)} / 1 GiB</span><span>${pct < 0.1 ? "< 0.1" : pct.toFixed(1)}%</span></div>
+          <div class="stg-bar"><div style="width:${Math.max(pct, 0.5)}%"></div></div>
+          <p class="sub" style="margin-top:10px">Ước tính còn chứa thêm được khoảng <b>${avgExam ? Math.floor(room / avgExam).toLocaleString("vi-VN") : "—"} đề</b> cỡ trung bình hiện tại (${fmtBytes(avgExam || 0)}/đề) hoặc <b>${Math.floor(room / avgSub).toLocaleString("vi-VN")} bài nộp</b>. Con số là ước tính theo kích thước dữ liệu.</p>
+          <table class="stg-tbl"><thead><tr><th>Loại dữ liệu</th><th>Số mục</th><th>Dung lượng</th></tr></thead><tbody>
+          ${Object.entries(st).map(([k, v]) => `<tr><td>${escHtml(STG_LABELS[k] || k)}</td><td>${v.err ? "—" : v.n.toLocaleString("vi-VN")}</td><td>${v.err ? "chưa có quyền đọc" : fmtBytes(v.bytes)}</td></tr>`).join("")}
+          </tbody></table>`;
+      } catch (err) { console.warn(err); showToast("Không tính được dung lượng.", "error"); }
+      finally { btn.disabled = false; btn.textContent = "Tính dung lượng"; }
+    });
+    function cleanupTargets() {
+      const v = document.getElementById("cleanupBefore")?.value;
+      if (!v) return null;
+      const cut = new Date(v + "T00:00:00").getTime();
+      return (window.allSubmissionsList || []).filter(r => (r.submittedAtMs || 0) < cut);
+    }
+    function renderCleanupPreview() {
+      const info = document.getElementById("cleanupInfo");
+      const el = document.getElementById("cleanupBefore");
+      if (el && !el.value) { const d = new Date(); d.setMonth(d.getMonth() - 6); el.value = d.toISOString().slice(0, 10); }
+      const t = cleanupTargets();
+      if (info) info.innerHTML = t ? `Có <b>${t.length}</b> bài nộp trước ngày đã chọn (trên tổng ${(window.allSubmissionsList || []).length} bài).` : "Chọn ngày để xem số bài nộp sẽ được xử lý.";
+    }
+    document.getElementById("cleanupBefore")?.addEventListener("change", renderCleanupPreview);
+    document.getElementById("cleanupExportBtn")?.addEventListener("click", () => {
+      const t = cleanupTargets();
+      if (!t || !t.length) { showToast("Không có bài nộp nào trước ngày đã chọn."); return; }
+      const cls = (id) => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? c.className : ""; };
+      const rows = [["Thời điểm nộp", "Học viên", "Lớp", "Đề thi", "Điểm", "Số câu đúng", "Tổng số câu", "Thời gian làm (giây)", "Số lần rời bài"]].concat(
+        t.slice().sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0)).map(r => [
+          r.submittedAtMs ? new Date(r.submittedAtMs).toLocaleString("vi-VN") : (r.endTime || ""),
+          r.studentName || "", r.studentClass || cls(r.classId), r.examTitle || "", Number(r.score) || 0,
+          r.correct ?? "", r.totalQuestions ?? "", r.elapsedSeconds ?? "", r.tabLeaveCount ?? 0]));
+      const name = `Bai-nop-truoc-${document.getElementById("cleanupBefore").value}.xlsx`;
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.aoa_to_sheet(rows); const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Bai nop"); XLSX.writeFile(wb, name);
+      } else {
+        const csv = "\ufeff" + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = name.replace(".xlsx", ".csv"); a.click();
+      }
+      window.__cleanupExportedFor = document.getElementById("cleanupBefore").value;
+      showToast(`Đã xuất ${t.length} bài nộp ra file Excel.`);
+    });
+    document.getElementById("cleanupDeleteBtn")?.addEventListener("click", async (e) => {
+      const t = cleanupTargets();
+      if (!t || !t.length) { showToast("Không có bài nộp nào trước ngày đã chọn."); return; }
+      if (window.__cleanupExportedFor !== document.getElementById("cleanupBefore").value) { showToast("Hãy bấm “1. Xuất Excel” để lưu lại trước khi xóa.", "error"); return; }
+      if (!confirm(`Xóa vĩnh viễn ${t.length} bài nộp trước ngày đã chọn? Thao tác này không hoàn tác được.`)) return;
+      const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Đang xóa…";
+      try {
+        const ok = typeof window.deleteSubmissionsBulk === "function" ? await window.deleteSubmissionsBulk(t.map(r => r.id)) : 0;
+        showToast(`Đã xóa ${ok} bài nộp.`);
+      } finally { btn.disabled = false; btn.textContent = "2. Xóa các bài nộp này"; setTimeout(renderCleanupPreview, 800); }
+    });
     window.setRegStatus = async function (id, status) {
       try { await window.updateRegistration(id, { status, updatedAt: Date.now() }); showToast("Đã cập nhật trạng thái."); }
       catch (e) { console.warn(e); showToast("Không cập nhật được trạng thái.", "error"); }
@@ -4929,12 +5170,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       flashcards: { idle: "bg-amber-50 text-amber-700 hover:bg-amber-100", active: "bg-amber-500 text-white" },
       manage_teachers: { idle: "bg-red-50 text-[#F0424C] hover:bg-red-100", active: "bg-[#F0424C] text-white" },
       manage_students: { idle: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100", active: "bg-emerald-600 text-white" },
-      registrations: { idle: "bg-red-50 text-[#F0424C] hover:bg-red-100", active: "bg-[#F0424C] text-white" }
+      registrations: { idle: "bg-red-50 text-[#F0424C] hover:bg-red-100", active: "bg-[#F0424C] text-white" },
+      storage: { idle: "bg-slate-100 text-slate-700 hover:bg-slate-200", active: "bg-slate-900 text-white" }
     };
 
     function setTeacherActiveTab(tab) {
       // Chặn Giáo viên thường mở nhầm 3 tab chỉ dành cho Quản lý, và chặn Quản lý mở nhầm 3 tab chỉ dành cho Giáo viên
-      const adminOnlyTabs = ["manage_teachers", "manage_students", "registrations"];
+      const adminOnlyTabs = ["manage_teachers", "manage_students", "registrations", "storage"];
       const teacherOnlyTabs = ["class_info"];
       if (adminOnlyTabs.includes(tab) && !isAdminLoggedIn()) {
         tab = "class_info";
@@ -4958,6 +5200,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("teacherTabFlashcards")?.classList.toggle("hidden", tab !== "flashcards");
       document.getElementById("teacherTabManageTeachers")?.classList.toggle("hidden", tab !== "manage_teachers");
       document.getElementById("teacherTabRegistrations")?.classList.toggle("hidden", tab !== "registrations");
+      document.getElementById("teacherTabStorage")?.classList.toggle("hidden", tab !== "storage");
       document.getElementById("teacherTabManageStudents")?.classList.toggle("hidden", tab !== "manage_students");
 
       if (tab === "class_info") renderTeacherClassInfoUI();
@@ -4969,6 +5212,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (tab === "manage_teachers") { populateTeacherAccountClassCheckboxes(); renderTeacherAccountsList(); }
       if (tab === "manage_students") renderStudentAccountsUI();
       if (tab === "registrations") renderRegistrationsUI();
+      if (tab === "storage") renderCleanupPreview();
       sessView = "teacher"; sessTab = tab; persistSession();
       navPush("teacher", tab, tab === "flashcards" ? (window.__fcMode || "list") : "");
     }
@@ -6276,7 +6520,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       container.innerHTML = `
         <div class="space-y-3.5">
           ${exams.map((ex) => {
-            const totalQ = ex.sections.reduce((acc, s) => acc + s.questions.length, 0);
+            const totalQ = examQuestionCount(ex);
             const purposeBadgeText = formatExamPurposeBadge(ex);
             const blockMsg = isTeacher ? "" : studentExamBlockReason(ex);
             const winText = (ex.openAtMs || ex.closeAtMs)
@@ -6353,7 +6597,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const why = studentExamBlockReason(targetExam);
         if (why) { showToast(why, "error"); renderHomeExamCatalog(); return; }
       }
-      const totalQ = targetExam.sections.reduce((acc, s) => acc + s.questions.length, 0);
+      const totalQ = examQuestionCount(targetExam);
 
       state.selectedExamId = targetExam.id;
       state.examMode = "timed";
@@ -6365,6 +6609,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const timedRadio = document.querySelector('input[name="modalExamMode"][value="timed"]');
       if (timedRadio) timedRadio.checked = true;
       document.getElementById("practiceModeModal").classList.remove("hidden");
+      ensureExamContent(targetExam.id); // tải sẵn nội dung đề trong lúc học viên chọn chế độ
     }
 
     document.getElementById("closePracticeModeModal")?.addEventListener("click", () => {
@@ -6375,12 +6620,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("practiceModeModal").classList.add("hidden");
     });
 
-    document.querySelectorAll("[data-start-mode]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-start-mode]").forEach(btn => btn.addEventListener("click", async () => {
       const m = btn.dataset.startMode;
       const r = document.querySelector(`input[name="modalExamMode"][value="${m}"]`); if (r) r.checked = true;
       state.examMode = m;
+      if (m === "timed") enterExamFullscreen(); // phải gọi ngay khi bấm (trình duyệt chỉ cho bật toàn màn hình theo thao tác bấm)
+      btn.disabled = true;
+      const ok = await ensureExamContent(state.selectedExamId);
+      btn.disabled = false;
+      if (!ok) { if (m === "timed") exitExamFullscreen(); return; }
       document.getElementById("practiceModeModal").classList.add("hidden");
-      if (m === "timed") enterExamFullscreen();
+      state.examMode = m;
       launchSelectedPracticeExam();
     }));
     document.getElementById("confirmStartPracticeBtn")?.addEventListener("click", () => {
@@ -9268,7 +9518,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       setTeacherActiveTab("manage_exams");
     });
 
-    window.editCustomExam = function(examId) {
+    window.editCustomExam = async function(examId) {
+      if (!(await ensureExamContent(examId))) return;
       const targetExam = getAllAvailableExams().find(ex => ex.id === examId);
       if (!targetExam) {
         showToast("Không tìm thấy đề thi cần chỉnh sửa.");
@@ -10232,7 +10483,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const myIds = new Set(myFolders.map(f => f.id));
 
       const examCardHtml = (ex) => {
-        const totalQ = ex.sections.reduce((acc, s) => acc + s.questions.length, 0);
+        const totalQ = examQuestionCount(ex);
         const isCurrentlyEditing = editingCustomExamId === ex.id;
         const purposeBadgeText = manageExamBadge(ex);
         return `
@@ -10296,7 +10547,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const mode = manageViewMode;
       const countIn = (f) => allExams.filter(e => e.folderId === f.id).length;
       const examMeta = (ex) => {
-        const q = ex.sections.reduce((acc, sc) => acc + sc.questions.length, 0);
+        const q = examQuestionCount(ex);
         return `${q} câu • ${ex.durationMinutes} phút`;
       };
       const assignText = (ex) => {
@@ -10395,7 +10646,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           ${exams.map(e => `<tr class="border-b border-slate-100 hover:bg-slate-50 align-top">
             <td class="px-3 py-2 font-bold text-slate-900 min-w-[220px]">📝 ${escHtmlText(e.title)}</td>
             <td class="px-3 py-2 whitespace-nowrap">${escHtmlText(manageExamBadge(e))}</td>
-            <td class="px-3 py-2 whitespace-nowrap">${e.sections.reduce((a2, sc) => a2 + sc.questions.length, 0)}</td>
+            <td class="px-3 py-2 whitespace-nowrap">${examQuestionCount(e)}</td>
             <td class="px-3 py-2 whitespace-nowrap">${e.durationMinutes} phút</td>
             <td class="px-3 py-2">${escHtmlText(assignText(e))}</td>
             <td class="px-3 py-2 text-slate-600">${escHtmlText(timeText(e))}</td>
@@ -10532,7 +10783,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       showToast("Đã xóa đề thi khỏi kho đề.");
     };
 
-    window.previewExamAsTeacher = function(examId) {
+    window.previewExamAsTeacher = async function(examId) {
+      if (!(await ensureExamContent(examId))) return;
       state.selectedExamId = examId;
       state.examMode = "teacher_preview";
       launchSelectedPracticeExam();
@@ -10541,8 +10793,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // Chế độ "Giảng dạy": GV chiếu đề lên màn hình/TV để chữa bài cùng cả lớp. Đáp án đúng & lời giải
     // KHÔNG hiện sẵn — GV bấm thử từng đáp án (gọi ý từ học viên): bấm sai thì ô đó tô đỏ (chưa lộ đáp
     // án đúng), bấm đúng mới tô xanh + hiện lời giải (xem selectTeachingOption() và state.teachRevealed).
-    window.teachExamAsTeacher = function(examId) {
+    window.teachExamAsTeacher = async function(examId) {
       if (!hasTeacherOrAdminAccess()) return;
+      if (!(await ensureExamContent(examId))) return;
       state.studentName = (loggedAccount && loggedAccount.name) || "Giáo viên Quản lý";
       state.studentClass = "Chế độ giảng dạy";
 
@@ -10857,7 +11110,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     document.getElementById("teacherSortSelect")?.addEventListener("change", () => window.refreshTeacherDashboard());
     document.getElementById("teacherSearchInput")?.addEventListener("input", () => window.refreshTeacherDashboard());
 
-    window.openStudentDetailModal = function(recordId) {
+    window.openStudentDetailModal = async function(recordId) {
+      { const r0 = (window.allSubmissionsList || []).find(x => x.id === recordId); if (r0 && r0.examId) await ensureExamContent(r0.examId); }
       const rec = (window.allSubmissionsList || []).find(r => r.id === recordId);
       if (!rec) return;
 

@@ -60,6 +60,10 @@ service cloud.firestore {
     match /exams/{id} {
       allow read, write: if signedIn();
     }
+    // Nội dung đề (câu hỏi, bài đọc, ảnh) tách riêng khỏi danh mục đề
+    match /exam_contents/{id} {
+      allow read, write: if signedIn();
+    }
     match /exam_folders/{id} {
       allow read, write: if signedIn();
     }
