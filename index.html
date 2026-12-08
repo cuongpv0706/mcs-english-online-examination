@@ -252,8 +252,9 @@
         #siteNavMobile button.sub{padding-left:26px;font-weight:600;color:#475569;font-size:14px}
         #siteNavMobile button.on{color:#F0424C}
         @media(min-width:1100px){#siteNavMobile{display:none!important}}
-        header:has(#examHeaderControls.flex) #siteNav,header:has(#examHeaderControls.flex) .sn-burger{display:none!important}
+        header:has(#examHeaderControls.flex) #siteNav,header:has(#examHeaderControls.flex) .sn-burger,header:has(#examHeaderControls.flex) .sn-admin,header:has(#examHeaderControls.flex) #siteNavMobile{display:none!important}
         #goHomeBtn,#navPracticeBtn{display:none!important}
+        @media(max-width:767px){header:has(#examHeaderControls.flex) .max-w-\[1600px\]>div:first-of-type{display:none!important}}
         .sn-admin{padding:9px 18px;border-radius:12px;border:1.5px solid #0B3C66;background:#fff;color:#0B3C66;font:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
         .sn-admin:hover{background:#0B3C66;color:#fff}
         #headerUserBadge{background:transparent!important;border:0!important;padding:0!important;gap:10px!important}
@@ -394,11 +395,11 @@
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5">
         <div class="flex flex-col items-center text-center gap-1.5 sm:gap-2">
           <h1 class="text-lg sm:text-2xl lg:text-3xl font-extrabold leading-tight tracking-tight">
-            HỆ THỐNG LUYỆN ĐỀ &amp; ĐÁNH GIÁ NĂNG LỰC TIẾNG ANH TRỰC TUYẾN
+            TRUNG TÂM TIẾNG ANH MCE – OPEN UP THE WORLD
           </h1>
 
           <p class="text-blue-100 text-[11px] sm:text-sm leading-snug hidden sm:block lg:max-w-3xl">
-            Website học tập và khảo sát chất lượng trực tuyến dành cho học viên và giáo viên <strong class="text-white">Trung tâm Ngoại ngữ MCS English Center</strong>. Chuẩn cấu trúc đề thi THPT, chấm điểm tức thì và thống kê chi tiết.
+            <strong class="text-white">Học qua trải nghiệm — Rèn luyện bản lĩnh.</strong> Lộ trình Cambridge, Tiếng Anh THCS – THPT và luyện thi IELTS tại hệ thống trường Liên cấp Marie Curie, kèm luyện đề và chấm điểm trực tuyến.
           </p>
         </div>
       </div>
@@ -418,6 +419,7 @@
       .hm-sub{color:#475569;font-size:14px;line-height:1.6;margin:0 0 16px}
       .hm-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
       @media(min-width:700px){.hm-grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media(max-width:699px){.hm-grid.c4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hm-grid.c4 .hm-card{padding:14px}.hm-grid.c4 .hm-card h3{font-size:14px}}
       @media(min-width:1000px){.hm-grid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}}
       .hm-card{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
       .hm-card h3{margin:0 0 6px;font-size:15px;font-weight:800;color:#0F172A}
@@ -430,7 +432,7 @@
       .hm-cta.blue{background:#0089CF;box-shadow:0 2px 6px rgba(0,137,207,.3)}.hm-cta.blue:hover{background:#006EAB}
       .hm-hero{display:grid;gap:18px;align-items:center;grid-template-columns:minmax(0,1fr);background:linear-gradient(135deg,#F0F9FF,#fff);border:1px solid #BAE3F7;border-radius:24px;padding:20px;margin-bottom:16px}
       @media(min-width:800px){.hm-hero{grid-template-columns:150px minmax(0,1fr);padding:26px}}
-      .hm-hero img{width:130px;height:auto;margin:0 auto}
+      .hm-hero img{width:130px;height:130px;object-fit:cover;border-radius:50%;margin:0 auto}
       .hm-h2{font-size:18px;font-weight:800;color:#0F172A;margin:0 0 6px}.hm-h3{font-size:14px;font-weight:800;color:#0089CF;margin:0 0 10px;text-transform:uppercase;letter-spacing:.03em}
       .hm-subtabs{display:flex;gap:8px;margin-bottom:16px}.hm-sub-btn{padding:9px 20px;border-radius:99px;border:2px solid #0089CF;background:#fff;color:#0089CF;font-weight:800;font-size:13px;cursor:pointer}.hm-sub-btn.on{background:#0089CF;color:#fff}
       .hm-card:has(.hm-fee){display:flex;flex-direction:column}.hm-fee{margin-top:auto;padding-top:10px;border-top:1px dashed #CBD5E1}.hm-fee b{display:block;font-size:18px;color:#F0424C}.hm-fee span{font-size:12px;color:#64748B}
@@ -463,7 +465,7 @@
           <div>
             <span class="hm-tag">Về MCE</span>
             <h2 class="hm-h">Trung tâm Tiếng Anh MCE – Hệ thống trường Liên cấp Marie Curie</h2>
-            <p class="hm-sub" style="margin:0">Trung tâm Ngoại ngữ MCS English Center đồng hành cùng học viên xây dựng nền tảng tiếng Anh vững vàng, tự tin giao tiếp và đạt kết quả cao trong các kỳ thi. [Nội dung mẫu – thay bằng phần giới thiệu chính thức của trung tâm]</p>
+            <p class="hm-sub" style="margin:0">Trung tâm Tiếng Anh MCE đồng hành cùng học sinh từ những bước đầu làm quen tiếng Anh đến chứng chỉ Cambridge quốc tế, vững vàng vào lớp 10, tự tin thi tốt nghiệp THPT và bứt phá điểm số IELTS.</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
               <button type="button" class="hm-cta" data-hmgo="placement">Kiểm tra trình độ miễn phí</button>
               <button type="button" class="hm-cta blue" data-hmgo="courses">Xem khóa học</button>
@@ -476,27 +478,21 @@
           <div class="hm-card"><h3>Học mãi chưa tiến bộ?</h3><p>Lộ trình rõ ràng theo từng cấp độ, có bài luyện đề và đánh giá định kỳ.</p></div>
           <div class="hm-card"><h3>Ngại tìm trung tâm uy tín?</h3><p>Học trực tiếp tại hai cơ sở, giáo viên theo sát và phản hồi kịp thời.</p></div>
         </div>
-        <div class="hm-grid c4">
-          <div class="hm-card"><span class="hm-tag">Tầm nhìn</span><h3>Mở ra thế giới</h3><p>Giúp mỗi học viên dùng tiếng Anh như chiếc chìa khóa mở rộng cơ hội học tập và nghề nghiệp.</p></div>
-          <div class="hm-card"><span class="hm-tag">Phương pháp</span><h3>Học đi đôi với thực hành</h3><p>Lớp học tương tác, luyện đề bám sát cấu trúc thi và đánh giá tiến bộ thường xuyên.</p></div>
-          <div class="hm-card"><span class="hm-tag">Đội ngũ</span><h3>Giáo viên tận tâm</h3><p>Giáo viên giàu kinh nghiệm, theo sát từng học viên và phản hồi kịp thời.</p></div>
-          <div class="hm-card"><span class="hm-tag">Công nghệ</span><h3>Luyện đề trực tuyến</h3><p>Làm bài, chấm điểm tức thì, xem lời giải chi tiết và theo dõi kết quả mọi lúc.</p></div>
-        </div>
         <div class="hm-grid c4" style="margin-bottom:22px">
-          <div class="hm-card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:#F0424C">2</div><p>Cơ sở tại Hải Phòng</p></div>
-          <div class="hm-card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:#0089CF">[số]</div><p>Giáo viên [điền số liệu thật]</p></div>
-          <div class="hm-card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:#0089CF">[số]</div><p>Học viên [điền số liệu thật]</p></div>
-          <div class="hm-card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:#0089CF">[số]</div><p>Năm kinh nghiệm [điền số liệu thật]</p></div>
+          <div class="hm-card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:#F0424C">2</div><p>Cơ sở tại TP Hải Phòng</p></div>
+          <div class="hm-card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:#0089CF">≤15</div><p>Học sinh mỗi lớp, tương tác cá nhân</p></div>
+          <div class="hm-card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:#0089CF">1-1</div><p>Luyện nói cùng giáo viên nước ngoài</p></div>
+          <div class="hm-card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:#0089CF">4 tuần</div><p>Một lần kiểm tra tiến bộ</p></div>
         </div>
         <h2 class="hm-h">Vì sao chọn MCE?</h2>
         <div class="hm-grid c4" style="margin-bottom:22px">
-          <div class="hm-card"><span class="hm-tag">01</span><h3>Cam kết đầu ra</h3><p>Mục tiêu điểm số rõ ràng cho từng khóa, có đánh giá đầu vào và đầu ra.</p></div>
-          <div class="hm-card"><span class="hm-tag">02</span><h3>Học phí minh bạch</h3><p>Học phí và lộ trình công khai, tư vấn rõ trước khi đăng ký.</p></div>
+          <div class="hm-card"><span class="hm-tag">01</span><h3>Lộ trình rõ ràng</h3><p>Mỗi cấp độ có số buổi, mục tiêu đầu ra và học phí công bố sẵn.</p></div>
+          <div class="hm-card"><span class="hm-tag">02</span><h3>Học phí minh bạch</h3><p>Học phí từng khóa công khai, tính rõ theo buổi, tư vấn trước khi đăng ký.</p></div>
           <div class="hm-card"><span class="hm-tag">03</span><h3>Giáo viên chất lượng</h3><p>Giáo viên giàu kinh nghiệm, theo sát tiến độ từng học viên.</p></div>
           <div class="hm-card"><span class="hm-tag">04</span><h3>Giáo trình bài bản</h3><p>Chương trình chia cấp độ, bám sát cấu trúc các kỳ thi.</p></div>
-          <div class="hm-card"><span class="hm-tag">05</span><h3>Hình thức linh hoạt</h3><p>Học trực tiếp tại cơ sở kết hợp luyện tập trực tuyến.</p></div>
+          <div class="hm-card"><span class="hm-tag">05</span><h3>Học ngay tại trường</h3><p>Lớp học đặt tại hai cơ sở của hệ thống trường Liên cấp Marie Curie.</p></div>
           <div class="hm-card"><span class="hm-tag">06</span><h3>Luyện đề trực tuyến</h3><p>Làm bài, chấm điểm tức thì, xem lời giải chi tiết mọi lúc.</p></div>
-          <div class="hm-card"><span class="hm-tag">07</span><h3>Hỗ trợ học viên</h3><p>Giải đáp thắc mắc, chữa bài và phản hồi kịp thời.</p></div>
+          <div class="hm-card"><span class="hm-tag">07</span><h3>Chấm chữa chi tiết</h3><p>100% bài tập được chấm và chữa chi tiết, thi thử định kỳ có phản hồi.</p></div>
           <div class="hm-card"><span class="hm-tag">08</span><h3>Lộ trình cá nhân hóa</h3><p>Thiết kế lộ trình theo trình độ và mục tiêu của từng học viên.</p></div>
         </div>
         <h2 class="hm-h">Lộ trình học tại MCE</h2>
@@ -506,14 +502,7 @@
           <div class="hm-card"><span class="hm-tag">Bước 3</span><h3>Học &amp; luyện tập</h3><p>Học trên lớp, luyện đề trực tuyến và nhận phản hồi thường xuyên.</p></div>
           <div class="hm-card"><span class="hm-tag">Bước 4</span><h3>Đánh giá &amp; bứt phá</h3><p>Đánh giá định kỳ, điều chỉnh lộ trình để về đích đúng mục tiêu.</p></div>
         </div>
-        <h2 class="hm-h" style="margin-top:24px">Đội ngũ giáo viên</h2>
-        <p class="hm-sub">[Nội dung mẫu – thay bằng ảnh, họ tên, chứng chỉ và kinh nghiệm của giáo viên]</p>
-        <div class="hm-grid c4">
-          <div class="hm-card" style="text-align:center"><div style="width:72px;height:72px;border-radius:50%;background:#E6F4FB;color:#0089CF;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">GV</div><h3>Giáo viên 1</h3><p>Chứng chỉ / kinh nghiệm</p></div>
-          <div class="hm-card" style="text-align:center"><div style="width:72px;height:72px;border-radius:50%;background:#E6F4FB;color:#0089CF;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">GV</div><h3>Giáo viên 2</h3><p>Chứng chỉ / kinh nghiệm</p></div>
-          <div class="hm-card" style="text-align:center"><div style="width:72px;height:72px;border-radius:50%;background:#E6F4FB;color:#0089CF;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">GV</div><h3>Giáo viên 3</h3><p>Chứng chỉ / kinh nghiệm</p></div>
-          <div class="hm-card" style="text-align:center"><div style="width:72px;height:72px;border-radius:50%;background:#E6F4FB;color:#0089CF;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">GV</div><h3>Giáo viên 4</h3><p>Chứng chỉ / kinh nghiệm</p></div>
-        </div>
+        <!-- ĐỘI NGŨ GIÁO VIÊN: bổ sung khi có ảnh, họ tên, chứng chỉ thật -->
         <h2 class="hm-h" style="margin-top:24px">Hệ thống cơ sở</h2>
         <div class="hm-grid c2">
           <div class="hm-card"><span class="hm-tag red">Cơ sở 1</span><h3>Trường THCS &amp; THPT Marie Curie</h3><p>Lô 46 Lương Thế Vinh, P. Tân Hưng, TP Hải Phòng</p></div>
@@ -638,11 +627,22 @@
     </section>
 
     <!-- FOOTER TRANG CHỦ -->
-    <footer class="shrink-0 bg-white border-t border-slate-200 py-1.5 sm:py-2 px-4 sm:px-6 text-center text-[10px] sm:text-xs text-slate-500">
-      <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-0.5 sm:gap-2">
-        <span class="font-bold text-slate-700">© 2026 Trung tâm Ngoại ngữ MCS English Center – Hệ thống Khảo sát &amp; Luyện đề Trực tuyến</span>
-        <span class="hidden sm:inline">CS1: Lô 46 Lương Thế Vinh, P. Tân Hưng • CS2: Lô 75 Trần Nguyên Đán, P. Lê Thanh Nghị – TP Hải Phòng</span>
+    <footer class="site-foot">
+      <style>
+        .site-foot{background:#0B3C66;color:#CFE3F2;padding:26px 16px 18px;margin-top:10px}
+        .site-foot .in{max-width:1200px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+        @media(min-width:800px){.site-foot .in{grid-template-columns:1.2fr 1fr 1fr}}
+        .site-foot h4{margin:0 0 8px;color:#fff;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+        .site-foot p{margin:0 0 4px;font-size:13px;line-height:1.6}
+        .site-foot a{color:#fff;font-weight:700;text-decoration:none}
+        .site-foot .copy{max-width:1200px;margin:16px auto 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.15);font-size:12px;text-align:center;color:#9FC3DE}
+      </style>
+      <div class="in">
+        <div><h4>Trung tâm Tiếng Anh MCE</h4><p>Hệ thống trường Liên cấp Marie Curie</p><p>Học qua trải nghiệm — Rèn luyện bản lĩnh</p></div>
+        <div><h4>Cơ sở</h4><p><b>CS1:</b> Lô 46 Lương Thế Vinh, P. Tân Hưng, TP Hải Phòng</p><p><b>CS2:</b> Lô 75 Trần Nguyên Đán, P. Lê Thanh Nghị, TP Hải Phòng</p></div>
+        <div><h4>Liên hệ tư vấn</h4><p>Hotline / Zalo: <a href="tel:0985913365">0985 913 365</a> (Thầy Cường)</p><p><a href="https://zalo.me/0985913365" target="_blank" rel="noopener">Nhắn Zalo →</a></p></div>
       </div>
+      <div class="copy">© 2026 Trung tâm Tiếng Anh MCE – MCS English Center</div>
     </footer>
   </main>
 
@@ -1043,11 +1043,11 @@
             <span id="regCountBadge" class="px-1.5 py-0.5 rounded-md bg-red-100 text-[#F0424C] text-[10px] font-extrabold">0 mới</span>
           </button>
           <button type="button" data-teacher-tab="manage_teachers" data-admin-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
-            <span>Quản lý tài khoản Giáo viên</span>
+            <span>Tài khoản Giáo viên</span>
             <span id="teacherCountBadge" class="px-1.5 py-0.5 rounded-md bg-red-100 text-[#F0424C] text-[10px] font-extrabold">0 GV</span>
           </button>
           <button type="button" data-teacher-tab="manage_students" data-admin-only-tab="1" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
-            <span>Quản lý tài khoản Học sinh</span>
+            <span>Tài khoản Học sinh</span>
             <span id="rosterStudentCountBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">0 HS</span>
           </button>
         </div>
@@ -4670,6 +4670,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       classSel.innerHTML = `<option value="">— Chọn lớp —</option>` +
         visibleClasses.map(c => `<option value="${c.id}">Lớp ${c.className}</option>`).join("");
       if (visibleClasses.some(c => c.id === prevClass)) classSel.value = prevClass;
+      else if (visibleClasses.length) classSel.value = visibleClasses[0].id;
 
       if (visibleClasses.length === 0) {
         examWrap.classList.add("hidden");
@@ -6075,6 +6076,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       updateHeaderAccountUI();
       sessView = "home"; persistSession();
       navPush("home");
+      if (typeof window.setNavActive === "function") {
+        const cur = document.querySelector("[data-hmtab].on");
+        window.setNavActive(cur ? cur.dataset.hmtab : "about");
+      }
       startScreen.classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -6092,6 +6097,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       navPracticeBtn.classList.remove("hidden");
       updateHeaderAccountUI();
       sessView = "practice"; persistSession();
+      if (typeof window.setNavActive === "function") window.setNavActive("practice");
       navPush("practice");
       practiceListScreen.classList.remove("hidden");
       renderHomeExamCatalog();
@@ -6572,7 +6578,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function renderSectionTabs() {
       const container = document.getElementById("sectionTabsContainer");
-      container.innerHTML = EXAM_SECTIONS.map(sec => {
+      container.innerHTML = EXAM_SECTIONS.map((sec, secIdx) => {
         const isActive = sec.id === state.activeSectionId;
         const doneCount = sec.questions.filter(q => state.answers[q.num]).length;
         const totalCount = sec.questions.length;
@@ -6585,7 +6591,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
         return `
           <button type="button" onclick="switchSection('${sec.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer ${activeClasses}">
-            <span>${sec.shortLabel}</span>
+            <span>${escHtml(sec.shortLabel || sec.title || `Phần ${secIdx + 1}`)}</span>
             <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${badgeClasses}">${doneCount}/${totalCount}</span>
           </button>
         `;
@@ -6859,11 +6865,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                       : `onclick="event.stopPropagation(); selectOption(${q.num}, '${letter}')" title="Bấm vào kí hiệu ${letter} để chọn đáp án ${letter}"`;
 
                   return `
-                    <div class="option-card w-full text-left px-3.5 py-2.5 rounded-xl border-2 flex items-center gap-3 select-text ${optStyle} ${isLocked ? "locked" : ""}">
+                    <div class="option-card w-full text-left px-3.5 py-2.5 rounded-xl border-2 flex items-center gap-3 select-text ${optStyle} ${isLocked ? "locked" : "cursor-pointer"}" ${isLocked ? "" : `onclick="optionCardClick(event, ${q.num}, '${letter}')"`}>
                       <button type="button" ${letterBtnAttr} class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-extrabold shrink-0 transition ${isLocked ? "cursor-default" : "cursor-pointer active:scale-95"} ${circleStyle}">
                         ${letter}
                       </button>
-                      <span data-q-highlight-key="${optKey}" class="text-sm sm:text-base leading-snug select-text cursor-text flex-1">${optHtml}</span>
+                      <span data-q-highlight-key="${optKey}" class="text-sm sm:text-base leading-snug select-text flex-1">${optHtml}</span>
                     </div>
                   `;
                   }).join("");
@@ -6952,6 +6958,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       state.activeQuestionNum = qNum;
       renderAll();
     }
+
+    // Bấm vào bất kỳ đâu trên dòng đáp án để chọn; nếu đang bôi đen chữ (để Highlight/Note) thì không chọn
+    function optionCardClick(event, qNum, letter) {
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
+      if (event.target.closest("button, a, .user-note-mark")) return;
+      event.stopPropagation();
+      if (state.isTeachingMode) selectTeachingOption(qNum, letter);
+      else selectOption(qNum, letter);
+    }
+    window.optionCardClick = optionCardClick;
 
     function selectOption(qNum, letter) {
       if (state.isSubmitted) return;
