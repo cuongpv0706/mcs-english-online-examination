@@ -1,6 +1,7 @@
 rules_version = '2';
 
-// Quy tắc bảo mật Firestore cho MCS English Center.
+// Quy tắc bảo mật Firestore cho MCS English Center (phiên bản đăng nhập an toàn).
+// CHỈ publish sau khi đã bấm "Nâng cấp tài khoản" ở Tổng quan Quản trị và thử đăng nhập một học viên.
 // Dán toàn bộ nội dung này vào: Firebase Console → Firestore Database → Rules → Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -15,6 +16,20 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email in ['phamvietcuongpvc070699@gmail.com'];
     }
+
+    // Học viên / giáo viên đăng nhập bằng Firebase Authentication; accounts/{uid} (chỉ Quản trị ghi) cho biết họ là ai
+    function hasAcc() {
+      return signedIn() && exists(/databases/$(database)/documents/accounts/$(request.auth.uid));
+    }
+    function acc() {
+      return get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data;
+    }
+    function isTeacher() { return hasAcc() && acc().role == 'teacher'; }
+    function isStudent() { return hasAcc() && acc().role == 'student'; }
+    function isStaff()   { return isAdmin() || isTeacher(); }
+    function isMember()  { return isAdmin() || hasAcc(); }
+    // Là chính tài khoản có id này (học viên hoặc giáo viên)
+    function isSelf(id)  { return hasAcc() && acc().refId == id; }
 
     // Người dùng thường chỉ được cập nhật thời điểm đăng nhập gần nhất
     function onlyLastLogin() {
@@ -42,16 +57,23 @@ service cloud.firestore {
         && d.status == 'new';
     }
 
-    // Tài khoản học viên / giáo viên: chỉ chứa mật khẩu đã băm; chỉ Quản trị được tạo, sửa, xóa
-    match /students/{id} {
-      allow read: if signedIn();
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (signedIn() && (onlyLastLogin() || onlyProfile()));
+    // Liên kết tài khoản đăng nhập ↔ học viên/giáo viên: chỉ Quản trị ghi; mỗi người chỉ đọc được của mình
+    match /accounts/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
     }
-    match /teachers/{id} {
-      allow read: if signedIn();
+
+    // Học viên: Quản trị toàn quyền; giáo viên xem được học viên; học viên chỉ xem và sửa hồ sơ của chính mình
+    match /students/{id} {
+      allow read: if isAdmin() || isTeacher() || isSelf(id);
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (signedIn() && (onlyLastLogin() || onlyProfile()));
+      allow update: if isAdmin() || (isSelf(id) && (onlyLastLogin() || onlyProfile()));
+    }
+    // Giáo viên: chỉ Quản trị và chính giáo viên đó xem được
+    match /teachers/{id} {
+      allow read: if isAdmin() || isSelf(id);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isSelf(id) && (onlyLastLogin() || onlyProfile()));
     }
 
     // Mật khẩu dạng chữ (để Quản trị xem và gửi lại cho học viên): chỉ Quản trị
@@ -65,55 +87,69 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Lớp, đề thi, thư mục đề, bài nộp, flashcard: người dùng đã vào trang
+    // Lớp, đề thi, thư mục đề, flashcard: tài khoản đăng nhập xem được; giáo viên / Quản trị chỉnh sửa
     match /classes/{id} {
-      allow read, write: if signedIn();
+      allow read: if isMember();
+      allow write: if isStaff();
     }
     match /exams/{id} {
-      allow read, write: if signedIn();
+      allow read: if isMember();
+      allow write: if isStaff();
     }
     // Nội dung đề (câu hỏi, bài đọc, ảnh) tách riêng khỏi danh mục đề
     match /exam_contents/{id} {
-      allow read, write: if signedIn();
+      allow read: if isMember();
+      allow write: if isStaff();
     }
-    // Điểm danh: id = lớp_ngày, chỉ ghi được khi dữ liệu khớp id
+    match /exam_folders/{id} {
+      allow read: if isMember();
+      allow write: if isStaff();
+    }
+    match /flashcards/{id} {
+      allow read: if isMember();
+      allow write: if isStaff();
+    }
+
+    // Điểm danh: id = lớp_ngày; chỉ giáo viên / Quản trị
     match /attendance/{id} {
-      allow read, delete: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.classId is string && id == request.resource.data.classId + "_" + request.resource.data.date;
+      allow read, delete: if isStaff();
+      allow create, update: if isStaff() && request.resource.data.classId is string && id == request.resource.data.classId + "_" + request.resource.data.date;
     }
-    // Thông báo & bài tập của lớp
+    // Thông báo & bài tập của lớp: học viên xem; giáo viên / Quản trị đăng
     match /posts/{id} {
-      allow read, delete: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.classIds is list && request.resource.data.title is string
+      allow read: if isMember();
+      allow delete: if isStaff();
+      allow create, update: if isStaff() && request.resource.data.classIds is list && request.resource.data.title is string
         && request.resource.data.title.size() <= 120 && (!('body' in request.resource.data) || request.resource.data.body.size() <= 3000);
     }
     // Học viên đánh dấu đã làm bài tập: id = mã bài_mã học viên
     match /hw_done/{id} {
-      allow read, delete: if signedIn();
-      allow create: if signedIn() && request.resource.data.hwId is string && request.resource.data.studentId is string
-        && id == request.resource.data.hwId + "_" + request.resource.data.studentId;
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == acc().refId);
+      allow delete: if isStaff();
+      allow create: if request.resource.data.hwId is string && request.resource.data.studentId is string
+        && id == request.resource.data.hwId + "_" + request.resource.data.studentId
+        && (isStaff() || (isStudent() && request.resource.data.studentId == acc().refId));
     }
-    // Sổ điểm & nhận xét theo lớp
+    // Sổ điểm & nhận xét theo lớp: giáo viên / Quản trị
     match /gradebook/{id} {
-      allow read, delete: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.classId is string;
+      allow read, delete: if isStaff();
+      allow create, update: if isStaff() && request.resource.data.classId is string;
     }
-    // Báo cáo gửi phụ huynh: mở được khi biết đúng đường dẫn (mã ngẫu nhiên dài), không liệt kê được
+    // Báo cáo gửi phụ huynh: phụ huynh mở được khi biết đúng đường dẫn (mã ngẫu nhiên dài), không liệt kê được
     match /parent_reports/{token} {
       allow get: if signedIn();
       allow list: if isAdmin();
-      allow create, update, delete: if signedIn() && token.size() >= 16;
+      allow create, update, delete: if isStaff() && token.size() >= 16;
     }
-    match /exam_folders/{id} {
-      allow read, write: if signedIn();
-    }
-    // Bài nộp: id trong dữ liệu phải trùng id tài liệu (chặn ghi đè bài của người khác bằng id giả)
+
+    // Bài nộp: học viên chỉ thấy / ghi bài của chính mình; id trong dữ liệu phải trùng id tài liệu
     match /exam_submissions/{id} {
-      allow read, delete: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.id == id;
-    }
-    match /flashcards/{id} {
-      allow read, write: if signedIn();
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == acc().refId);
+      allow delete: if isStaff();
+      allow create: if request.resource.data.id == id
+        && (isStaff() || (isStudent() && request.resource.data.studentId == acc().refId));
+      allow update: if request.resource.data.id == id
+        && (isStaff() || (isStudent() && resource.data.studentId == acc().refId && request.resource.data.studentId == acc().refId));
     }
   }
 }

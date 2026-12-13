@@ -2853,7 +2853,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, getDoc, getDocs, query, where, limit, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ============================================================================
@@ -3057,7 +3057,88 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
     };
 
-    // Đăng nhập Học viên / Giáo viên: chỉ đọc ĐÚNG 1 tài khoản theo tên đăng nhập (không tải cả danh sách)
+    // =====================================================================================
+    // ĐĂNG NHẬP AN TOÀN CHO HỌC VIÊN / GIÁO VIÊN (Firebase Authentication, email ảo từ tên đăng nhập)
+    //  - Mỗi tài khoản = 1 người dùng Firebase (tên đăng nhập@s.mce-acct.vn / @t.mce-acct.vn)
+    //  - Bộ sưu tập "accounts/{uid}" (chỉ Quản trị ghi) cho biết uid đó là học viên/giáo viên nào
+    //  - Quản trị tạo / đổi mật khẩu / xóa người dùng qua một "app phụ" để không bị văng khỏi phiên Google
+    // =====================================================================================
+    const ACCT_DOMAIN = { student: "s.mce-acct.vn", teacher: "t.mce-acct.vn" };
+    const acctEmail = (kind, username) => String(username || "").trim().toLowerCase() + "@" + ACCT_DOMAIN[kind === "teacher" ? "teacher" : "student"];
+    const collOf = (kind) => (kind === "teacher" ? "teachers" : "students");
+    let secAuth = null;
+    function getSecAuth() {
+      if (!secAuth) secAuth = getAuth(initializeApp(FIREBASE_CONFIG, "acct-admin"));
+      return secAuth;
+    }
+    window.memberLogin = async function (kind, username, password) {
+      if (!auth || !db) { const e = new Error("no-firebase"); e.code = "no-firebase"; throw e; }
+      const cred = await signInWithEmailAndPassword(auth, acctEmail(kind, username), password);
+      currentUser = cred.user;
+      const back = async (code) => { try { await signOut(auth); currentUser = (await signInAnonymously(auth)).user; } catch (e) {} const er = new Error(code); er.code = code; throw er; };
+      const a = await getDoc(doc(db, "accounts", cred.user.uid));
+      if (!a.exists() || a.data().role !== kind) await back("no-account");
+      const r = await getDoc(doc(db, collOf(kind), a.data().refId));
+      if (!r.exists()) await back("no-account");
+      return { ...r.data(), id: r.id };
+    };
+    // Tạo (hoặc nhận lại) người dùng Firebase cho 1 tài khoản rồi ghi "accounts/{uid}" + authUid; xóa mã băm cũ
+    window.ensureAuthAccount = async function (kind, refId, username, password) {
+      const sa = getSecAuth(), email = acctEmail(kind, username);
+      let uid;
+      try { uid = (await createUserWithEmailAndPassword(sa, email, password)).user.uid; }
+      catch (e) {
+        if (e && e.code === "auth/email-already-in-use") uid = (await signInWithEmailAndPassword(sa, email, password)).user.uid;
+        else throw e;
+      }
+      try { await signOut(sa); } catch (e) {}
+      await setDoc(doc(db, "accounts", uid), { role: kind, refId, username: String(username || "").toLowerCase(), updatedAt: Date.now() });
+      await updateDoc(doc(db, collOf(kind), refId), { authUid: uid, passwordHash: deleteField() });
+      return uid;
+    };
+    // Đổi mật khẩu Firebase của 1 tài khoản (dùng mật khẩu cũ lưu ở "credentials" để đăng nhập app phụ)
+    window.syncAuthPassword = async function (kind, refId, username, newPw) {
+      const sa = getSecAuth(), email = acctEmail(kind, username), oldPw = credMap[refId] && credMap[refId].password;
+      if (oldPw) {
+        try { const c = await signInWithEmailAndPassword(sa, email, oldPw); await updatePassword(c.user, newPw); try { await signOut(sa); } catch (e) {} return true; }
+        catch (e) { if (!(e && (e.code === "auth/invalid-credential" || e.code === "auth/user-not-found" || e.code === "auth/wrong-password"))) throw e; }
+      }
+      await window.ensureAuthAccount(kind, refId, username, newPw);
+      return true;
+    };
+    // Xóa người dùng Firebase + accounts/{uid} của 1 tài khoản (nếu có)
+    window.removeAuthAccount = async function (kind, rec) {
+      if (!rec) return;
+      const sa = getSecAuth(), oldPw = credMap[rec.id] && credMap[rec.id].password;
+      if (rec.authUid) { try { await deleteDoc(doc(db, "accounts", rec.authUid)); } catch (e) { console.warn(e); } }
+      if (rec.username && oldPw) { try { const c = await signInWithEmailAndPassword(sa, acctEmail(kind, rec.username), oldPw); await deleteUser(c.user); } catch (e) { console.warn("Không xóa được người dùng Firebase:", e && e.code); } }
+    };
+    window.countUnmigratedAccounts = function () {
+      const un = (list) => (list || []).filter((x) => x.id && !String(x.id).startsWith("local_") && !x.authUid);
+      return { students: un(rawStudents).length, teachers: un(rawTeachers).length, total: un(rawStudents).length + un(rawTeachers).length, all: rawStudents.length + rawTeachers.length };
+    };
+    // Nâng cấp hàng loạt các tài khoản cũ (chỉ Quản trị): dùng mật khẩu ở "credentials"
+    window.migrateAccountsToAuth = async function (onProgress) {
+      const items = [];
+      rawStudents.forEach((x) => { if (!x.authUid && x.id) items.push(["student", x]); });
+      rawTeachers.forEach((x) => { if (!x.authUid && x.id) items.push(["teacher", x]); });
+      const out = { ok: 0, fail: [], total: items.length };
+      for (let i = 0; i < items.length; i++) {
+        const [kind, x] = items[i], pw = credMap[x.id] && credMap[x.id].password;
+        if (typeof onProgress === "function") onProgress(i, items.length, x.name);
+        if (!pw || pw.length < 6) { out.fail.push({ name: x.name, reason: !pw ? "không có mật khẩu lưu trong hệ thống" : "mật khẩu dưới 6 ký tự" }); continue; }
+        try { await window.ensureAuthAccount(kind, x.id, x.username, pw); out.ok++; }
+        catch (e) {
+          const c = (e && e.code) || String(e);
+          out.fail.push({ name: x.name, reason: c === "auth/operation-not-allowed" ? "chưa bật Email/Password trong Firebase" : c });
+          if (c === "auth/operation-not-allowed") break;
+        }
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      return out;
+    };
+
+    // Đăng nhập Học viên / Giáo viên (kiểu cũ, dùng cho tài khoản chưa nâng cấp): chỉ đọc ĐÚNG 1 tài khoản theo tên đăng nhập
     window.findAccountByUsername = async function (kind, username) {
       const coll = kind === "teacher" ? "teachers" : "students";
       const snap = await getDocs(query(collection(db, coll), where("username", "==", username), limit(1)));
@@ -3344,6 +3425,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const ref = doc(collection(db, "students"));
           if (pw) await setDoc(doc(db, "credentials", ref.id), { kind: "student", username: clean.username || "", password: pw });
           await setDoc(ref, clean);
+          if (pw && clean.username) {
+            try { await window.ensureAuthAccount("student", ref.id, clean.username, pw); }
+            catch (e) { console.warn("Chưa tạo được đăng nhập an toàn:", e); if (typeof showToast === "function") showToast("Đã tạo tài khoản nhưng chưa tạo được đăng nhập an toàn (" + ((e && e.code) || "lỗi") + "). Hãy bấm \"Nâng cấp tài khoản\" ở Tổng quan.", "error"); }
+          }
           return { id: ref.id, ...data };
         } catch (err) {
           console.warn("Không thể tạo tài khoản học viên trên cloud:", err);
@@ -3359,7 +3444,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         window.allStudentsList = window.allStudentsList.filter(s => s.id !== studentId);
         if (typeof window.onRosterDataChanged === "function") window.onRosterDataChanged();
         if (!studentId || studentId.startsWith("local_")) return;
-        try { await deleteDoc(doc(db, "students", studentId)); await deleteDoc(doc(db, "credentials", studentId)); }
+        try { const rec = (rawStudents || []).find((x) => x.id === studentId); await window.removeAuthAccount("student", rec); await deleteDoc(doc(db, "students", studentId)); await deleteDoc(doc(db, "credentials", studentId)); }
         catch (err) { console.warn("Lỗi xóa học viên:", err); }
       };
 
@@ -3371,6 +3456,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const ref = doc(collection(db, "teachers"));
           if (pw) await setDoc(doc(db, "credentials", ref.id), { kind: "teacher", username: clean.username || "", password: pw });
           await setDoc(ref, clean);
+          if (pw && clean.username) {
+            try { await window.ensureAuthAccount("teacher", ref.id, clean.username, pw); }
+            catch (e) { console.warn("Chưa tạo được đăng nhập an toàn:", e); if (typeof showToast === "function") showToast("Đã tạo tài khoản nhưng chưa tạo được đăng nhập an toàn (" + ((e && e.code) || "lỗi") + "). Hãy bấm \"Nâng cấp tài khoản\" ở Tổng quan.", "error"); }
+          }
           return { id: ref.id, ...data };
         } catch (err) {
           console.warn("Không thể tạo tài khoản giáo viên trên cloud:", err);
@@ -3386,7 +3475,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         window.allTeachersList = window.allTeachersList.filter(t => t.id !== teacherId);
         if (typeof window.onTeacherAccountsChanged === "function") window.onTeacherAccountsChanged();
         if (!teacherId || teacherId.startsWith("local_")) return;
-        try { await deleteDoc(doc(db, "teachers", teacherId)); await deleteDoc(doc(db, "credentials", teacherId)); }
+        try { const rec = (rawTeachers || []).find((x) => x.id === teacherId); await window.removeAuthAccount("teacher", rec); await deleteDoc(doc(db, "teachers", teacherId)); await deleteDoc(doc(db, "credentials", teacherId)); }
         catch (err) { console.warn("Lỗi xóa giáo viên:", err); }
       };
 
@@ -3419,8 +3508,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           if (typeof p.password === "string" && p.password) {
             const rec = (window.allStudentsList || []).find(x => x.id === studentId) || {};
             const uname = p.username || rec.username || "";
+            let authOk = false;
+            if (p.password.length >= 6) { try { authOk = await window.syncAuthPassword("student", studentId, uname, p.password); } catch (e) { console.warn("Chưa đổi được mật khẩu đăng nhập an toàn:", e); if (typeof showToast === "function") showToast("Chưa đổi được mật khẩu đăng nhập (" + ((e && e.code) || "lỗi") + ").", "error"); } }
             await setDoc(doc(db, "credentials", studentId), { kind: "student", username: uname, password: p.password });
-            p.passwordHash = await window.hashAccountPassword(uname, p.password);
+            if (!authOk) p.passwordHash = await window.hashAccountPassword(uname, p.password);
           }
           if ("password" in p) p.password = deleteField();
           await updateDoc(doc(db, "students", studentId), p);
@@ -3444,8 +3535,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           if (typeof p.password === "string" && p.password) {
             const rec = (window.allTeachersList || []).find(x => x.id === teacherId) || {};
             const uname = p.username || rec.username || "";
+            let authOk = false;
+            if (p.password.length >= 6) { try { authOk = await window.syncAuthPassword("teacher", teacherId, uname, p.password); } catch (e) { console.warn("Chưa đổi được mật khẩu đăng nhập an toàn:", e); if (typeof showToast === "function") showToast("Chưa đổi được mật khẩu đăng nhập (" + ((e && e.code) || "lỗi") + ").", "error"); } }
             await setDoc(doc(db, "credentials", teacherId), { kind: "teacher", username: uname, password: p.password });
-            p.passwordHash = await window.hashAccountPassword(uname, p.password);
+            if (!authOk) p.passwordHash = await window.hashAccountPassword(uname, p.password);
           }
           if ("password" in p) p.password = deleteField();
           await updateDoc(doc(db, "teachers", teacherId), p);
@@ -5053,10 +5146,29 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     async function lookupAccount(kind, username) {
       if (await waitFirebaseReady(6000) && typeof window.findAccountByUsername === "function") {
         try { return await window.findAccountByUsername(kind, username); }
-        catch (e) { console.warn(e); return undefined; }
+        catch (e) { console.warn(e); return (e && e.code === "permission-denied") ? null : undefined; }
       }
       const list = kind === "teacher" ? window.allTeachersList : window.allStudentsList;
       return list.find(x => (x.username || "").toLowerCase() === username) || null;
+    }
+    // Đăng nhập Học viên/Giáo viên: ưu tiên Firebase Authentication; tài khoản chưa nâng cấp thì dùng cách cũ.
+    // Trả về { rec } khi đúng, { bad:true } khi sai, { net:true } khi lỗi mạng, { throttled:true } khi sai quá nhiều lần.
+    async function loginMember(kind, username, password) {
+      if (!username || !password) return { bad: true };
+      if (await waitFirebaseReady(6000) && typeof window.memberLogin === "function") {
+        try { return { rec: await window.memberLogin(kind, username, password), viaAuth: true }; }
+        catch (e) {
+          const c = (e && e.code) || "";
+          if (c === "auth/too-many-requests") return { throttled: true };
+          if (c === "auth/network-request-failed") return { net: true };
+          if (c === "auth/operation-not-allowed") console.warn("Email/Password chưa bật trong Firebase: dùng cách đăng nhập cũ.");
+          // các lỗi còn lại (không có người dùng, sai mật khẩu, chưa nâng cấp...) → thử cách cũ
+        }
+      }
+      const found = await lookupAccount(kind, username);
+      if (found === undefined) return { net: true };
+      if (!found || !(await accountPasswordMatches(found, password))) return { bad: true };
+      return { rec: found, viaAuth: false };
     }
     async function accountPasswordMatches(rec, pw) {
       if (rec.passwordHash) return (await window.hashAccountPassword(rec.username || "", pw)) === rec.passwordHash;
@@ -6912,8 +7024,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         let lb = 0; try { lb = +localStorage.getItem("mcs_last_backup") || 0; } catch (e) {}
         const days = lb ? Math.floor((Date.now() - lb) / 864e5) : null;
         const bk = admin && (days === null || days >= 7) ? `<div class="d-backup"><div><b>${days === null ? "Chưa sao lưu dữ liệu trên máy này." : `Đã ${days} ngày chưa sao lưu dữ liệu.`}</b><div class="att-sub">Nên tải file sao lưu mỗi tuần (gồm tài khoản, điểm danh, sổ điểm, đề thi…) và cất ở Drive.</div></div><button type="button" class="att-btn pri" data-d-backup>Sao lưu ngay</button></div>` : "";
+        let mg = "";
+        try {
+          const cu = admin && typeof window.countUnmigratedAccounts === "function" ? window.countUnmigratedAccounts() : null, R = window.__mgResult;
+          if (R) mg = `<div class="d-backup" style="background:${R.fail.length ? "#FEF2F2" : "#ECFDF5"};border-color:${R.fail.length ? "#FECACA" : "#A7F3D0"};color:${R.fail.length ? "#991B1B" : "#065F46"}"><div><b>Nâng cấp đăng nhập: thành công ${R.ok}/${R.total} tài khoản.</b>${R.fail.length ? `<div class="att-sub" style="color:inherit">Chưa xong: ${R.fail.slice(0, 8).map((f) => escHtml(f.name || "?") + " (" + escHtml(f.reason) + ")").join("; ")}${R.fail.length > 8 ? "…" : ""}</div>` : `<div class="att-sub" style="color:inherit">Đã xong. Bước tiếp theo: kiểm tra đăng nhập thử rồi publish quy tắc bảo mật mới.</div>`}</div><button type="button" class="att-btn" data-d-mgclose>Đóng</button></div>`;
+          else if (cu && cu.total > 0) mg = `<div class="d-backup" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A"><div><b>Nâng cấp bảo mật đăng nhập: còn ${cu.total}/${cu.all} tài khoản chưa chuyển sang đăng nhập an toàn.</b><div class="att-sub" style="color:inherit">Bấm nâng cấp một lần (mất khoảng ${Math.max(1, Math.ceil(cu.total * 0.6))} giây). Mật khẩu của học viên và giáo viên giữ nguyên.</div></div><button type="button" class="att-btn pri" data-d-migrate>Nâng cấp tài khoản</button></div>`;
+        } catch (e) { console.warn(e); }
         root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tổng quan</h3><p class="att-sub">${DAY_LONG[dow]}, ${dmy(today)} — việc cần làm hôm nay.</p></div><button type="button" class="att-btn" data-d-refresh>↻ Làm mới</button></div>
-          ${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 70% (không tính buổi nghỉ có phép; cần ít nhất 4 buổi).</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}${hwHtml ? sec("Bài tập đến hạn", hwHtml) : ""}</div>`;
+          ${mg}${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 70% (không tính buổi nghỉ có phép; cần ít nhất 4 buổi).</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}${hwHtml ? sec("Bài tập đến hạn", hwHtml) : ""}</div>`;
         window.__dashAlerts = al;
       }
       window.renderDashboardTab = async function () { const key = myClasses().map((c) => c.id).join(","); if (key !== D.key) { D.key = key; D.loaded = false; } render(); if (D.busy) return; if (!D.loaded || Date.now() - D.attAt > 60000) { D.busy = true; await load(); D.attAt = Date.now(); D.busy = false; render(); } };
@@ -6922,6 +7040,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const root = document.getElementById("dbRoot"); if (!root || !root.contains(ev.target)) return;
         const t = ev.target.closest("button"); if (!t) return;
         if (t.hasAttribute("data-d-refresh")) { D.attAt = 0; D.loaded = false; window.renderDashboardTab(); return; }
+        if (t.hasAttribute("data-d-mgclose")) { window.__mgResult = null; render(); return; }
+        if (t.hasAttribute("data-d-migrate")) {
+          if (typeof window.migrateAccountsToAuth !== "function") { showToast("Chưa kết nối được hệ thống.", "error"); return; }
+          t.disabled = true; const old = t.textContent;
+          try { window.__mgResult = await window.migrateAccountsToAuth((i, n, name) => { t.textContent = `Đang nâng cấp ${i + 1}/${n}…`; }); }
+          catch (e) { console.warn(e); window.__mgResult = { ok: 0, total: 0, fail: [{ name: "Lỗi chung", reason: (e && e.code) || String(e) }] }; }
+          t.disabled = false; t.textContent = old; render(); return;
+        }
         if (t.hasAttribute("data-d-backup")) { const b = document.getElementById("backupAllBtn"); if (b) b.click(); else setTeacherActiveTab("storage"); return; }
         if (t.dataset.dGo) { setTeacherActiveTab(t.dataset.dGo); return; }
         if (t.dataset.dAtt) { if (window.openAttendanceFor) window.openAttendanceFor(t.dataset.dAtt, ymd(new Date())); setTeacherActiveTab("attendance"); return; }
@@ -8133,12 +8259,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const password = document.getElementById("modalStudentPassword")?.value || "";
       const btn = e.submitter; if (btn) btn.disabled = true;
       try {
-        const found = await lookupAccount("student", username);
-        if (found === undefined) { showToast("Không kết nối được hệ thống. Hãy kiểm tra mạng rồi thử lại.", "error"); return; }
-        if (!found || !(await accountPasswordMatches(found, password))) {
-          showToast("Sai tên đăng nhập hoặc mật khẩu Học viên!");
-          return;
-        }
+        const lr = await loginMember("student", username, password);
+        if (lr.net) { showToast("Không kết nối được hệ thống. Hãy kiểm tra mạng rồi thử lại.", "error"); return; }
+        if (lr.throttled) { showToast("Đăng nhập sai quá nhiều lần. Hãy đợi vài phút rồi thử lại.", "error"); return; }
+        if (!lr.rec) { showToast("Sai tên đăng nhập hoặc mật khẩu Học viên!"); return; }
+        const found = lr.rec;
         let cls = (window.allClassesList || []).find(c => c.id === found.classId);
         if (!cls && typeof window.fetchClassDoc === "function") { try { cls = await window.fetchClassDoc(found.classId); } catch (err) {} }
         loggedAccount = {
@@ -8146,7 +8271,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           studentId: found.id,
           name: found.name,
           classId: found.classId,
-          className: cls ? cls.className : "--"
+          className: cls ? cls.className : "--",
+          viaAuth: !!lr.viaAuth
         };
         persistSession();
         resyncRoleData();
@@ -8164,17 +8290,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const password = document.getElementById("modalTeacherUserPassword")?.value || "";
       const btn = e.submitter; if (btn) btn.disabled = true;
       try {
-        const found = await lookupAccount("teacher", username);
-        if (found === undefined) { showToast("Không kết nối được hệ thống. Hãy kiểm tra mạng rồi thử lại.", "error"); return; }
-        if (!found || !(await accountPasswordMatches(found, password))) {
-          showToast("Sai tên đăng nhập hoặc mật khẩu Giáo viên!");
-          return;
-        }
+        const lr = await loginMember("teacher", username, password);
+        if (lr.net) { showToast("Không kết nối được hệ thống. Hãy kiểm tra mạng rồi thử lại.", "error"); return; }
+        if (lr.throttled) { showToast("Đăng nhập sai quá nhiều lần. Hãy đợi vài phút rồi thử lại.", "error"); return; }
+        if (!lr.rec) { showToast("Sai tên đăng nhập hoặc mật khẩu Giáo viên!"); return; }
+        const found = lr.rec;
         loggedAccount = {
           role: "teacher",
           teacherId: found.id,
           name: found.name,
-          classIds: found.classIds || []
+          classIds: found.classIds || [],
+          viaAuth: !!lr.viaAuth
         };
         persistSession();
         resyncRoleData();
@@ -8232,6 +8358,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // Khi tải lại trang: phiên Quản trị chỉ còn hiệu lực nếu vẫn đang đăng nhập đúng email Google quản trị
     window.onAuthUserReady = function () {
       const em0 = typeof window.currentAuthEmail === "function" ? window.currentAuthEmail() : "";
+      // Phiên Học viên/Giáo viên đăng nhập bằng Firebase nhưng phiên Firebase đã mất (hết hạn, xóa dữ liệu...): bắt đăng nhập lại
+      if (loggedAccount && loggedAccount.viaAuth && !/@(s|t)\.mce-acct\.vn$/.test(em0)) {
+        loggedAccount = null; sessView = "home"; sessTab = ""; persistSession(); resyncRoleData(); updateHeaderAccountUI(); showHomeScreen();
+        showToast("Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.", "error"); return;
+      }
       // Đã đăng nhập Google bằng email Quản trị (vd. mở lại trang): tự vào quyền Quản trị, không cần đăng nhập lại
       if (!loggedAccount && em0 && ADMIN_EMAILS.includes(em0)) {
         isTeacherAuthenticated = true;
@@ -8253,7 +8384,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     };
 
     document.getElementById("headerLogoutBtn")?.addEventListener("click", () => {
-      if (isAdminLoggedIn() && typeof window.adminGoogleSignOut === "function") window.adminGoogleSignOut();
+      if (typeof window.adminGoogleSignOut === "function") window.adminGoogleSignOut();   // thoát cả phiên Google (Quản trị) lẫn phiên Học viên/Giáo viên
       loggedAccount = null;
       isTeacherAuthenticated = false;
       sessView = "home"; sessTab = "";
