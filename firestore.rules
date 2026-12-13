@@ -67,8 +67,10 @@ service cloud.firestore {
     match /exam_folders/{id} {
       allow read, write: if signedIn();
     }
+    // Bài nộp: id trong dữ liệu phải trùng id tài liệu (chặn ghi đè bài của người khác bằng id giả)
     match /exam_submissions/{id} {
-      allow read, write: if signedIn();
+      allow read, delete: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.id == id;
     }
     match /flashcards/{id} {
       allow read, write: if signedIn();

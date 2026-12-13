@@ -2078,6 +2078,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;font-weight:800;color:#0B3C66">Chi tiết từng loại dữ liệu</summary><div id="stgResult"></div></details>
       </div>
       <div class="stg-card">
+        <h3>Sao lưu toàn bộ dữ liệu</h3>
+        <p class="sub">Tải về 1 file <b>JSON</b> gồm lớp, tài khoản, đề thi (kèm nội dung), bài nộp, flashcard và đăng ký tư vấn. Nên sao lưu mỗi tháng một lần và trước khi dọn dữ liệu. File có chứa mật khẩu học viên/giáo viên nên <b>chỉ cất ở nơi riêng tư</b>, không gửi lên nhóm chung.</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+          <button type="button" id="backupAllBtn" class="stg-btn">Tải file sao lưu</button>
+          <span id="backupInfo" class="sub" style="margin:0"></span>
+        </div>
+      </div>
+      <div class="stg-card">
         <h3>Xuất Excel rồi dọn bài nộp cũ</h3>
         <p class="sub">Chọn mốc ngày: các bài nộp <b>trước</b> ngày này sẽ được xuất ra file Excel để lưu trữ, sau đó có thể xóa khỏi hệ thống. Đề thi, lớp và tài khoản <b>không</b> bị ảnh hưởng.</p>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
@@ -2803,6 +2811,20 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         } catch (e) { out[name] = { n: 0, bytes: 0, err: true }; }
       }
       return out;
+    };
+    // Sao lưu toàn bộ dữ liệu (chỉ Quản trị): đọc mọi bộ sưu tập rồi trả về 1 đối tượng để tải về dạng JSON
+    window.exportFullBackup = async function (onProgress) {
+      const names = ["classes", "students", "teachers", "credentials", "exams", "exam_contents", "exam_folders", "exam_submissions", "flashcards", "registrations"];
+      const data = {}; const counts = {}; const failed = [];
+      for (const name of names) {
+        if (typeof onProgress === "function") onProgress(name);
+        try {
+          const snap = await getDocs(collection(db, name));
+          const arr = []; snap.forEach((d) => arr.push({ id: d.id, data: d.data() }));
+          data[name] = arr; counts[name] = arr.length;
+        } catch (e) { failed.push(name); counts[name] = 0; console.warn("Sao lưu lỗi:", name, e); }
+      }
+      return { app: "MCS English Center", kind: "firestore-backup", version: 1, createdAt: new Date().toISOString(), counts, failed, data };
     };
     window.deleteSubmissionsBulk = async function (ids) {
       let ok = 0;
@@ -5246,6 +5268,25 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const t = cleanupTargets();
       if (info) info.innerHTML = t ? `Có <b>${t.length}</b> bài nộp trước ngày đã chọn (trên tổng ${(window.allSubmissionsList || []).length} bài).` : "Chọn ngày để xem số bài nộp sẽ được xử lý.";
     }
+    document.getElementById("backupAllBtn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget, info = document.getElementById("backupInfo");
+      const ready = await waitFirebaseReady(8000);
+      if (!ready || typeof window.exportFullBackup !== "function") { showToast("Chưa kết nối được Firebase, thầy thử lại sau ít giây.", "error"); return; }
+      const label = btn.textContent; btn.disabled = true;
+      try {
+        const bk = await window.exportFullBackup((n) => { btn.textContent = "Đang đọc: " + n + "…"; });
+        const d = new Date(), pad = (x) => String(x).padStart(2, "0");
+        const name = `MCE-sao-luu-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(bk)], { type: "application/json" }));
+        a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        const total = Object.values(bk.counts).reduce((x, y) => x + y, 0);
+        if (info) info.textContent = `Đã tải ${name} · ${total} tài liệu` + (bk.failed.length ? ` · không đọc được: ${bk.failed.join(", ")}` : "");
+        showToast(bk.failed.length ? "Sao lưu xong nhưng thiếu: " + bk.failed.join(", ") : "Đã tải file sao lưu.", bk.failed.length ? "error" : undefined);
+      } catch (err) { console.warn(err); showToast("Sao lưu lỗi, thầy thử lại.", "error"); }
+      btn.disabled = false; btn.textContent = label;
+    });
     document.getElementById("cleanupBefore")?.addEventListener("change", renderCleanupPreview);
     document.getElementById("cleanupExportBtn")?.addEventListener("click", () => {
       const t = cleanupTargets();
