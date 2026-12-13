@@ -1063,6 +1063,24 @@
       #teacherScreen.tch [data-teacher-tab=gradebook]{order:14}
       #teacherScreen.tch [data-teacher-tab=posts]{order:15}
       #teacherScreen.tch [data-teacher-tab=dashboard]{order:5}
+      /* Menu dưới đáy cho điện thoại (Quản trị / Giáo viên) */
+      #admBottomNav,#admMoreSheet{display:none}
+      @media (max-width:1023px){
+        body:has(#teacherScreen.adm:not(.hidden)) #admBottomNav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid #E2E8F0;box-shadow:0 -4px 16px rgba(15,23,42,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+        body:has(#teacherScreen.adm:not(.hidden)) #teacherScreen.adm .adm-tabs,body:has(#teacherScreen.adm:not(.hidden)) #teacherScreen.adm .adm-side>div:has(>.adm-tabs){display:none!important}
+        body:has(#teacherScreen.adm:not(.hidden)) #teacherScreen.adm{padding-bottom:96px}
+        body:has(#teacherScreen.adm:not(.hidden)) .fc-wrap{display:none}
+        #admBottomNav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:0;background:none;font-size:11px;font-weight:700;color:#64748B;cursor:pointer;border-radius:12px;min-width:0}
+        #admBottomNav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+        #admBottomNav button i{width:22px;height:22px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+        #admBottomNav button.on{color:#0B3D6B;background:#EAF3FB}
+        body:has(#teacherScreen.adm:not(.hidden)) #admMoreSheet.open{display:block;position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.45)}
+        #admMoreSheet .sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+        #admMoreSheet .sh h4{font-weight:800;font-size:14px;margin:0 4px 8px;color:#0F172A}
+        #admMoreSheet .sh button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;border:0;background:none;border-radius:12px;font-weight:700;font-size:15px;color:#0F172A;cursor:pointer}
+        #admMoreSheet .sh button:active,#admMoreSheet .sh button.on{background:#EAF3FB;color:#0B3D6B}
+        #admMoreSheet .sh button i{width:22px;height:22px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;flex-shrink:0}
+      }
       /* Đang ở trang Quản trị: thanh trên cùng chỉ giữ logo + tài khoản */
       body:has(#teacherScreen.adm:not(.hidden)) #siteNav,body:has(#teacherScreen.adm:not(.hidden)) .sn-burger,body:has(#teacherScreen.adm:not(.hidden)) #snAdminBtn{display:none!important}
       @media (min-width:1024px){
@@ -5789,6 +5807,38 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       storage: { idle: "bg-slate-100 text-slate-700 hover:bg-slate-200", active: "bg-slate-900 text-white" }
     };
 
+
+    // Menu dưới đáy (điện thoại) cho Quản trị / Giáo viên: dùng lại các nút tab sẵn có
+    (function admBottomNav() {
+      const MAIN = ["dashboard", "attendance", "gradebook", "posts"];
+      const LABEL = { dashboard: "Tổng quan", attendance: "Điểm danh", gradebook: "Sổ điểm", posts: "Bài đăng" };
+      const nav = document.createElement("nav"); nav.id = "admBottomNav"; nav.setAttribute("aria-label", "Menu chính");
+      const sheet = document.createElement("div"); sheet.id = "admMoreSheet";
+      document.body.appendChild(nav); document.body.appendChild(sheet);
+      const tabBtn = (k) => document.querySelector(`.adm-tabs [data-teacher-tab="${k}"]`);
+      const visible = (b) => b && getComputedStyle(b).display !== "none" && !b.hidden;
+      const ICONS = {dashboard:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%205a1%201%200%20011-1h4a1%201%200%20011%201v4a1%201%200%2001-1%201H5a1%201%200%2001-1-1V5zm10%200a1%201%200%20011-1h4a1%201%200%20011%201v4a1%201%200%2001-1%201h-4a1%201%200%2001-1-1V5zM4%2015a1%201%200%20011-1h4a1%201%200%20011%201v4a1%201%200%2001-1%201H5a1%201%200%2001-1-1v-4zm10%200a1%201%200%20011-1h4a1%201%200%20011%201v4a1%201%200%2001-1%201h-4a1%201%200%2001-1-1v-4z%27/%3E%3C/svg%3E\")",attendance:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%205H7a2%202%200%2000-2%202v12a2%202%200%20002%202h10a2%202%200%20002-2V7a2%202%200%2000-2-2h-2M9%205a2%202%200%20002%202h2a2%202%200%20002-2M9%205a2%202%200%20012-2h2a2%202%200%20012%202m-6%209l2%202%204-4%27/%3E%3C/svg%3E\")",gradebook:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M5%2020V10M12%2020V4M19%2020v-7%27/%3E%3C/svg%3E\")",posts:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M11%205.882V19.24a1.76%201.76%200%2001-3.417.592l-2.147-6.15M5.436%2013.683A4%204%200%20017%206h1.832c4.1%200%207.625-1.234%209.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.99%203.99%200%2001-1.564-.317z%27/%3E%3C/svg%3E\")",class_info:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M17%2020h5v-2a3%203%200%2000-5.356-1.857M17%2020H7m10%200v-2c0-.656-.126-1.283-.356-1.857M7%2020H2v-2a3%203%200%20015.356-1.857M7%2020v-2c0-.656.126-1.283.356-1.857m0%200a5.002%205.002%200%20019.288%200M15%207a3%203%200%2011-6%200%203%203%200%20016%200z%27/%3E%3C/svg%3E\")",create_exam:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%2012h6m-6%204h6m2%205H7a2%202%200%2001-2-2V5a2%202%200%20012-2h5.586a1%201%200%2001.707.293l5.414%205.414a1%201%200%2001.293.707V19a2%202%200%2001-2%202z%27/%3E%3C/svg%3E\")",manage_exams:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%207a2%202%200%20012-2h4l2%202h8a2%202%200%20012%202v8a2%202%200%2001-2%202H5a2%202%200%2001-2-2V7z%27/%3E%3C/svg%3E\")",flashcards:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%207h12v12H8zM4%205v12h2%27/%3E%3C/svg%3E\")",create_class:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%205v14M5%2012h14%27/%3E%3C/svg%3E\")",registrations:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%2010h8M8%2014h5M5%204h14a1%201%200%20011%201v11a1%201%200%2001-1%201h-7l-4%203v-3H5a1%201%200%2001-1-1V5a1%201%200%20011-1z%27/%3E%3C/svg%3E\")",manage_teachers:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M16%207a4%204%200%2011-8%200%204%204%200%20018%200zM4%2021v-1a6%206%200%20016-6h4a6%206%200%20016%206v1%27/%3E%3C/svg%3E\")",manage_students:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M17%2020h5v-2a3%203%200%2000-5.356-1.857M7%2020H2v-2a3%203%200%20015.356-1.857M15%207a3%203%200%2011-6%200%203%203%200%20016%200z%27/%3E%3C/svg%3E\")",storage:"url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%207c0-1.657%203.582-3%208-3s8%201.343%208%203-3.582%203-8%203-8-1.343-8-3zm0%200v10c0%201.657%203.582%203%208%203s8-1.343%208-3V7M4%2012c0%201.657%203.582%203%208%203s8-1.343%208-3%27/%3E%3C/svg%3E\")"};
+      const iconOf = (k) => ICONS[k] || ICONS.class_info;
+      const activeKey = () => { const a = document.querySelector(".adm-tabs .teacher-tab-btn.is-active"); return a ? a.dataset.teacherTab : ""; };
+      function render() {
+        const act = activeKey();
+        const mains = MAIN.filter((k) => tabBtn(k));
+        nav.innerHTML = mains.map((k) => `<button type="button" data-bn="${k}" class="${act === k ? "on" : ""}"><i style='-webkit-mask-image:${iconOf(k)};mask-image:${iconOf(k)}'></i><span>${LABEL[k]}</span></button>`).join("")
+          + `<button type="button" data-bn="__more" class="${act && !MAIN.includes(act) ? "on" : ""}"><i style="-webkit-mask-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 6h16M4 12h16M4 18h16%22/%3E%3C/svg%3E')"></i><span>Thêm</span></button>`;
+      }
+      function openSheet() {
+        const act = activeKey();
+        const items = [...document.querySelectorAll(".adm-tabs [data-teacher-tab]")].filter((b) => visible(b) && !MAIN.includes(b.dataset.teacherTab));
+        sheet.innerHTML = `<div class="sh"><h4>Tất cả chức năng</h4>${items.map((b) => { const k = b.dataset.teacherTab; const t = (b.querySelector("span") || b).textContent.trim(); return `<button type="button" data-bs="${k}" class="${act === k ? "on" : ""}"><i style='-webkit-mask-image:${iconOf(k)};mask-image:${iconOf(k)}'></i>${t.replace(/</g, "&lt;")}</button>`; }).join("")}<button type="button" data-bs="__site"><i style="-webkit-mask-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6v6M20 4l-9 9%22/%3E%3C/svg%3E')"></i>Xem website</button></div>`;
+        sheet.classList.add("open");
+      }
+      nav.addEventListener("click", (e) => { const b = e.target.closest("[data-bn]"); if (!b) return; if (b.dataset.bn === "__more") { openSheet(); return; } const t = tabBtn(b.dataset.bn); if (t) t.click(); setTimeout(render, 30); window.scrollTo({ top: 0 }); });
+      sheet.addEventListener("click", (e) => { if (e.target === sheet) { sheet.classList.remove("open"); return; } const b = e.target.closest("[data-bs]"); if (!b) return; sheet.classList.remove("open"); if (b.dataset.bs === "__site") { if (typeof showHomeScreen === "function") showHomeScreen(); return; } const t = tabBtn(b.dataset.bs); if (t) t.click(); setTimeout(render, 30); window.scrollTo({ top: 0 }); });
+      const host = document.querySelector(".adm-tabs");
+      if (host) new MutationObserver(() => render()).observe(host, { attributes: true, subtree: true, attributeFilter: ["class", "style", "hidden"] });
+      render();
+    })();
+
     function setTeacherActiveTab(tab) {
       // Chặn Giáo viên thường mở nhầm 3 tab chỉ dành cho Quản lý, và chặn Quản lý mở nhầm 3 tab chỉ dành cho Giáo viên
       const adminOnlyTabs = ["manage_teachers", "manage_students", "registrations", "storage"];
@@ -5937,7 +5987,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const r = { P: 0, L: 0, E: 0, A: 0 };
         ss.forEach((x) => { const v = (x.records || {})[sid]; if (v && r[v] !== undefined) r[v]++; });
         const total = ss.length;
-        return { ...r, total, pct: total ? Math.round(((r.P + r.L) / total) * 100) : null };
+        const den = total - r.E; // nghỉ có phép không tính vào tỉ lệ chuyên cần
+        return { ...r, total, pct: den > 0 ? Math.round(((r.P + r.L) / den) * 100) : null };
       }
       function viewReport() {
         const ss = monthSessions(), list = students(S.classId, true).filter((s) => window.isActiveStudent(s) || ss.some((x) => (x.records || {})[s.id]));
@@ -6269,7 +6320,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const ss = attCache[G.classId].filter((r) => String(r.date).startsWith(G.month));
         if (!ss.length) return null;
         const r = { P: 0, L: 0, E: 0, A: 0 }; ss.forEach((x) => { const v = (x.records || {})[sid]; if (v && r[v] !== undefined) r[v]++; });
-        return { total: ss.length, present: r.P, late: r.L, excused: r.E, absent: r.A, pct: Math.round(((r.P + r.L) / ss.length) * 100) };
+        return { total: ss.length, present: r.P, late: r.L, excused: r.E, absent: r.A, pct: ss.length - r.E > 0 ? Math.round(((r.P + r.L) / (ss.length - r.E)) * 100) : null };
       }
       async function publishOne(s) {
         const cols = G.book.columns.filter(inMonth), sc = G.book.scores[s.id] || {};
@@ -6569,11 +6620,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           (window.allStudentsList || []).filter((s) => s.classId === c.id && window.isActiveStudent(s)).forEach((s) => {
             const mine = ss.filter((x) => (x.records || {})[s.id]);
             let streak = 0, lastDate = ""; for (let i = mine.length - 1; i >= 0; i--) { if (mine[i].records[s.id] === "A") { streak++; if (!lastDate) lastDate = mine[i].date; } else break; }
-            const ms = mine.filter((x) => x.date.startsWith(month)), pres = ms.filter((x) => ["P", "L"].includes(x.records[s.id])).length;
-            const pct = ms.length >= 3 ? Math.round((pres / ms.length) * 100) : null;
+            const ms = mine.filter((x) => x.date.startsWith(month) && x.records[s.id] !== "E"), pres = ms.filter((x) => ["P", "L"].includes(x.records[s.id])).length;
+            const pct = ms.length >= 4 ? Math.round((pres / ms.length) * 100) : null; // nghỉ có phép không tính; cần ≥4 buổi
             const reasons = [], texts = [];
             if (streak >= 2) { reasons.push(`Vắng ${streak} buổi liên tiếp (gần nhất ${dmy(lastDate)})`); texts.push(`em đã vắng ${streak} buổi học liên tiếp gần đây (buổi gần nhất ngày ${dmy(lastDate)})`); }
-            if (pct != null && pct < 80) { reasons.push(`Chuyên cần tháng này ${pct}%`); texts.push(`tỷ lệ đi học trong tháng này của em là ${pct}%`); }
+            if (pct != null && pct < 70) { reasons.push(`Chuyên cần tháng này ${pct}%`); texts.push(`tỷ lệ đi học trong tháng này của em là ${pct}%`); }
             if (reasons.length) out.push({ s, c, reasons, msg: `Kính gửi phụ huynh em ${s.name}, Trung tâm MCS English Center xin thông báo: ${texts.join("; ")}. Mong phụ huynh trao đổi giúp để em theo kịp chương trình. Xin cảm ơn!`, score: streak * 10 + (pct != null ? 100 - pct : 0) });
           });
         });
@@ -6616,7 +6667,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const days = lb ? Math.floor((Date.now() - lb) / 864e5) : null;
         const bk = admin && (days === null || days >= 7) ? `<div class="d-backup"><div><b>${days === null ? "Chưa sao lưu dữ liệu trên máy này." : `Đã ${days} ngày chưa sao lưu dữ liệu.`}</b><div class="att-sub">Nên tải file sao lưu mỗi tuần (gồm tài khoản, điểm danh, sổ điểm, đề thi…) và cất ở Drive.</div></div><button type="button" class="att-btn pri" data-d-backup>Sao lưu ngay</button></div>` : "";
         root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tổng quan</h3><p class="att-sub">${DAY_LONG[dow]}, ${dmy(today)} — việc cần làm hôm nay.</p></div><button type="button" class="att-btn" data-d-refresh>↻ Làm mới</button></div>
-          ${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 80%.</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}${hwHtml ? sec("Bài tập đến hạn", hwHtml) : ""}</div>`;
+          ${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 70% (không tính buổi nghỉ có phép; cần ít nhất 4 buổi).</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}${hwHtml ? sec("Bài tập đến hạn", hwHtml) : ""}</div>`;
         window.__dashAlerts = al;
       }
       window.renderDashboardTab = async function () { const key = myClasses().map((c) => c.id).join(","); if (key !== D.key) { D.key = key; D.loaded = false; } render(); if (D.busy) return; if (!D.loaded || Date.now() - D.attAt > 60000) { D.busy = true; await load(); D.attAt = Date.now(); D.busy = false; render(); } };
