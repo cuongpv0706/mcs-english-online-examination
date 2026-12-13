@@ -1066,6 +1066,7 @@
           <div class="t">Quản trị website</div>
           <div class="e" id="admHeadEmail"></div>
           <button type="button" class="v" onclick="showHomeScreen()">Xem website ↗</button>
+          <button type="button" class="v hidden" id="admProfileBtn">Hồ sơ của tôi</button>
         </div>
       </div>
       <!-- Thanh điều khiển nhanh Cổng Giáo viên (chỉ hiện cho Giáo viên, Quản lý không cần) -->
@@ -1532,6 +1533,10 @@
     </style>
 
 
+    <style id="myProfileStyles">
+      .mp-av-row{display:flex;align-items:center;gap:16px}.mp-av{width:84px;height:84px;border-radius:50%;background:#0089CF center/cover no-repeat;color:#fff;font-weight:800;font-size:34px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:3px solid #E0F2FE}
+      .sn-avatar{background-size:cover;background-position:center}
+    </style>
     <style id="regCrmStyles">
       .reg-tiles{display:flex;flex-wrap:wrap;gap:8px}.reg-tile{display:flex;flex-direction:column;align-items:flex-start;min-width:92px;padding:8px 14px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;cursor:pointer;text-align:left}
       .reg-tile b{font-size:20px;line-height:1.1;color:var(--c)}.reg-tile span{font-size:11px;font-weight:700;color:#64748B}.reg-tile.on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 18%,transparent)}
@@ -2901,6 +2906,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         listenQ(collection(db, "exam_folders"), emitFolders, "thư mục đề");
       } else if (ctx.role === "student" && ctx.id) {
         if (ctx.classId) listenD(doc(db, "classes", ctx.classId), (c) => setList("allClassesList", c ? [c] : [], null, "onRosterDataChanged"), "lớp của học viên");
+        listenD(doc(db, "students", ctx.id), (st) => { rawStudents = st ? [st] : []; pushStudents(); }, "hồ sơ học viên");
         listenQ(query(collection(db, "exam_submissions"), where("studentId", "==", ctx.id)),
           (d) => { setList("allSubmissionsList", d, SORTS.subs, "refreshTeacherDashboard"); if (typeof window.renderHomeExamCatalog === "function") { try { window.renderHomeExamCatalog(); } catch (e) {} } }, "bài làm của học viên");
         const qs = [query(collection(db, "exams"), where("openToAll", "==", true))];
@@ -3255,6 +3261,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           await updateDoc(doc(db, "students", studentId), p);
         }
         catch (err) { console.warn("Lỗi cập nhật học viên:", err); }
+      };
+      window.updateOwnProfile = async function (coll, id, patch) {
+        if (!id || String(id).startsWith("local_")) throw new Error("local");
+        await updateDoc(doc(db, coll, id), patch);
+        const key = coll === "students" ? "allStudentsList" : "allTeachersList";
+        window[key] = (window[key] || []).map(r => r.id === id ? { ...r, ...patch } : r);
+        const hook = coll === "students" ? window.onRosterDataChanged : window.onTeacherAccountsChanged;
+        if (typeof hook === "function") hook();
       };
       window.updateTeacherAccount = async function(teacherId, patch) {
         window.allTeachersList = window.allTeachersList.map(t => t.id === teacherId ? { ...t, ...patch } : t);
@@ -5011,7 +5025,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // TAB "Quản lý tài khoản Học viên": danh sách theo lớp, có tìm kiếm + hoạt động
     // ===== Giao diện danh sách tài khoản (Giáo viên / Học viên) =====
     const ACCT_COLORS = ["#0089CF", "#F0424C", "#059669", "#7C3AED", "#D97706", "#0891B2", "#DB2777", "#475569"];
-    function acctAvatar(name) {
+    function acctAvatar(name, img) {
+      if (img) return `<span class="acct-avatar" style="background:#E2E8F0 url('${String(img).replace(/'/g, "")}') center/cover"></span>`;
       const t = String(name || "?").trim();
       const ch = (t.split(/\s+/).pop() || "?").charAt(0).toUpperCase();
       let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -5130,7 +5145,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           return `
           <div class="acct-row cols-s">
             <div class="acct-stt acct-muted">${sIdx + 1}</div>
-            <div class="acct-cell acct-name">${acctAvatar(st.name)}<div style="min-width:0"><b>${escHtml(st.name)}</b>${sub ? `<span class="acct-muted">${escHtml(sub)}</span>` : ""}</div></div>
+            <div class="acct-cell acct-name">${acctAvatar(st.name, st.avatar)}<div style="min-width:0"><b>${escHtml(st.name)}</b>${sub ? `<span class="acct-muted">${escHtml(sub)}</span>` : ""}</div></div>
             <div class="acct-cell" data-label="Tài khoản"><div class="acct-user">${escHtml(st.username || "")}</div></div>
             <div class="acct-cell" data-label="Mật khẩu">${acctPwCell(st.password)}</div>
             <div class="acct-cell" data-label="Hoạt động">${actHtml}<div class="acct-muted" style="margin-top:3px">Đăng nhập: ${formatLastLogin(st.lastLoginAt)}</div></div>
@@ -5620,6 +5635,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     window.onRosterDataChanged = function() {
       updateRosterBadge();
+      try { window.refreshMyAvatar && window.refreshMyAvatar(); } catch (e) {}
       const attTab = document.getElementById("teacherTabAttendance");
       if (attTab && !attTab.classList.contains("hidden") && typeof window.renderAttendanceTab === "function" && !(document.activeElement && attTab.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName))) window.renderAttendanceTab();
       const createClassTab = document.getElementById("teacherTabCreateClass");
@@ -6877,7 +6893,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const sub = [t.gender, t.dob ? `Sinh ${t.dob}` : ""].filter(Boolean).join(" • ");
         return `
           <div class="acct-row cols-t">
-            <div class="acct-cell acct-name">${acctAvatar(t.name)}<div style="min-width:0"><b>${escHtml(t.name)}</b>${sub ? `<span class="acct-muted">${escHtml(sub)}</span>` : ""}</div></div>
+            <div class="acct-cell acct-name">${acctAvatar(t.name, t.avatar)}<div style="min-width:0"><b>${escHtml(t.name)}</b>${sub ? `<span class="acct-muted">${escHtml(sub)}</span>` : ""}</div></div>
             <div class="acct-cell" data-label="Tài khoản"><div class="acct-user">${escHtml(t.username || "")}</div></div>
             <div class="acct-cell" data-label="Mật khẩu">${acctPwCell(t.password)}</div>
             <div class="acct-cell" data-label="Lớp phụ trách"><div class="acct-chips">${chips}</div></div>
@@ -6894,6 +6910,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     document.getElementById("cancelTeacherFormBtn")?.addEventListener("click", () => document.getElementById("teacherAccountsAdminBox")?.classList.add("hidden"));
 
     window.onTeacherAccountsChanged = function() {
+      try { window.refreshMyAvatar && window.refreshMyAvatar(); } catch (e) {}
       renderTeacherAccountsList();
       // Nếu thông tin (họ tên, lớp phụ trách...) của chính Giáo viên đang đăng nhập vừa được Quản
       // lý sửa (ở một phiên trình duyệt khác), cập nhật ngay thanh tiêu đề + danh sách kết quả & sĩ
@@ -6940,6 +6957,91 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     updateRosterBadge();
 
+    // ===== HỒ SƠ CỦA TÔI (học viên & giáo viên tự đổi ảnh đại diện, thông tin liên hệ) =====
+    const PROFILE_KEYS = ["phone", "email", "address", "schoolClass", "parentPhone"];
+    function myProfileRecord() {
+      if (!loggedAccount || (loggedAccount.role !== "student" && loggedAccount.role !== "teacher")) return null;
+      const isS = loggedAccount.role === "student";
+      const list = (isS ? window.allStudentsList : window.allTeachersList) || [];
+      return list.find(r => r.id === (isS ? loggedAccount.studentId : loggedAccount.teacherId)) || null;
+    }
+    window.refreshMyAvatar = function () {
+      const av = document.getElementById("headerAvatar"); if (!av || !loggedAccount) return;
+      const rec = myProfileRecord(), canEdit = !!rec || loggedAccount.role === "student" || loggedAccount.role === "teacher";
+      if (rec && rec.avatar) { av.style.backgroundImage = `url("${rec.avatar}")`; av.style.backgroundSize = "cover"; av.style.backgroundPosition = "center"; av.textContent = ""; }
+      else { av.style.backgroundImage = ""; const parts = String(loggedAccount.name || "?").trim().split(/\s+/); av.textContent = ((loggedAccount.role === "admin" ? parts[0] : parts.pop()) || "?").charAt(0).toUpperCase(); }
+      av.style.cursor = canEdit && loggedAccount.role !== "admin" ? "pointer" : "";
+      av.title = canEdit && loggedAccount.role !== "admin" ? "Hồ sơ của tôi" : "";
+      const pb = document.getElementById("admProfileBtn"); if (pb) pb.classList.toggle("hidden", !(loggedAccount.role === "teacher"));
+    };
+    function resizeToAvatar(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const S = 192, c = document.createElement("canvas"); c.width = c.height = S;
+            const side = Math.min(img.width, img.height), sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+            const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, S, S); ctx.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+            let q = 0.85, out = c.toDataURL("image/jpeg", q);
+            while (out.length > 24000 && q > 0.4) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+            URL.revokeObjectURL(url); resolve(out);
+          } catch (e) { reject(e); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+        img.src = url;
+      });
+    }
+    window.openMyProfile = function () {
+      const rec = myProfileRecord(); if (!rec || !loggedAccount) { showToast("Chưa tải được hồ sơ. Hãy thử lại sau giây lát.", "error"); return; }
+      const isS = loggedAccount.role === "student";
+      let avatar = rec.avatar || "";
+      let m = document.getElementById("myProfileModal");
+      if (!m) { m = document.createElement("div"); m.id = "myProfileModal"; m.className = "fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"; document.body.appendChild(m); m.addEventListener("click", (e) => { if (e.target === m) m.remove(); }); }
+      const ro = (lab, val) => `<label class="reg-f"><span>${lab}</span><input value="${escHtml(val || "")}" disabled style="background:#F8FAFC;color:#64748B"></label>`;
+      const clsName = isS ? (((window.allClassesList || []).find(c => c.id === rec.classId) || {}).className || "") : "";
+      m.innerHTML = `<div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto reg-mod">
+        <div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold text-slate-900">Hồ sơ của tôi</h3><button type="button" data-x class="text-slate-400 font-bold cursor-pointer">✕</button></div>
+        <div class="mp-av-row"><div id="mpAv" class="mp-av"></div><div><label class="att-btn" style="cursor:pointer;display:inline-block">Chọn ảnh<input type="file" id="mpFile" accept="image/*" hidden></label>
+          <button type="button" class="att-btn" id="mpDel" style="margin-left:6px">Xóa ảnh</button><p class="att-sub" style="margin-top:6px">Ảnh tự cắt vuông và thu nhỏ.</p></div></div>
+        <form id="mpForm" class="space-y-3" style="margin-top:12px">
+          ${ro("Họ và tên", rec.name)}
+          <div class="grid grid-cols-2 gap-3">${ro("Tên đăng nhập", rec.username)}${ro(isS ? "Lớp ở trung tâm" : "Vai trò", isS ? clsName : "Giáo viên")}</div>
+          <p class="att-sub" style="margin:-4px 0 4px">Họ tên, ngày sinh, lớp và mật khẩu do trung tâm quản lý. Cần sửa, hãy báo thầy cô quản trị.</p>
+          <div class="grid grid-cols-2 gap-3"><label class="reg-f"><span>Số điện thoại</span><input name="phone" maxlength="20" inputmode="tel" value="${escHtml(rec.phone || "")}"></label>
+          <label class="reg-f"><span>Email</span><input name="email" type="email" maxlength="80" value="${escHtml(rec.email || "")}"></label></div>
+          ${isS ? `<div class="grid grid-cols-2 gap-3"><label class="reg-f"><span>Lớp học tại trường</span><input name="schoolClass" maxlength="40" value="${escHtml(rec.schoolClass || "")}"></label>
+          <label class="reg-f"><span>SĐT phụ huynh</span><input name="parentPhone" maxlength="20" inputmode="tel" value="${escHtml(rec.parentPhone || "")}"></label></div>` : ""}
+          <label class="reg-f"><span>Địa chỉ</span><input name="address" maxlength="120" value="${escHtml(rec.address || "")}"></label>
+          <div class="flex justify-end gap-2 pt-1"><button type="button" data-x class="att-btn">Hủy</button><button type="submit" class="att-btn pri">Lưu hồ sơ</button></div>
+        </form></div>`;
+      const paint = () => { const a = m.querySelector("#mpAv"); if (avatar) { a.style.backgroundImage = `url("${avatar}")`; a.textContent = ""; } else { a.style.backgroundImage = ""; a.textContent = (String(rec.name || "?").trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase(); } };
+      paint();
+      m.querySelectorAll("[data-x]").forEach(b => b.addEventListener("click", () => m.remove()));
+      m.querySelector("#mpDel").addEventListener("click", () => { avatar = ""; paint(); });
+      m.querySelector("#mpFile").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+        if (!/^image\//.test(f.type)) { showToast("Hãy chọn một file ảnh.", "error"); return; }
+        try { avatar = await resizeToAvatar(f); paint(); } catch (er) { showToast("Không đọc được ảnh này.", "error"); }
+      });
+      m.querySelector("#mpForm").addEventListener("submit", async (e) => {
+        e.preventDefault(); const f = e.target, btn = f.querySelector("[type=submit]"); btn.disabled = true;
+        const patch = { avatar, profileUpdatedAt: Date.now() };
+        PROFILE_KEYS.forEach(k => { if (f.elements[k]) patch[k] = String(f.elements[k].value || "").trim(); });
+        if (patch.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(patch.email)) { showToast("Email chưa đúng định dạng.", "error"); btn.disabled = false; return; }
+        try {
+          await window.updateOwnProfile(isS ? "students" : "teachers", rec.id, patch);
+          showToast("Đã lưu hồ sơ."); m.remove();
+        } catch (er) { console.warn(er); btn.disabled = false; showToast("Chưa lưu được hồ sơ. Hãy thử lại.", "error"); }
+      });
+    };
+    // Lưu hồ sơ: ưu tiên ghi thẳng Firestore (báo lỗi thật), nếu không có thì dùng bản lưu cục bộ
+    window.updateOwnProfile = window.updateOwnProfile || (async function (coll, id, patch) {
+      if (coll === "students") return window.updateStudentAccount(id, patch);
+      return window.updateTeacherAccount(id, patch);
+    });
+    document.getElementById("headerAvatar")?.addEventListener("click", () => { if (loggedAccount && loggedAccount.role !== "admin") window.openMyProfile(); });
+    document.getElementById("admProfileBtn")?.addEventListener("click", () => window.openMyProfile());
+
     function updateHeaderAccountUI() {
       const badgeName = document.getElementById("headerBadgeName");
       const badgeRole = document.getElementById("headerBadgeRole");
@@ -6961,6 +7063,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const parts = nm.split(/\s+/);
         av.textContent = ((loggedAccount.role === "admin" ? parts[0] : parts.pop()) || "?").charAt(0).toUpperCase();
       }
+      try { window.refreshMyAvatar(); } catch (e) {}
       if (loggedAccount) {
         headerAuthBtn.classList.add("hidden");
         headerUserBadge.classList.remove("hidden");

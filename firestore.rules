@@ -21,6 +21,18 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']);
     }
 
+    // Học viên / giáo viên tự sửa hồ sơ liên hệ và ảnh đại diện (không đụng tới họ tên, lớp, mật khẩu)
+    function onlyProfile() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['avatar', 'phone', 'email', 'address', 'schoolClass', 'parentPhone', 'profileUpdatedAt'])
+        && (!('avatar' in d) || (d.avatar is string && d.avatar.size() <= 40000))
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 20))
+        && (!('parentPhone' in d) || (d.parentPhone is string && d.parentPhone.size() <= 20))
+        && (!('email' in d) || (d.email is string && d.email.size() <= 80))
+        && (!('address' in d) || (d.address is string && d.address.size() <= 120))
+        && (!('schoolClass' in d) || (d.schoolClass is string && d.schoolClass.size() <= 40));
+    }
+
     function validRegistration() {
       let d = request.resource.data;
       return d.keys().hasOnly(['parentName', 'phone', 'studentName', 'grade', 'course', 'campus', 'note', 'createdAt', 'status'])
@@ -34,12 +46,12 @@ service cloud.firestore {
     match /students/{id} {
       allow read: if signedIn();
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (signedIn() && onlyLastLogin());
+      allow update: if isAdmin() || (signedIn() && (onlyLastLogin() || onlyProfile()));
     }
     match /teachers/{id} {
       allow read: if signedIn();
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (signedIn() && onlyLastLogin());
+      allow update: if isAdmin() || (signedIn() && (onlyLastLogin() || onlyProfile()));
     }
 
     // Mật khẩu dạng chữ (để Quản trị xem và gửi lại cho học viên): chỉ Quản trị
