@@ -7889,14 +7889,26 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const list = (isS ? window.allStudentsList : window.allTeachersList) || [];
       return list.find(r => r.id === (isS ? loggedAccount.studentId : loggedAccount.teacherId)) || null;
     }
+    const ADMIN_AV_KEY = "mcs_admin_avatar";
+    function myAvatarUrl() {
+      if (!loggedAccount) return "";
+      if (loggedAccount.role === "admin") { try { return localStorage.getItem(ADMIN_AV_KEY) || ""; } catch (e) { return ""; } }
+      const rec = myProfileRecord(); return (rec && rec.avatar) || "";
+    }
     window.refreshMyAvatar = function () {
       const av = document.getElementById("headerAvatar"); if (!av || !loggedAccount) return;
-      const rec = myProfileRecord(), canEdit = !!rec || loggedAccount.role === "student" || loggedAccount.role === "teacher";
-      if (rec && rec.avatar) { av.style.backgroundImage = `url("${rec.avatar}")`; av.style.backgroundSize = "cover"; av.style.backgroundPosition = "center"; av.textContent = ""; }
-      else { av.style.backgroundImage = ""; const parts = String(loggedAccount.name || "?").trim().split(/\s+/); av.textContent = ((loggedAccount.role === "admin" ? parts[0] : parts.pop()) || "?").charAt(0).toUpperCase(); }
-      av.style.cursor = canEdit && loggedAccount.role !== "admin" ? "pointer" : "";
-      av.title = canEdit && loggedAccount.role !== "admin" ? "Hồ sơ của tôi" : "";
-      const pb = document.getElementById("admProfileBtn"); if (pb) pb.style.display = loggedAccount.role === "teacher" ? "" : "none";
+      const url = myAvatarUrl(), isAdm = loggedAccount.role === "admin";
+      if (url) { av.style.backgroundImage = `url("${url}")`; av.style.backgroundSize = "cover"; av.style.backgroundPosition = "center"; av.textContent = ""; }
+      else { av.style.backgroundImage = ""; const parts = String(loggedAccount.name || "?").trim().split(/\s+/); av.textContent = ((isAdm ? parts[0] : parts.pop()) || "?").charAt(0).toUpperCase(); }
+      av.style.cursor = "pointer"; av.title = isAdm ? "Đổi ảnh đại diện" : "Hồ sơ của tôi";
+      // Ảnh ở thẻ tài khoản bên trái bảng quản trị / giáo viên
+      const lg = document.getElementById("admHeadLogo");
+      if (lg) {
+        if (!lg.dataset.orig) { const o = document.querySelector('img[alt="Logo MCS English Center"]'); if (lg.src) lg.dataset.orig = lg.src; else if (o) lg.dataset.orig = o.src; }
+        const want = url || lg.dataset.orig || ""; if (want && lg.src !== want) lg.src = want;
+      }
+      const pb = document.getElementById("admProfileBtn");
+      if (pb) { pb.style.display = (loggedAccount.role === "teacher" || isAdm) ? "" : "none"; pb.textContent = isAdm ? "Đổi ảnh đại diện" : "Hồ sơ của tôi"; }
     };
     function resizeToAvatar(file) {
       return new Promise((resolve, reject) => {
@@ -7915,7 +7927,33 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         img.src = url;
       });
     }
+    function openAdminAvatar() {
+      let avatar = myAvatarUrl();
+      let m = document.getElementById("myProfileModal"); if (m) m.remove();
+      m = document.createElement("div"); m.id = "myProfileModal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+      m.className = "fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"; document.body.appendChild(m);
+      m.addEventListener("click", (e) => { if (e.target === m) m.remove(); });
+      m.innerHTML = `<div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 reg-mod">
+        <div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold text-slate-900">Ảnh đại diện quản trị</h3><button type="button" data-x class="text-slate-400 font-bold cursor-pointer">✕</button></div>
+        <div class="mp-av-row"><div id="mpAv" class="mp-av"></div><div><label class="att-btn" style="cursor:pointer;display:inline-block">Chọn ảnh<input type="file" id="mpFile" accept="image/*" hidden></label>
+          <button type="button" class="att-btn" id="mpDel" style="margin-left:6px">Xóa ảnh</button><p class="att-sub" style="margin-top:6px">Ảnh tự cắt vuông và thu nhỏ. Ảnh của tài khoản quản trị chỉ lưu trên trình duyệt này.</p></div></div>
+        <div class="flex justify-end gap-2 pt-3"><button type="button" data-x class="att-btn">Hủy</button><button type="button" id="mpSave" class="att-btn pri">Lưu ảnh</button></div></div>`;
+      const paint = () => { const a = m.querySelector("#mpAv"); if (avatar) { a.style.backgroundImage = `url("${avatar}")`; a.textContent = ""; } else { a.style.backgroundImage = ""; a.textContent = String((loggedAccount && loggedAccount.name) || "Q").trim().charAt(0).toUpperCase(); } };
+      paint();
+      m.querySelectorAll("[data-x]").forEach(b => b.addEventListener("click", () => m.remove()));
+      m.querySelector("#mpDel").addEventListener("click", () => { avatar = ""; paint(); });
+      m.querySelector("#mpFile").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+        if (!/^image\//.test(f.type)) { showToast("Hãy chọn một file ảnh.", "error"); return; }
+        try { avatar = await resizeToAvatar(f); paint(); } catch (er) { showToast("Không đọc được ảnh này.", "error"); }
+      });
+      m.querySelector("#mpSave").addEventListener("click", () => {
+        try { if (avatar) localStorage.setItem(ADMIN_AV_KEY, avatar); else localStorage.removeItem(ADMIN_AV_KEY); } catch (e) { showToast("Trình duyệt không cho lưu ảnh.", "error"); return; }
+        window.refreshMyAvatar(); showToast("Đã cập nhật ảnh đại diện."); m.remove();
+      });
+    }
     window.openMyProfile = function () {
+      if (loggedAccount && loggedAccount.role === "admin") { openAdminAvatar(); return; }
       const rec = myProfileRecord(); if (!rec || !loggedAccount) { showToast("Chưa tải được hồ sơ. Hãy thử lại sau giây lát.", "error"); return; }
       const isS = loggedAccount.role === "student";
       let avatar = rec.avatar || "";
@@ -7963,7 +8001,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (coll === "students") return window.updateStudentAccount(id, patch);
       return window.updateTeacherAccount(id, patch);
     });
-    document.getElementById("headerAvatar")?.addEventListener("click", () => { if (loggedAccount && loggedAccount.role !== "admin") window.openMyProfile(); });
+    document.getElementById("headerAvatar")?.addEventListener("click", () => { if (loggedAccount) window.openMyProfile(); });
     document.getElementById("admProfileBtn")?.addEventListener("click", () => window.openMyProfile());
 
     function updateHeaderAccountUI() {
