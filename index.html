@@ -1098,6 +1098,11 @@
       .sp-form label span{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}.sp-form input{width:100%;border:1px solid #CBD5E1;border-radius:10px;padding:8px 10px;font-size:14px}
       .sp-ta{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55;font-family:inherit}
       .acct-name .sp-link{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct-name .sp-link:hover{color:#0089CF;text-decoration:underline}
+      .reg-stats{margin:10px 0 14px;border:1px solid #E2E8F0;border-radius:14px;background:#fff;padding:0 14px}.reg-stats>summary{cursor:pointer;font-weight:800;font-size:13px;color:#0B3C66;padding:11px 0}
+      .rs-grid{display:grid;gap:14px;padding:4px 0 14px}@media(min-width:900px){.rs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      .rs-box h5{margin:0 0 6px;font-size:12.5px;font-weight:800;color:#0F172A}.rs-row{display:grid;grid-template-columns:minmax(90px,1.3fr) 2fr 70px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
+      .rs-bar{height:9px;border-radius:99px;background:#E2E8F0;overflow:hidden;position:relative}.rs-bar i{display:block;height:100%;background:#0089CF}.rs-bar i.en{background:#10B981;position:absolute;left:0;top:0}
+      .rs-note{font-size:11.5px;color:#64748B;margin-top:4px}
       #admBottomNav,#admMoreSheet{display:none}
       @media (max-width:1023px){
         body:has(#teacherScreen.adm:not(.hidden)) #admBottomNav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid #E2E8F0;box-shadow:0 -4px 16px rgba(15,23,42,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -2370,6 +2375,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           </div>
         </div>
         <div id="regTiles" class="reg-tiles"></div>
+        <details id="regStats" class="reg-stats"><summary>Thống kê tuyển sinh (theo nguồn, khóa học, tháng)</summary><div id="regStatsBody"></div></details>
         <div id="regList" class="space-y-2.5"></div>
       </div>
     </div>
@@ -5528,6 +5534,24 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const tiles = [["", "Tất cả", list.length, "#0B3C66"], ...Object.entries(REG_STATUS).map(([k, v]) => [k, v[0], cnt(k), v[1]]), ["due", "Cần gọi lại", dueN, "#B91C1C"]];
       const tb = document.getElementById("regTiles");
       if (tb) tb.innerHTML = tiles.map(([k, lab, n, c]) => `<button type="button" data-reg-tile="${k}" class="reg-tile ${cur === k ? "on" : ""}" style="--c:${c}"><b>${n}</b><span>${lab}</span></button>`).join("");
+      // Thống kê tuyển sinh
+      try {
+        const sb = document.getElementById("regStatsBody");
+        if (sb) {
+          const enr = (r) => (r.status || "new") === "enrolled", n = list.length, en = list.filter(enr).length;
+          const group = (keyFn, order) => { const m = {}; list.forEach((r) => { const k = (keyFn(r) || "").toString().trim() || "Chưa ghi"; (m[k] = m[k] || { n: 0, e: 0 }); m[k].n++; if (enr(r)) m[k].e++; }); const ks = Object.keys(m).sort((a, b) => m[b].n - m[a].n || a.localeCompare(b)); return ks.map((k) => [k, m[k]]); };
+          const bars = (rows, pctOf) => { const mx = Math.max(1, ...rows.map((r) => r[1].n)); return rows.length ? rows.map(([k, v]) => `<div class="rs-row"><span>${escHtml(k)}</span><div class="rs-bar" title="${v.n} liên hệ, ${v.e} đã xếp lớp"><i style="width:${(v.n / mx) * 100}%"></i><i class="en" style="width:${(v.e / mx) * 100}%"></i></div><span><b>${v.n}</b> • ${pctOf != null ? (pctOf ? Math.round((v.n / pctOf) * 100) : 0) : (v.n ? Math.round((v.e / v.n) * 100) : 0)}%</span></div>`).join("") : `<div class="rs-note">Chưa có dữ liệu.</div>`; };
+          const now = new Date(), months = []; for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`); }
+          const byM = {}; list.forEach((r) => { if (!r.createdAt) return; const d = new Date(r.createdAt), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; (byM[k] = byM[k] || { n: 0, e: 0 }); byM[k].n++; if (enr(r)) byM[k].e++; });
+          const monthRows = months.map((k) => [k.split("-").reverse().join("/"), byM[k] || { n: 0, e: 0 }]);
+          const contacted = list.filter((r) => (r.status || "new") !== "new").length, trial = list.filter((r) => ["trial", "enrolled"].includes(r.status || "new") || r.trialDate).length;
+          sb.innerHTML = `<div class="rs-grid">
+            <div class="rs-box"><h5>Phễu tuyển sinh</h5>${bars([["Tổng liên hệ", { n, e: 0 }], ["Đã liên hệ", { n: contacted, e: 0 }], ["Đã hẹn test / học thử", { n: trial, e: 0 }], ["Đã xếp lớp", { n: en, e: en }]], n)}<div class="rs-note">Tỉ lệ chuyển đổi (xếp lớp / tổng liên hệ): <b>${n ? Math.round((en / n) * 100) : 0}%</b></div></div>
+            <div class="rs-box"><h5>Theo tháng (6 tháng gần nhất)</h5>${bars(monthRows)}<div class="rs-note">Thanh xanh lá = số đã xếp lớp; phần trăm = tỉ lệ xếp lớp.</div></div>
+            <div class="rs-box"><h5>Theo nguồn liên hệ</h5>${bars(group((r) => r.source))}</div>
+            <div class="rs-box"><h5>Theo khóa học quan tâm</h5>${bars(group((r) => r.course))}</div></div>`;
+        }
+      } catch (err) { console.warn("regStats", err); }
       const rows = regFiltered().slice().sort((a, b) => (regIsDue(b) - regIsDue(a)) || ((b.createdAt || 0) - (a.createdAt || 0)));
       if (!rows.length) { box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">${list.length ? "Không có đăng ký phù hợp bộ lọc." : "Chưa có đăng ký nào. Bấm “+ Thêm liên hệ” để nhập học viên tiềm năng từ Zalo, điện thoại hoặc đến trực tiếp."}</div>`; return; }
       const keepOpen = new Set([...document.querySelectorAll("#regList details[open]")].map(d => d.dataset.id));
