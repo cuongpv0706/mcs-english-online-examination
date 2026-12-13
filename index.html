@@ -276,6 +276,7 @@
         </div>
         <button type="button" class="sn-link" data-sn="placement">Kiểm tra trình độ</button>
         <button type="button" class="sn-link hidden" data-sn="practice" id="snPracticeLink">Luyện đề</button>
+        <button type="button" class="sn-link hidden" data-hub-open id="snHubLink">Lớp của tôi</button>
         <button type="button" class="sn-link" data-sn="register">Đăng ký tư vấn</button>
       </nav>
       <div id="siteNavMobile">
@@ -285,6 +286,7 @@
         <button type="button" class="sub" data-sn="courses" data-sn-sub="thpt">Khối THPT</button>
         <button type="button" data-sn="placement">Kiểm tra trình độ</button>
         <button type="button" data-sn="practice" class="hidden" id="snPracticeLinkM">Luyện đề</button>
+        <button type="button" data-hub-open class="hidden" id="snHubLinkM">Lớp của tôi</button>
         <button type="button" data-sn="register">Đăng ký tư vấn</button>
       </div>
       <button type="button" class="sn-burger" id="snBurger" aria-label="Mở menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -1025,7 +1027,7 @@
       #teacherScreen.adm [data-teacher-tab=registrations]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h16v12H5.17L4%2017.17V4z%27/%3E%3Cpath%20d%3D%27M8%209h8M8%2013h5%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h16v12H5.17L4%2017.17V4z%27/%3E%3Cpath%20d%3D%27M8%209h8M8%2013h5%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=create_class]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M12%208v6M9%2011h6%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M12%208v6M9%2011h6%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=manage_teachers]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E")}
-      #teacherScreen.adm [data-teacher-tab=manage_students]::before,#teacherScreen.adm [data-teacher-tab=class_info]::before,#teacherScreen.adm [data-teacher-tab=attendance]::before,#teacherScreen.adm [data-teacher-tab=gradebook]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=manage_students]::before,#teacherScreen.adm [data-teacher-tab=class_info]::before,#teacherScreen.adm [data-teacher-tab=attendance]::before,#teacherScreen.adm [data-teacher-tab=gradebook]::before,#teacherScreen.adm [data-teacher-tab=posts]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=create_exam]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%203H6a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V9z%27/%3E%3Cpath%20d%3D%27M14%203v6h6M12%2012v6M9%2015h6%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%203H6a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V9z%27/%3E%3Cpath%20d%3D%27M14%203v6h6M12%2012v6M9%2015h6%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=manage_exams]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%207a2%202%200%200%201%202-2h4l2%202h8a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%207a2%202%200%200%201%202-2h4l2%202h8a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=flashcards]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%276%27%20width%3D%2714%27%20height%3D%2712%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M7%203h12a2%202%200%200%201%202%202v11%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%276%27%20width%3D%2714%27%20height%3D%2712%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M7%203h12a2%202%200%200%201%202%202v11%27/%3E%3C/svg%3E")}
@@ -1033,7 +1035,7 @@
       #teacherScreen.adm .adm-grp{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;padding:12px 12px 4px}
       #teacherScreen.adm .adm-grp[data-g=g1]{padding-top:4px}
       #teacherScreen.adm .adm-grp[data-g=g1]{order:0}#teacherScreen.adm [data-teacher-tab=registrations]{order:1}
-      #teacherScreen.adm .adm-grp[data-g=g2]{order:10}#teacherScreen.adm [data-teacher-tab=create_class]{order:11}#teacherScreen.adm [data-teacher-tab=manage_teachers]{order:12}#teacherScreen.adm [data-teacher-tab=manage_students]{order:13}#teacherScreen.adm [data-teacher-tab=attendance]{order:14}#teacherScreen.adm [data-teacher-tab=gradebook]{order:15}
+      #teacherScreen.adm .adm-grp[data-g=g2]{order:10}#teacherScreen.adm [data-teacher-tab=create_class]{order:11}#teacherScreen.adm [data-teacher-tab=manage_teachers]{order:12}#teacherScreen.adm [data-teacher-tab=manage_students]{order:13}#teacherScreen.adm [data-teacher-tab=attendance]{order:14}#teacherScreen.adm [data-teacher-tab=gradebook]{order:15}#teacherScreen.adm [data-teacher-tab=posts]{order:16}
       #teacherScreen.adm .adm-grp[data-g=g3]{order:20}#teacherScreen.adm [data-teacher-tab=create_exam]{order:21}#teacherScreen.adm [data-teacher-tab=manage_exams]{order:22}#teacherScreen.adm [data-teacher-tab=flashcards]{order:23}
       #teacherScreen.adm .adm-grp[data-g=g4]{order:30}#teacherScreen.adm [data-teacher-tab=storage]{order:31}
       /* Giáo viên dùng chung bố cục menu trái với Quản trị */
@@ -1043,6 +1045,7 @@
       #teacherScreen.tch [data-teacher-tab=create_class]{order:12}
       #teacherScreen.tch [data-teacher-tab=attendance]{order:13}
       #teacherScreen.tch [data-teacher-tab=gradebook]{order:14}
+      #teacherScreen.tch [data-teacher-tab=posts]{order:15}
       /* Đang ở trang Quản trị: thanh trên cùng chỉ giữ logo + tài khoản */
       body:has(#teacherScreen.adm:not(.hidden)) #siteNav,body:has(#teacherScreen.adm:not(.hidden)) .sn-burger,body:has(#teacherScreen.adm:not(.hidden)) #snAdminBtn{display:none!important}
       @media (min-width:1024px){
@@ -1086,6 +1089,9 @@
           </button>
           <button type="button" data-teacher-tab="gradebook" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Sổ điểm &amp; nhận xét</span>
+          </button>
+          <button type="button" data-teacher-tab="posts" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
+            <span>Bài tập &amp; thông báo</span>
           </button>
           <button type="button" data-teacher-tab="create_exam" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Tạo đề thi</span>
@@ -1498,6 +1504,7 @@
 
     <!-- TAB 3: TẠO ĐỀ MỚI & QUẢN LÝ KHO ĐỀ THI (DÀNH CHO QUẢN LÝ / GIÁO VIÊN) -->
     <!-- TAB "Thông tin lớp học" (Giáo viên): chọn lớp -> danh sách HV + tài khoản/mật khẩu + thống kê; chọn bài thi -> kết quả -->
+    <div id="teacherTabPosts" class="hidden space-y-4"><div id="poRoot" class="att bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs"></div></div>
     <div id="teacherTabGradebook" class="hidden space-y-4"><div id="gbRoot" class="att bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs"></div></div>
     <div id="teacherTabAttendance" class="hidden space-y-4"><div id="attRoot" class="att bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs"></div></div>
     <div id="teacherTabClassInfo" class="hidden space-y-4">
@@ -1551,6 +1558,16 @@
       .reg-det-grid span,.reg-f span{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px}
       .reg-det-grid input,.reg-det-grid select,.reg-det-grid textarea,.reg-f input,.reg-f select,.reg-f textarea{width:100%;padding:8px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:14px;background:#fff;outline:none}
       .reg-ok{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:12px;font-size:13px;color:#065F46}.reg-ok code{background:#fff;padding:1px 6px;border-radius:6px;font-weight:700}
+    </style>
+    <style id="postsStyles">
+      .p-chks{display:flex;flex-wrap:wrap;gap:8px}.p-chk{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:#334155;cursor:pointer}
+      .p-card{border:1px solid #E2E8F0;border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}.p-card.pin{border-color:#FCD34D;background:#FFFBEB}.p-card.done{background:#F0FDF4;border-color:#BBF7D0}
+      .p-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:2px;font-size:15px;color:#0F172A}.p-body{margin-top:8px;font-size:14px;line-height:1.6;color:#334155}
+      .p-b{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800;text-transform:uppercase}.p-b.notice{background:#DBEAFE;color:#1D4ED8}.p-b.homework{background:#EDE9FE;color:#6D28D9}.p-b.pinb{background:#FEF3C7;color:#B45309}
+      .p-prog{margin-top:8px;font-size:13px;color:#334155}.p-prog summary{cursor:pointer;color:#B45309;font-weight:700;margin-top:4px}.p-slot{padding:4px 0;font-size:14px}
+      .hub-screen{display:none;position:fixed;inset:0;z-index:9000;background:#EEF4FA;overflow:auto;padding:16px 12px}.hub-wrap{max-width:760px;margin:0 auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(11,60,102,.12)}
+      .hub-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hub-t{font-size:22px;font-weight:800;color:#0B3C66}
+      .hub-dot{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:#F0424C;color:#fff;font-size:11px;font-weight:800;text-align:center;line-height:18px;margin-left:4px}
     </style>
     <style id="gradebookStyles">
       .g-add{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px}.g-add input[type=text]{width:220px}
@@ -2975,7 +2992,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     };
     // Sao lưu toàn bộ dữ liệu (chỉ Quản trị): đọc mọi bộ sưu tập rồi trả về 1 đối tượng để tải về dạng JSON
     window.exportFullBackup = async function (onProgress) {
-      const names = ["classes", "students", "teachers", "credentials", "exams", "exam_contents", "exam_folders", "exam_submissions", "flashcards", "registrations", "attendance", "gradebook", "parent_reports"];
+      const names = ["classes", "students", "teachers", "credentials", "exams", "exam_contents", "exam_folders", "exam_submissions", "flashcards", "registrations", "attendance", "gradebook", "parent_reports", "posts", "hw_done"];
       const data = {}; const counts = {}; const failed = [];
       for (const name of names) {
         if (typeof onProgress === "function") onProgress(name);
@@ -3185,6 +3202,24 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const { id, ...data } = rec;
         await setDoc(doc(db, "attendance", id), data);
         return rec;
+      };
+      window.loadPosts = async function (classIds) {
+        const out = new Map();
+        if (classIds === null) { (await getDocs(collection(db, "posts"))).docs.forEach((d) => out.set(d.id, { id: d.id, ...d.data() })); }
+        else { const ids = [...new Set([...(classIds || []), "ALL"])]; for (let i = 0; i < ids.length; i += 30) (await getDocs(query(collection(db, "posts"), where("classIds", "array-contains-any", ids.slice(i, i + 30))))).docs.forEach((d) => out.set(d.id, { id: d.id, ...d.data() })); }
+        return [...out.values()];
+      };
+      window.savePost = async function (rec) { const { id, ...data } = rec; if (id) { await setDoc(doc(db, "posts", id), data); return id; } const r = await addDoc(collection(db, "posts"), data); return r.id; };
+      window.deletePost = async function (id) { await deleteDoc(doc(db, "posts", id)); };
+      window.loadHwDone = async function (q) {
+        const out = [];
+        if (q.studentId) (await getDocs(query(collection(db, "hw_done"), where("studentId", "==", q.studentId)))).docs.forEach((d) => out.push(d.data()));
+        else { const ids = q.hwIds || []; for (let i = 0; i < ids.length; i += 30) (await getDocs(query(collection(db, "hw_done"), where("hwId", "in", ids.slice(i, i + 30))))).docs.forEach((d) => out.push(d.data())); }
+        return out;
+      };
+      window.setHwDone = async function (hwId, studentId, classId, done) {
+        const ref = doc(db, "hw_done", hwId + "_" + studentId);
+        if (done) await setDoc(ref, { hwId, studentId, classId, at: Date.now() }); else await deleteDoc(ref);
       };
       window.loadGradebook = async function (classId) {
         const snap = await getDocs(query(collection(db, "gradebook"), where("classId", "==", classId)));
@@ -3609,6 +3644,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       all[rec.id] = rec; localStorage.setItem("mcs_attendance_v1", JSON.stringify(all)); return rec;
     };
     const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
+    window.loadPosts = window.loadPosts || async function(classIds) { const all = Object.values(lsGet("mcs_posts_v1")); return classIds === null ? all : all.filter(p => (p.classIds || []).includes("ALL") || (p.classIds || []).some(c => classIds.includes(c))); };
+    window.savePost = window.savePost || async function(rec) { const a = lsGet("mcs_posts_v1"); const id = rec.id || ("p" + Date.now().toString(36)); a[id] = { ...rec, id }; localStorage.setItem("mcs_posts_v1", JSON.stringify(a)); return id; };
+    window.deletePost = window.deletePost || async function(id) { const a = lsGet("mcs_posts_v1"); delete a[id]; localStorage.setItem("mcs_posts_v1", JSON.stringify(a)); };
+    window.loadHwDone = window.loadHwDone || async function(q) { return Object.values(lsGet("mcs_hwdone_v1")).filter(d => q.studentId ? d.studentId === q.studentId : (q.hwIds || []).includes(d.hwId)); };
+    window.setHwDone = window.setHwDone || async function(hwId, studentId, classId, done) { const a = lsGet("mcs_hwdone_v1"); const k = hwId + "_" + studentId; if (done) a[k] = { hwId, studentId, classId, at: Date.now() }; else delete a[k]; localStorage.setItem("mcs_hwdone_v1", JSON.stringify(a)); };
     window.loadGradebook = window.loadGradebook || async function(classId) { return Object.values(lsGet("mcs_gradebook_v1")).filter(r => r.classId === classId); };
     window.saveGradebookDoc = window.saveGradebookDoc || async function(rec) { const a = lsGet("mcs_gradebook_v1"); a[rec.id] = rec; localStorage.setItem("mcs_gradebook_v1", JSON.stringify(a)); return rec; };
     window.saveParentReport = window.saveParentReport || async function(tok, data) { const a = lsGet("mcs_preports_v1"); a[tok] = data; localStorage.setItem("mcs_preports_v1", JSON.stringify(a)); };
@@ -5669,6 +5709,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     window.onRosterDataChanged = function() {
       updateRosterBadge();
       try { window.refreshMyAvatar && window.refreshMyAvatar(); } catch (e) {}
+      const poTab = document.getElementById("teacherTabPosts");
+      if (poTab && !poTab.classList.contains("hidden") && typeof window.renderPostsTab === "function" && !(document.activeElement && poTab.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) window.renderPostsTab();
       const gbTab = document.getElementById("teacherTabGradebook");
       if (gbTab && !gbTab.classList.contains("hidden") && typeof window.renderGradebookTab === "function" && !(document.activeElement && gbTab.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) window.renderGradebookTab();
       const attTab = document.getElementById("teacherTabAttendance");
@@ -5695,6 +5737,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       class_info: { idle: "bg-blue-50 text-[#0089CF] hover:bg-blue-100", active: "bg-[#0089CF] text-white" },
       attendance: { idle: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100", active: "bg-emerald-600 text-white" },
       gradebook: { idle: "bg-amber-50 text-amber-700 hover:bg-amber-100", active: "bg-amber-600 text-white" },
+      posts: { idle: "bg-violet-50 text-violet-700 hover:bg-violet-100", active: "bg-violet-600 text-white" },
       create_exam: { idle: "bg-amber-50 text-amber-700 hover:bg-amber-100", active: "bg-amber-500 text-white" },
       manage_exams: { idle: "bg-purple-50 text-purple-700 hover:bg-purple-100", active: "bg-purple-600 text-white" },
       create_class: { idle: "bg-blue-50 text-[#0089CF] hover:bg-blue-100", active: "bg-[#0089CF] text-white" },
@@ -5727,6 +5770,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("teacherTabClassInfo")?.classList.toggle("hidden", tab !== "class_info");
       document.getElementById("teacherTabAttendance")?.classList.toggle("hidden", tab !== "attendance");
       document.getElementById("teacherTabGradebook")?.classList.toggle("hidden", tab !== "gradebook");
+      document.getElementById("teacherTabPosts")?.classList.toggle("hidden", tab !== "posts");
       document.getElementById("teacherTabCreateExam")?.classList.toggle("hidden", tab !== "create_exam");
       document.getElementById("teacherTabManageExams")?.classList.toggle("hidden", tab !== "manage_exams");
       document.getElementById("teacherTabCreateClass")?.classList.toggle("hidden", tab !== "create_class");
@@ -5739,6 +5783,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (tab === "class_info") renderTeacherClassInfoUI();
       if (tab === "attendance" && typeof window.renderAttendanceTab === "function") window.renderAttendanceTab();
       if (tab === "gradebook" && typeof window.renderGradebookTab === "function") window.renderGradebookTab();
+      if (tab === "posts" && typeof window.renderPostsTab === "function") window.renderPostsTab();
       if (tab === "create_exam") { renderBuilderFolderSelect(); }
       if (tab === "create_exam") { renderAssignClassList(getCheckedAssignClassIds().length ? getCheckedAssignClassIds() : (editingCustomExamId ? (getAllAvailableExams().find(e => e.id === editingCustomExamId) || {}).assignedClassIds : [])); }
       if (tab === "manage_exams") renderTeacherManagedExams();
@@ -6295,6 +6340,155 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <button type="button" class="pr-print" onclick="window.print()">In / Lưu PDF</button>`;
       }
       try { const bc = new URLSearchParams(location.search).get("bc"); if (bc && /^[a-z0-9]{10,40}$/i.test(bc)) setTimeout(() => showParentReport(bc), 0); } catch (e) {}
+    })();
+
+    // ===== THÔNG BÁO & BÀI TẬP (giáo viên đăng) + "LỚP CỦA TÔI" (học viên xem) =====
+    (function postsModule() {
+      const dmy = (s) => s ? String(s).split("-").reverse().join("/") : "";
+      const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+      const okLink = (u) => /^https?:\/\//i.test(String(u || "").trim());
+      const when = (t) => t ? new Date(t).toLocaleDateString("vi-VN") : "";
+      const DAYS = [["1", "T2"], ["2", "T3"], ["3", "T4"], ["4", "T5"], ["5", "T6"], ["6", "T7"], ["0", "CN"]];
+      const getClass = (id) => (window.allClassesList || []).find((c) => c.id === id);
+      function myClasses() {
+        const allowed = getAllowedClassIdsForCurrentUser();
+        let l = (window.allClassesList || []).slice(); if (allowed) l = l.filter((c) => allowed.includes(c.id));
+        return l.sort((a, b) => String(a.className).localeCompare(String(b.className), "vi", { numeric: true }));
+      }
+      const targetNames = (p) => (p.classIds || []).includes("ALL") ? "Tất cả các lớp" : (p.classIds || []).map((id) => { const c = getClass(id); return c ? "Lớp " + c.className : ""; }).filter(Boolean).join(", ");
+      const linkBtn = (u) => okLink(u) ? `<a class="att-btn" href="${escHtml(u)}" target="_blank" rel="noopener">Mở liên kết ↗</a>` : "";
+
+      // ---------- Phía giáo viên / quản trị ----------
+      const P = { type: "notice", posts: [], done: [], loaded: false, editId: "", sel: new Set(), form: { title: "", body: "", link: "", due: "", pinned: false } };
+      async function loadStaff() {
+        try {
+          const allowed = getAllowedClassIdsForCurrentUser();
+          P.posts = await window.loadPosts(allowed === null ? null : allowed);
+          const hw = P.posts.filter((p) => p.type === "homework").map((p) => p.id);
+          P.done = hw.length ? await window.loadHwDone({ hwIds: hw }) : [];
+          P.loaded = true;
+        } catch (e) { console.warn(e); showToast("Chưa tải được thông báo / bài tập.", "error"); }
+      }
+      function staffView() {
+        const classes = myClasses(), admin = isAdminLoggedIn(), f = P.form;
+        const tab = (v, t) => `<button type="button" data-p-type="${v}" class="${P.type === v ? "on" : ""}">${t}</button>`;
+        const chk = classes.map((c) => `<label class="p-chk"><input type="checkbox" data-p-cls="${c.id}" ${P.sel.has(c.id) ? "checked" : ""}> Lớp ${escHtml(c.className)}</label>`).join("");
+        const form = `<div class="att-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h4 style="margin:0">${P.editId ? "Sửa bài đăng" : "Đăng mới"}</h4><div class="att-seg">${tab("notice", "Thông báo")}${tab("homework", "Bài tập")}</div></div>
+          <div class="att-f" style="margin-top:12px"><span>Gửi tới</span><div class="p-chks">${admin ? `<label class="p-chk"><input type="checkbox" data-p-all ${P.sel.has("ALL") ? "checked" : ""}> <b>Tất cả các lớp</b></label>` : ""}${chk || "<span class='att-sub'>Chưa có lớp nào.</span>"}</div></div>
+          <label class="att-f" style="margin-top:10px"><span>Tiêu đề *</span><input type="text" id="pTitle" maxlength="120" value="${escHtml(f.title)}" style="width:100%"></label>
+          <label class="att-f" style="margin-top:10px"><span>${P.type === "homework" ? "Yêu cầu / nội dung bài tập" : "Nội dung thông báo"}</span><textarea id="pBody" rows="4" maxlength="3000" class="g-cmt">${escHtml(f.body)}</textarea></label>
+          <div class="att-grid3"><label class="att-f"><span>Liên kết (Drive, đề trên web…)</span><input type="text" id="pLink" maxlength="400" value="${escHtml(f.link)}" placeholder="https://..."></label>
+          ${P.type === "homework" ? `<label class="att-f"><span>Hạn nộp</span><input type="date" id="pDue" value="${escHtml(f.due)}"></label>` : `<label class="att-f" style="align-self:end"><span></span><label class="p-chk"><input type="checkbox" id="pPin" ${f.pinned ? "checked" : ""}> Ghim lên đầu</label></label>`}</div>
+          <div class="att-actions">${P.editId ? `<button type="button" class="att-btn" data-p-act="cancel">Hủy sửa</button>` : ""}<button type="button" class="att-btn pri" data-p-act="post">${P.editId ? "Lưu chỉnh sửa" : "Đăng"}</button></div></div>`;
+        const list = P.posts.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || ((b.createdAt || 0) - (a.createdAt || 0)));
+        const cards = list.map((p) => {
+          let prog = "";
+          if (p.type === "homework") {
+            const ids = (p.classIds || []).includes("ALL") ? null : p.classIds;
+            const sts = (window.allStudentsList || []).filter((s) => !ids || ids.includes(s.classId));
+            const doneIds = new Set(P.done.filter((d) => d.hwId === p.id).map((d) => d.studentId));
+            const yes = sts.filter((s) => doneIds.has(s.id)).length, not = sts.filter((s) => !doneIds.has(s.id));
+            prog = `<div class="p-prog"><b>${yes}/${sts.length}</b> học viên đã làm xong${not.length ? `<details><summary>Chưa làm (${not.length})</summary><div class="att-sub">${not.map((s) => escHtml(s.name)).join(", ")}</div></details>` : ""}</div>`;
+          }
+          const overdue = p.type === "homework" && p.dueDate && p.dueDate < todayStr();
+          return `<div class="p-card ${p.pinned ? "pin" : ""}"><div class="p-top"><span class="p-b ${p.type}">${p.type === "homework" ? "Bài tập" : "Thông báo"}</span>${p.pinned ? `<span class="p-b pinb">Đã ghim</span>` : ""}<b>${escHtml(p.title)}</b></div>
+            <div class="att-sub">${escHtml(targetNames(p))} • đăng ${when(p.createdAt)}${p.authorName ? " bởi " + escHtml(p.authorName) : ""}${p.dueDate ? ` • hạn <b style="color:${overdue ? "#B91C1C" : "#047857"}">${dmy(p.dueDate)}${overdue ? " (đã quá hạn)" : ""}</b>` : ""}</div>
+            ${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}${prog}
+            <div class="att-actions" style="justify-content:flex-start;margin-top:8px">${linkBtn(p.link)}<button type="button" class="att-btn" data-p-edit="${p.id}">Sửa</button>${p.type === "notice" ? `<button type="button" class="att-btn" data-p-pin="${p.id}">${p.pinned ? "Bỏ ghim" : "Ghim"}</button>` : ""}<button type="button" class="att-btn" style="color:#B91C1C" data-p-del="${p.id}">Xóa</button></div></div>`;
+        }).join("");
+        return `${form}<h4 class="att-h2">Đã đăng (${P.posts.length})</h4>${cards || `<div class="att-empty">Chưa có thông báo hay bài tập nào.</div>`}`;
+      }
+      function renderStaff() {
+        const root = document.getElementById("poRoot"); if (!root) return;
+        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Bài tập &amp; thông báo</h3><p class="att-sub">Đăng cho từng lớp hoặc tất cả các lớp. Học viên xem ở mục “Lớp của tôi” trên website.</p></div></div><div class="att-body" style="margin-top:14px">${P.loaded ? staffView() : `<div class="att-empty">Đang tải…</div>`}</div>`;
+      }
+      window.renderPostsTab = async function () { renderStaff(); await loadStaff(); renderStaff(); };
+      function readForm() {
+        const g = (id) => (document.getElementById(id) || {});
+        P.form = { title: g("pTitle").value || "", body: g("pBody").value || "", link: g("pLink").value || "", due: g("pDue").value || P.form.due || "", pinned: !!(document.getElementById("pPin") || {}).checked };
+      }
+      async function submitPost() {
+        readForm(); const f = P.form;
+        if (!f.title.trim()) { showToast("Hãy nhập tiêu đề.", "error"); return; }
+        if (!P.sel.size) { showToast("Hãy chọn ít nhất một lớp (hoặc Tất cả các lớp).", "error"); return; }
+        if (f.link.trim() && !okLink(f.link)) { showToast("Liên kết phải bắt đầu bằng http:// hoặc https://", "error"); return; }
+        const old = P.editId ? P.posts.find((p) => p.id === P.editId) : null;
+        const rec = { type: P.type, classIds: [...P.sel], title: f.title.trim(), body: f.body.trim(), link: f.link.trim(), dueDate: P.type === "homework" ? f.due : "", pinned: P.type === "notice" ? f.pinned : false,
+          createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now(), authorName: old ? old.authorName : ((loggedAccount && loggedAccount.name) || "") };
+        if (old) rec.id = old.id;
+        try { await window.savePost(rec); showToast(old ? "Đã lưu chỉnh sửa." : "Đã đăng."); P.editId = ""; P.form = { title: "", body: "", link: "", due: "", pinned: false }; await loadStaff(); renderStaff(); }
+        catch (e) { console.warn(e); showToast("Chưa đăng được. Kiểm tra kết nối rồi thử lại.", "error"); }
+      }
+      document.addEventListener("click", async (ev) => {
+        const root = document.getElementById("poRoot"); if (!root || !root.contains(ev.target)) return;
+        const t = ev.target.closest("button"); if (!t) return;
+        if (t.dataset.pType) { readForm(); P.type = t.dataset.pType; renderStaff(); return; }
+        if (t.dataset.pAct === "post") { submitPost(); return; }
+        if (t.dataset.pAct === "cancel") { P.editId = ""; P.form = { title: "", body: "", link: "", due: "", pinned: false }; P.sel = new Set(); renderStaff(); return; }
+        if (t.dataset.pEdit) { const p = P.posts.find((x) => x.id === t.dataset.pEdit); if (p) { P.editId = p.id; P.type = p.type; P.sel = new Set(p.classIds || []); P.form = { title: p.title || "", body: p.body || "", link: p.link || "", due: p.dueDate || "", pinned: !!p.pinned }; renderStaff(); root.scrollIntoView({ behavior: "smooth" }); } return; }
+        if (t.dataset.pPin) { const p = P.posts.find((x) => x.id === t.dataset.pPin); if (p) { try { await window.savePost({ ...p, pinned: !p.pinned, updatedAt: Date.now() }); p.pinned = !p.pinned; renderStaff(); } catch (e) { showToast("Không ghim được.", "error"); } } return; }
+        if (t.dataset.pDel) { const p = P.posts.find((x) => x.id === t.dataset.pDel); if (p && confirm(`Xóa “${p.title}”?`)) { try { await window.deletePost(p.id); P.posts = P.posts.filter((x) => x.id !== p.id); renderStaff(); showToast("Đã xóa."); } catch (e) { showToast("Không xóa được.", "error"); } } }
+      });
+      document.addEventListener("change", (ev) => {
+        const el = ev.target; if (!el.closest || !el.closest("#poRoot")) return;
+        if (el.dataset.pCls) { el.checked ? P.sel.add(el.dataset.pCls) : P.sel.delete(el.dataset.pCls); if (el.checked) P.sel.delete("ALL"); readForm(); renderStaff(); }
+        else if (el.dataset.pAll != null) { P.sel = new Set(el.checked ? ["ALL"] : []); readForm(); renderStaff(); }
+      });
+
+      // ---------- Phía học viên: "Lớp của tôi" ----------
+      const H = { posts: [], done: new Set(), tab: "notice", loadedAt: 0 };
+      const me = () => (loggedAccount && loggedAccount.role === "student" ? loggedAccount : null);
+      const seenKey = () => "mcs_hub_seen_" + (me() ? me().studentId : "");
+      async function loadHub(force) {
+        const a = me(); if (!a) return;
+        if (!force && Date.now() - H.loadedAt < 30000) return;
+        try { H.posts = await window.loadPosts([a.classId]); H.done = new Set((await window.loadHwDone({ studentId: a.studentId })).map((d) => d.hwId)); H.loadedAt = H.posts.length ? Date.now() : 0; }
+        catch (e) { console.warn(e); }
+      }
+      const unreadCount = () => { let seen = 0; try { seen = +localStorage.getItem(seenKey()) || 0; } catch (e) {} return H.posts.filter((p) => (p.createdAt || 0) > seen).length; };
+      function setBadge() {
+        const n = me() ? unreadCount() : 0;
+        ["snHubLink", "snHubLinkM"].forEach((id) => { const b = document.getElementById(id); if (!b) return; b.innerHTML = `Lớp của tôi${n ? ` <span class="hub-dot">${n}</span>` : ""}`; });
+      }
+      window.refreshHubBadge = async function () { if (!me()) return; try { if (typeof waitFirebaseReady === "function") await waitFirebaseReady(6000); } catch (e) {} await loadHub(); setBadge(); };
+      function hubBody() {
+        const a = me(), c = getClass(a.classId);
+        const notices = H.posts.filter((p) => p.type === "notice").sort((x, y) => (!!y.pinned - !!x.pinned) || ((y.createdAt || 0) - (x.createdAt || 0)));
+        const hws = H.posts.filter((p) => p.type === "homework").sort((x, y) => (H.done.has(x.id) - H.done.has(y.id)) || String(x.dueDate || "9999").localeCompare(String(y.dueDate || "9999")));
+        const pend = hws.filter((p) => !H.done.has(p.id)).length;
+        const tab = (v, t, n) => `<button type="button" data-h-tab="${v}" class="${H.tab === v ? "on" : ""}">${t}${n ? ` <span class="hub-dot">${n}</span>` : ""}</button>`;
+        let body = "";
+        if (H.tab === "notice") body = notices.map((p) => `<div class="p-card ${p.pinned ? "pin" : ""}"><div class="p-top">${p.pinned ? `<span class="p-b pinb">Ghim</span>` : ""}<b>${escHtml(p.title)}</b></div><div class="att-sub">${when(p.createdAt)}${p.authorName ? " • " + escHtml(p.authorName) : ""}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}<div class="att-actions" style="justify-content:flex-start">${linkBtn(p.link)}</div></div>`).join("") || `<div class="att-empty">Chưa có thông báo nào.</div>`;
+        else if (H.tab === "homework") body = hws.map((p) => { const d = H.done.has(p.id), over = !d && p.dueDate && p.dueDate < todayStr();
+          return `<div class="p-card ${d ? "done" : ""}"><div class="p-top"><span class="p-b homework">Bài tập</span><b>${escHtml(p.title)}</b></div><div class="att-sub">${p.dueDate ? `Hạn nộp: <b style="color:${over ? "#B91C1C" : "#047857"}">${dmy(p.dueDate)}${over ? " (quá hạn)" : ""}</b> • ` : ""}đăng ${when(p.createdAt)}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}
+          <div class="att-actions" style="justify-content:flex-start">${linkBtn(p.link)}<button type="button" class="att-btn ${d ? "" : "pri"}" data-h-done="${p.id}">${d ? "✓ Đã làm xong (bấm để bỏ)" : "Đánh dấu đã làm xong"}</button></div></div>`; }).join("") || `<div class="att-empty">Chưa có bài tập nào.</div>`;
+        else { const sc = c && c.schedule, sl = !sc ? [] : Array.isArray(sc.slots) ? sc.slots : ((sc.days || []).length ? [{ days: sc.days, from: sc.from, to: sc.to, room: sc.room }] : []);
+          body = sl.length ? `<div class="p-card">${sl.map((x) => `<div class="p-slot"><b>${DAYS.filter((d) => (x.days || []).includes(d[0])).map((d) => d[1]).join(", ")}</b> ${escHtml(x.from || "")}${x.to ? "–" + escHtml(x.to) : ""}${x.room ? " • " + escHtml(x.room) : ""}</div>`).join("")}${sc && sc.teacher ? `<div class="att-sub" style="margin-top:6px">Giáo viên: ${escHtml(sc.teacher)}</div>` : ""}${sc && sc.startDate ? `<div class="att-sub">Khai giảng: ${dmy(sc.startDate)}${sc.endDate ? " • Kết thúc: " + dmy(sc.endDate) : ""}</div>` : ""}</div>` : `<div class="att-empty">Lớp chưa có lịch học. Hãy hỏi thầy cô.</div>`; }
+        return `<div class="hub-head"><div><div class="hub-t">Lớp ${escHtml(c ? c.className : a.className || "")}</div><div class="att-sub">Xin chào ${escHtml(a.name)}</div></div><button type="button" class="att-btn" data-h-close>Đóng ✕</button></div>
+          <div class="att-seg" style="margin:12px 0">${tab("notice", "Thông báo")}${tab("homework", "Bài tập", pend)}${tab("sched", "Lịch học")}</div>${body}`;
+      }
+      async function openHub() {
+        if (!me()) return;
+        let s = document.getElementById("classHubScreen");
+        if (!s) { s = document.createElement("div"); s.id = "classHubScreen"; s.className = "hub-screen"; document.body.appendChild(s); }
+        s.innerHTML = `<div class="hub-wrap"><div class="att-empty">Đang tải…</div></div>`; s.style.display = "block";
+        await loadHub(true); try { localStorage.setItem(seenKey(), String(Date.now())); } catch (e) {}
+        H.tab = "notice"; s.innerHTML = `<div class="hub-wrap att">${hubBody()}</div>`; setBadge();
+      }
+      document.addEventListener("click", async (ev) => {
+        const hubBtn = ev.target.closest("[data-hub-open]"); if (hubBtn) { document.getElementById("siteNavMobile")?.classList.remove("open"); openHub(); return; }
+        const s = document.getElementById("classHubScreen"); if (!s || !s.contains(ev.target)) return;
+        const t = ev.target.closest("button"); if (!t) return;
+        const rerender = () => { s.innerHTML = `<div class="hub-wrap att">${hubBody()}</div>`; };
+        if (t.hasAttribute("data-h-close")) { s.style.display = "none"; return; }
+        if (t.dataset.hTab) { H.tab = t.dataset.hTab; rerender(); return; }
+        if (t.dataset.hDone) {
+          const id = t.dataset.hDone, a = me(), want = !H.done.has(id); t.disabled = true;
+          try { await window.setHwDone(id, a.studentId, a.classId, want); want ? H.done.add(id) : H.done.delete(id); } catch (e) { console.warn(e); showToast("Chưa lưu được. Hãy thử lại.", "error"); }
+          rerender();
+        }
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const s = document.getElementById("classHubScreen"); if (s) s.style.display = "none"; } });
     })();
 
     function openTeacherDashboard() {
@@ -7343,7 +7537,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         snAdmin.textContent = isAdminLoggedIn() ? "Quản trị" : "Bảng giáo viên";
       }
       const isStu = !!(loggedAccount && loggedAccount.role === "student");
-      ["snPracticeLink", "snPracticeLinkM"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", !isStu));
+      ["snPracticeLink", "snPracticeLinkM", "snHubLink", "snHubLinkM"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", !isStu));
+      if (isStu) { try { window.refreshHubBadge && window.refreshHubBadge(); } catch (e) {} }
       const av = document.getElementById("headerAvatar");
       if (av && loggedAccount) {
         const nm = String(loggedAccount.name || "?").trim();

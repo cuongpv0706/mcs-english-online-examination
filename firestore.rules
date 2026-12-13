@@ -81,6 +81,18 @@ service cloud.firestore {
       allow read, delete: if signedIn();
       allow create, update: if signedIn() && request.resource.data.classId is string && id == request.resource.data.classId + "_" + request.resource.data.date;
     }
+    // Thông báo & bài tập của lớp
+    match /posts/{id} {
+      allow read, delete: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.classIds is list && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120 && (!('body' in request.resource.data) || request.resource.data.body.size() <= 3000);
+    }
+    // Học viên đánh dấu đã làm bài tập: id = mã bài_mã học viên
+    match /hw_done/{id} {
+      allow read, delete: if signedIn();
+      allow create: if signedIn() && request.resource.data.hwId is string && request.resource.data.studentId is string
+        && id == request.resource.data.hwId + "_" + request.resource.data.studentId;
+    }
     // Sổ điểm & nhận xét theo lớp
     match /gradebook/{id} {
       allow read, delete: if signedIn();
