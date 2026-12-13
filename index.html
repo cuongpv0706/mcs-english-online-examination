@@ -1075,6 +1075,29 @@
       .sh-t .v{font-size:16px;font-weight:800;margin-top:3px;line-height:1.25}.sh-t .n{font-size:12px;opacity:.9;margin-top:2px}
       .sh-t.alert{background:#F0424C;border-color:#F0424C}
       .sh-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.sh-act button{padding:9px 16px;border-radius:12px;border:0;font-weight:800;font-size:13px;cursor:pointer;background:#fff;color:#0B3D6B}
+      .sp-ov{display:none;position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.5);overflow:auto;padding:16px}
+      .sp-box{position:relative;max-width:760px;margin:24px auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(15,23,42,.3)}
+      .sp-x{position:absolute;top:12px;right:14px;border:0;background:#F1F5F9;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+      .sp-head{display:flex;gap:14px;align-items:center;padding-right:40px}.sp-head .acct-avatar{width:56px;height:56px;font-size:22px;flex-shrink:0}
+      .sp-head h3{margin:0;font-size:20px;font-weight:800;color:#0F172A}.sp-sub{font-size:12.5px;color:#64748B;margin-top:2px;line-height:1.5}
+      .sp-badge{display:inline-block;font-size:11px;font-weight:800;background:#FEF3C7;color:#92400E;border-radius:99px;padding:2px 9px;vertical-align:middle}
+      .sp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+      .sp-b{display:inline-block;padding:9px 14px;border-radius:11px;border:1px solid #CBD5E1;background:#fff;font-weight:700;font-size:13px;color:#0B3D6B;cursor:pointer;text-decoration:none}
+      .sp-b.pri{background:#0B3D6B;border-color:#0B3D6B;color:#fff}
+      .sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 4px}@media(min-width:640px){.sp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+      .sp-t{border:1px solid #E2E8F0;border-radius:14px;padding:10px 12px;background:#F8FAFC}.sp-t .k{font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase}.sp-t .v{font-size:22px;font-weight:800;color:#0B3D6B;margin-top:2px}.sp-t .n{font-size:11.5px;color:#64748B}
+      .sp-t.bad{background:#FEF2F2;border-color:#FECACA}.sp-t.bad .v{color:#B91C1C}
+      .sp-box h4{margin:18px 0 8px;font-size:14px;font-weight:800;color:#0F172A}.sp-card{border:1px solid #E2E8F0;border-radius:14px;padding:12px;background:#fff;overflow-x:auto}
+      .sp-empty{color:#94A3B8;font-size:13px;text-align:center;padding:10px}
+      .sp-dots{display:flex;flex-wrap:wrap;gap:6px}.sp-d{display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;cursor:default}
+      .sp-d.P{background:#10B981}.sp-d.L{background:#F59E0B}.sp-d.E{background:#3B82F6}.sp-d.A{background:#EF4444}
+      .sp-tb{width:100%;border-collapse:collapse;font-size:13px}.sp-tb th{text-align:left;color:#64748B;font-size:11.5px;padding:4px 6px;border-bottom:1px solid #E2E8F0}.sp-tb td{padding:7px 6px;border-bottom:1px solid #F1F5F9}
+      .sp-cm{padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:13px;line-height:1.55}.sp-cm:last-child{border:0}
+      .sp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}.sp-chip{padding:7px 12px;border-radius:99px;border:1px solid #CBD5E1;background:#fff;font-size:12.5px;font-weight:700;color:#334155;cursor:pointer}.sp-chip.on{background:#0B3D6B;border-color:#0B3D6B;color:#fff}
+      .sp-form{display:grid;gap:8px;margin-bottom:10px}@media(min-width:640px){.sp-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      .sp-form label span{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}.sp-form input{width:100%;border:1px solid #CBD5E1;border-radius:10px;padding:8px 10px;font-size:14px}
+      .sp-ta{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55;font-family:inherit}
+      .acct-name .sp-link{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct-name .sp-link:hover{color:#0089CF;text-decoration:underline}
       #admBottomNav,#admMoreSheet{display:none}
       @media (max-width:1023px){
         body:has(#teacherScreen.adm:not(.hidden)) #admBottomNav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid #E2E8F0;box-shadow:0 -4px 16px rgba(15,23,42,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -5284,7 +5307,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           return `
           <div class="acct-row cols-s">
             <div class="acct-stt acct-muted">${sIdx + 1}</div>
-            <div class="acct-cell acct-name">${acctAvatar(st.name, st.avatar)}<div style="min-width:0"><b>${escHtml(st.name)}</b>${sub ? `<span class="acct-muted">${escHtml(sub)}</span>` : ""}</div></div>
+            <div class="acct-cell acct-name">${acctAvatar(st.name, st.avatar)}<div style="min-width:0"><b><button type="button" class="sp-link" onclick="openStudentProfile(${acctJsArg(st.id)})" title="Xem hồ sơ học viên">${escHtml(st.name)}</button></b>${sub ? `<span class="acct-muted">${escHtml(sub)}</span>` : ""}</div></div>
             <div class="acct-cell" data-label="Tài khoản"><div class="acct-user">${escHtml(st.username || "")}</div></div>
             <div class="acct-cell" data-label="Mật khẩu">${acctPwCell(st.password)}</div>
             <div class="acct-cell" data-label="Hoạt động">${actHtml}<div class="acct-muted" style="margin-top:3px">Đăng nhập: ${formatLastLogin(st.lastLoginAt)}</div></div>
@@ -5818,6 +5841,143 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       storage: { idle: "bg-slate-100 text-slate-700 hover:bg-slate-200", active: "bg-slate-900 text-white" }
     };
 
+
+    // ===== Hồ sơ học viên + mẫu tin nhắn phụ huynh (Quản trị / Giáo viên) =====
+    (function studentProfileModule() {
+      const pad = (n) => String(n).padStart(2, "0");
+      const dmy = (ms) => { const d = new Date(ms); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
+      const dmyS = (s) => s ? String(s).split("-").reverse().join("/") : "";
+      const e = (v) => escHtml(v == null ? "" : String(v));
+      const getStu = (id) => (window.allStudentsList || []).find((s) => s.id === id);
+      const getCls = (id) => (window.allClassesList || []).find((c) => c.id === id);
+      const STATUS = { active: "Đang học", paused: "Bảo lưu", left: "Đã nghỉ" };
+      const cache = {}; // classId -> { att, gb, at }
+      async function loadClassData(classId) {
+        const c = cache[classId]; if (c && Date.now() - c.at < 20000) return c;
+        let att = [], gb = [];
+        try { att = await window.loadAttendance(classId); } catch (err) { console.warn(err); }
+        try { gb = await window.loadGradebook(classId); } catch (err) { console.warn(err); }
+        return (cache[classId] = { att, gb, at: Date.now() });
+      }
+      function chart(points) {
+        if (!points.length) return `<div class="sp-empty">Chưa có bài làm nào để vẽ biểu đồ.</div>`;
+        const W = 600, H = 190, L = 34, R = 14, T = 14, B = 34, n = points.length;
+        const x = (i) => n === 1 ? (L + (W - L - R) / 2) : L + (i * (W - L - R)) / (n - 1), y = (v) => T + (1 - v / 10) * (H - T - B);
+        const grid = [0, 5, 10].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E2E8F0"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" fill="#94A3B8" text-anchor="end">${v}</text>`).join("");
+        const line = n > 1 ? `<polyline fill="none" stroke="#0089CF" stroke-width="2.5" points="${points.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")}"/>` : "";
+        const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="4.5" fill="#fff" stroke="#0089CF" stroke-width="2.5"><title>${e(p.t)}: ${p.v.toFixed(2)}</title></circle><text x="${x(i)}" y="${y(p.v) - 9}" font-size="11" font-weight="700" fill="#0B3D6B" text-anchor="middle">${p.v.toFixed(1)}</text><text x="${x(i)}" y="${H - 12}" font-size="10" fill="#64748B" text-anchor="middle">${e(p.d)}</text>`).join("");
+        return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Biểu đồ điểm các lần làm đề">${grid}${line}${dots}</svg>`;
+      }
+      function attStats(att, sid) {
+        const r = { P: 0, L: 0, E: 0, A: 0 }, last = [];
+        att.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((x) => { const v = (x.records || {})[sid]; if (v && r[v] !== undefined) { r[v]++; last.push({ d: x.date, v, n: (x.notes || {})[sid] || "" }); } });
+        const total = r.P + r.L + r.E + r.A, den = total - r.E;
+        return { ...r, total, pct: den > 0 ? Math.round(((r.P + r.L) / den) * 100) : null, last: last.slice(-10) };
+      }
+      let CUR = null;
+      function ensureOverlay() {
+        let ov = document.getElementById("spOverlay");
+        if (!ov) { ov = document.createElement("div"); ov.id = "spOverlay"; ov.className = "sp-ov"; document.body.appendChild(ov); ov.addEventListener("click", onClick); ov.addEventListener("input", onInput); ov.addEventListener("change", onInput); }
+        return ov;
+      }
+      window.openStudentProfile = async function (sid) {
+        const s = getStu(sid); if (!s) { showToast("Không tìm thấy học viên.", "error"); return; }
+        const ov = ensureOverlay(); ov.style.display = "block";
+        ov.innerHTML = `<div class="sp-box"><div class="sp-empty">Đang tải hồ sơ…</div></div>`;
+        const data = await loadClassData(s.classId);
+        CUR = { sid, data };
+        render();
+      };
+      function render() {
+        const ov = ensureOverlay(), { sid, data } = CUR, s = getStu(sid); if (!s) { ov.style.display = "none"; return; }
+        const cls = getCls(s.classId), st = attStats(data.att, sid);
+        const subs = (window.allSubmissionsList || []).filter((x) => x.studentId === sid).sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0));
+        const avg = subs.length ? subs.reduce((t, x) => t + Number(x.score || 0), 0) / subs.length : null, last = subs[subs.length - 1];
+        const pts = subs.slice(-12).map((x) => ({ v: Number(x.score || 0), d: x.submittedAtMs ? dmy(x.submittedAtMs).slice(0, 5) : "", t: x.examTitle || "" }));
+        const sc = data.gb.find((g) => g.type === "scores"), cols = sc ? (sc.columns || []) : [];
+        const rows = cols.map((c) => { const v = ((sc.scores || {})[sid] || {})[c.id]; return { c, v: (v === "" || v == null) ? null : Number(v) }; });
+        const gbAvg = (() => { const d = rows.filter((r) => r.v != null && r.c.max > 0); return d.length ? d.reduce((t, r) => t + (r.v / r.c.max) * 10, 0) / d.length : null; })();
+        const cm = data.gb.filter((g) => g.type === "comments" && ((g.comments || {})[sid] || "").trim()).sort((a, b) => String(b.month).localeCompare(String(a.month))).slice(0, 3);
+        const tile = (k, v, n, cls2) => `<div class="sp-t ${cls2 || ""}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n || ""}</div></div>`;
+        const dot = (x) => `<span class="sp-d ${x.v}" title="${dmyS(x.d)}${x.n ? " — " + e(x.n) : ""}">${{ P: "C", L: "M", E: "P", A: "V" }[x.v]}</span>`;
+        ov.innerHTML = `<div class="sp-box" role="dialog" aria-label="Hồ sơ học viên">
+          <button type="button" class="sp-x" data-sp="close" aria-label="Đóng">✕</button>
+          <div class="sp-head">${acctAvatar(s.name, s.avatar)}<div style="min-width:0"><h3>${e(s.name)} ${s.status && s.status !== "active" ? `<span class="sp-badge">${STATUS[s.status] || ""}</span>` : ""}</h3>
+            <div class="sp-sub">${e(cls ? cls.className : "Chưa xếp lớp")}${s.schoolClass ? " • Lớp ở trường: " + e(s.schoolClass) : ""}${s.dob ? " • Sinh " + e(s.dob) : ""}${s.joinDate ? " • Vào học " + dmyS(s.joinDate) : ""}</div>
+            <div class="sp-sub">${s.phone ? "SĐT: " + e(s.phone) + " • " : ""}${s.parentPhone ? "SĐT phụ huynh: " + e(s.parentPhone) : "Chưa có SĐT phụ huynh"}${s.email ? " • " + e(s.email) : ""}${s.address ? " • " + e(s.address) : ""}</div></div></div>
+          <div class="sp-actions"><button type="button" class="sp-b pri" data-sp="msg">Nhắn phụ huynh</button><button type="button" class="sp-b" data-sp="edit">Chỉnh sửa thông tin</button></div>
+          <div class="sp-grid">
+            ${tile("Chuyên cần", st.pct == null ? "–" : st.pct + "%", st.total ? `${st.P + st.L}/${st.total - st.E} buổi có mặt${st.E ? " • " + st.E + " nghỉ có phép" : ""}` : "Chưa điểm danh", st.pct != null && st.pct < 80 ? "bad" : "")}
+            ${tile("Vắng không phép", String(st.A), st.A ? "Xem chi tiết bên dưới" : "Không có", st.A >= 2 ? "bad" : "")}
+            ${tile("Đã làm đề", String(subs.length), avg != null ? "Điểm TB " + avg.toFixed(2) : "Chưa làm đề nào")}
+            ${tile("Điểm gần nhất", last ? Number(last.score).toFixed(2) : "–", last ? e(String(last.examTitle || "").slice(0, 30)) : "")}
+          </div>
+          <h4>Tiến bộ qua các lần làm đề</h4><div class="sp-card">${chart(pts)}</div>
+          <h4>Chuyên cần gần đây</h4><div class="sp-card">${st.last.length ? `<div class="sp-dots">${st.last.map(dot).join("")}</div><div class="sp-sub" style="margin-top:6px">C = có mặt • M = muộn • P = có phép • V = vắng (đưa chuột vào để xem ngày/ghi chú)</div>` : `<div class="sp-empty">Chưa có dữ liệu điểm danh.</div>`}</div>
+          <h4>Điểm trong sổ điểm${gbAvg != null ? ` <span class="sp-sub">• trung bình ${gbAvg.toFixed(2)}/10</span>` : ""}</h4>
+          <div class="sp-card">${rows.length ? `<table class="sp-tb"><thead><tr><th>Bài</th><th>Ngày</th><th>Điểm</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${e(r.c.title)}</td><td>${dmyS(r.c.date)}</td><td><b>${r.v == null ? "–" : r.v}</b>/${r.c.max}</td></tr>`).join("")}</tbody></table>` : `<div class="sp-empty">Chưa có cột điểm nào.</div>`}</div>
+          <h4>Nhận xét của giáo viên</h4><div class="sp-card">${cm.length ? cm.map((g) => `<div class="sp-cm"><b>Tháng ${e(String(g.month).split("-").reverse().join("/"))}</b><div>${e(g.comments[sid]).replace(/\n/g, "<br>")}</div></div>`).join("") : `<div class="sp-empty">Chưa có nhận xét.</div>`}</div>
+          <h4>Các bài làm trên web</h4><div class="sp-card">${subs.length ? `<table class="sp-tb"><thead><tr><th>Đề</th><th>Ngày</th><th>Điểm</th><th></th></tr></thead><tbody>${subs.slice().reverse().map((x) => `<tr><td>${e(x.examTitle)}</td><td>${x.submittedAtMs ? dmy(x.submittedAtMs) : ""}</td><td><b>${Number(x.score || 0).toFixed(2)}</b></td><td><button type="button" class="sp-b" data-sp-sub="${e(x.id)}">Chi tiết</button></td></tr>`).join("")}</tbody></table>` : `<div class="sp-empty">Chưa làm đề nào.</div>`}</div>
+        </div>`;
+      }
+      // ---------- Mẫu tin nhắn ----------
+      const TPL = [
+        { k: "report", t: "Gửi báo cáo học tập tháng", x: "Kính gửi phụ huynh em {ten}, Trung tâm MCE gửi báo cáo học tập tháng {thang} của em: {link}\nMong phụ huynh xem và trao đổi thêm với thầy cô khi cần. Trân trọng cảm ơn!" },
+        { k: "fee", t: "Nhắc học phí", x: "Kính gửi phụ huynh em {ten} (lớp {lop}). Trung tâm MCE xin nhắc phụ huynh đóng học phí {{Số tiền|}} trước ngày {{Hạn đóng|}}. Phụ huynh cần hỗ trợ xin liên hệ {{Hotline|0985 913 365}}. Trân trọng cảm ơn!" },
+        { k: "absent", t: "Em vắng buổi học", x: "Kính gửi phụ huynh em {ten}, hôm nay em vắng buổi học lớp {lop}. Phụ huynh vui lòng cho trung tâm biết lý do để thầy cô nắm tình hình ạ. Xin cảm ơn!" },
+        { k: "cancel", t: "Thông báo nghỉ / học bù", x: "Trung tâm MCE xin thông báo: lớp {lop} nghỉ buổi học ngày {{Ngày nghỉ|}} do {{Lý do|}}. Lịch học bù: {{Học bù|sẽ thông báo sau}}. Xin lỗi phụ huynh vì sự bất tiện này!" },
+        { k: "hw", t: "Nhắc bài tập", x: "Kính gửi phụ huynh em {ten}, em chưa hoàn thành bài tập {{Bài tập|}} (hạn {{Hạn nộp|}}). Mong phụ huynh nhắc em hoàn thành giúp thầy cô ạ. Xin cảm ơn!" },
+        { k: "test", t: "Thông báo kiểm tra", x: "Trung tâm MCE xin thông báo: lớp {lop} có bài kiểm tra vào ngày {{Ngày kiểm tra|}} lúc {{Giờ|}}, nội dung: {{Nội dung|}}. Phụ huynh nhắc em ôn tập giúp thầy cô ạ." },
+        { k: "praise", t: "Khen / chia sẻ tiến bộ", x: "Kính gửi phụ huynh em {ten}, thầy cô xin chia sẻ: {{Điều đáng khen|em học tập tích cực và có nhiều tiến bộ}}. Chúc mừng gia đình!" }
+      ];
+      const M = { sid: "", key: "report", vals: {} };
+      function reportLink(sid) {
+        const s = getStu(sid), docs = (CUR && CUR.data ? CUR.data.gb : []).filter((g) => g.type === "comments" && g.tokens && g.tokens[sid]).sort((a, b) => String(b.month).localeCompare(String(a.month)));
+        return docs.length ? { link: `${location.origin}/?bc=${docs[0].tokens[sid]}`, month: String(docs[0].month).split("-").reverse().join("/") } : { link: "[chưa có link — vào Sổ điểm → Báo cáo phụ huynh để tạo]", month: "" };
+      }
+      function buildMsg() {
+        const s = getStu(M.sid), cls = s && getCls(s.classId), t = TPL.find((x) => x.k === M.key), rl = reportLink(M.sid);
+        const me = (typeof loggedAccount !== "undefined" && loggedAccount && loggedAccount.name) || "";
+        let txt = t.x.replace(/\{ten\}/g, s ? s.name : "").replace(/\{lop\}/g, cls ? cls.className : "").replace(/\{link\}/g, rl.link).replace(/\{thang\}/g, rl.month || (new Date().getMonth() + 1) + "/" + new Date().getFullYear());
+        const labels = []; t.x.replace(/\{\{([^|}]+)\|?([^}]*)\}\}/g, (m, l, d) => { if (!labels.find((q) => q.l === l)) labels.push({ l, d }); return m; });
+        txt = txt.replace(/\{\{([^|}]+)\|?([^}]*)\}\}/g, (m, l, d) => { const v = (M.vals[l] != null ? M.vals[l] : d).trim(); return v || "[" + l + "]"; });
+        if (me) txt += "\n" + me;
+        return { txt, labels };
+      }
+      function renderMsg() {
+        const ov = ensureOverlay(), s = getStu(M.sid), { txt, labels } = buildMsg(), ph = s && s.parentPhone ? String(s.parentPhone).replace(/[^0-9]/g, "").replace(/^84/, "0") : "";
+        const bx = ov.querySelector(".sp-box"); if (!bx) return;
+        bx.innerHTML = `<button type="button" class="sp-x" data-sp="close" aria-label="Đóng">✕</button>
+          <div class="sp-head"><div><h3>Nhắn phụ huynh em ${e(s ? s.name : "")}</h3><div class="sp-sub">Chọn mẫu, điền thông tin, chỉnh sửa nếu cần rồi sao chép gửi qua Zalo.</div></div></div>
+          <div class="sp-chips">${TPL.map((t) => `<button type="button" class="sp-chip ${t.k === M.key ? "on" : ""}" data-sp-tpl="${t.k}">${t.t}</button>`).join("")}</div>
+          ${labels.length ? `<div class="sp-form">${labels.map((q) => `<label><span>${e(q.l)}</span><input type="text" data-sp-f="${e(q.l)}" value="${e(M.vals[q.l] != null ? M.vals[q.l] : q.d)}"></label>`).join("")}</div>` : ""}
+          <textarea id="spMsgOut" class="sp-ta" rows="7">${e(txt)}</textarea>
+          <div class="sp-actions"><button type="button" class="sp-b pri" data-sp="copy">Sao chép tin nhắn</button>${ph ? `<a class="sp-b" target="_blank" rel="noopener" id="spZalo" href="https://zalo.me/${ph}">Mở Zalo phụ huynh</a>` : `<span class="sp-sub">Chưa có SĐT phụ huynh — thêm ở "Chỉnh sửa thông tin" để mở Zalo nhanh.</span>`}<button type="button" class="sp-b" data-sp="back">← Về hồ sơ</button></div>`;
+      }
+      let userEdited = false;
+      function onInput(ev) {
+        const f = ev.target.closest && ev.target.closest("[data-sp-f]");
+        if (f) { M.vals[f.dataset.spF] = f.value; const o = document.getElementById("spMsgOut"); if (o) o.value = buildMsg().txt; }
+      }
+      function onClick(ev) {
+        const ov = ensureOverlay();
+        if (ev.target === ov) { ov.style.display = "none"; return; }
+        const b = ev.target.closest("[data-sp],[data-sp-tpl],[data-sp-sub]"); if (!b) return;
+        if (b.dataset.sp === "close") { ov.style.display = "none"; return; }
+        if (b.dataset.sp === "back") { render(); return; }
+        if (b.dataset.sp === "msg") { M.sid = CUR.sid; M.vals = {}; renderMsg(); return; }
+        if (b.dataset.sp === "edit") { const sid = CUR.sid; ov.style.display = "none"; if (typeof openEditAccountModal === "function") openEditAccountModal("student", sid); return; }
+        if (b.dataset.spTpl) { M.key = b.dataset.spTpl; M.vals = {}; renderMsg(); return; }
+        if (b.dataset.sp === "copy") { const o = document.getElementById("spMsgOut"); if (!o) return; const done = () => showToast("Đã sao chép tin nhắn. Dán vào Zalo để gửi."); if (navigator.clipboard) navigator.clipboard.writeText(o.value).then(done, () => { o.select(); document.execCommand("copy"); done(); }); else { o.select(); document.execCommand("copy"); done(); } return; }
+        if (b.dataset.spSub) { ov.style.display = "none"; if (typeof window.openStudentDetailModal === "function") window.openStudentDetailModal(b.dataset.spSub); return; }
+      }
+      window.openParentMessage = async function (sid, key) {
+        const s = getStu(sid); if (!s) return;
+        const ov = ensureOverlay(); ov.style.display = "block"; ov.innerHTML = `<div class="sp-box"><div class="sp-empty">Đang tải…</div></div>`;
+        CUR = { sid, data: await loadClassData(s.classId) }; M.sid = sid; M.key = key || "report"; M.vals = {}; renderMsg();
+      };
+      document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { const ov = document.getElementById("spOverlay"); if (ov && ov.style.display === "block") ov.style.display = "none"; } });
+    })();
 
     // Menu dưới đáy (điện thoại) cho Quản trị / Giáo viên: dùng lại các nút tab sẵn có
     (function admBottomNav() {
@@ -6706,7 +6866,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             <div style="display:flex;gap:8px;align-items:center">${!D.loaded ? "" : rec ? `<span class="d-ok">Đã điểm danh ${pres}/${n}</span>` : `<span class="d-warn">Chưa điểm danh</span>`}<button type="button" class="att-btn pri" data-d-att="${c.id}">${rec ? "Xem / sửa" : "Điểm danh"}</button></div></div>`;
         }).join("") : `<div class="att-sub" style="padding:6px 2px">Hôm nay không có lớp nào theo lịch. Hãy đặt lịch học ở tab “Điểm danh &amp; lịch học” nếu chưa có.</div>`;
         // Cảnh báo
-        const alHtml = !D.loaded ? `<div class="att-sub">Đang tải…</div>` : al.length ? al.slice(0, 15).map((a) => `<div class="d-row"><div><b>${escHtml(a.s.name)}</b> <span class="att-sub">Lớp ${escHtml(a.c.className)}${a.s.parentPhone ? " • PH: " + escHtml(a.s.parentPhone) : " • chưa có SĐT phụ huynh"}</span><div class="d-reason">${a.reasons.map(escHtml).join(" • ")}</div></div>
+        const alHtml = !D.loaded ? `<div class="att-sub">Đang tải…</div>` : al.length ? al.slice(0, 15).map((a) => `<div class="d-row"><div><b><button type="button" class="sp-link" onclick="openStudentProfile('${a.s.id}')" style="border:0;background:none;padding:0;font:inherit;font-weight:700;cursor:pointer">${escHtml(a.s.name)}</button></b> <span class="att-sub">Lớp ${escHtml(a.c.className)}${a.s.parentPhone ? " • PH: " + escHtml(a.s.parentPhone) : " • chưa có SĐT phụ huynh"}</span><div class="d-reason">${a.reasons.map(escHtml).join(" • ")}</div></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="att-btn" data-d-copy="${a.s.id}">Sao chép tin nhắn</button>${a.s.parentPhone ? `<a class="att-btn" target="_blank" rel="noopener" href="https://zalo.me/${escHtml(String(a.s.parentPhone).replace(/[^0-9]/g, "").replace(/^84/, "0"))}">Zalo</a>` : ""}</div></div>`).join("") + (al.length > 15 ? `<div class="att-sub">Và ${al.length - 15} học viên khác.</div>` : "") : `<div class="att-sub" style="padding:6px 2px">Không có học viên nào vắng liên tiếp hoặc chuyên cần dưới 80% trong tháng này. 👍</div>`;
         // Gọi lại
         const dueHtml = due.length ? due.slice(0, 8).map((r) => `<div class="d-row"><div><b>${escHtml(r.parentName || "")}</b> <span class="att-sub">${escHtml(r.phone || "")}${r.studentName ? " • HV: " + escHtml(r.studentName) : ""}</span><div class="d-reason">Hẹn gọi ${dmy(r.followUp)}</div></div><a class="att-btn" href="tel:${escHtml(String(r.phone || "").replace(/[^0-9+]/g, ""))}">Gọi</a></div>`).join("") : "";
