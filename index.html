@@ -1570,13 +1570,14 @@
       .d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:14px}.d-sec h4{margin:0 0 10px}
       .d-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #EEF2F7;font-size:14px}.d-row:first-of-type{border-top:0}
       .d-ok{font-size:12px;font-weight:800;color:#047857;background:#D1FAE5;padding:3px 10px;border-radius:999px}.d-warn{font-size:12px;font-weight:800;color:#B45309;background:#FEF3C7;padding:3px 10px;border-radius:999px}
+      .d-backup{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 16px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;color:#92400E}
       .d-reason{font-size:12.5px;font-weight:700;color:#B45309;margin-top:2px}
     </style>
     <style id="postsStyles">
       .p-chks{display:flex;flex-wrap:wrap;gap:8px}.p-chk{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:#334155;cursor:pointer}
       .p-card{border:1px solid #E2E8F0;border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}.p-card.pin{border-color:#FCD34D;background:#FFFBEB}.p-card.done{background:#F0FDF4;border-color:#BBF7D0}
       .p-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:2px;font-size:15px;color:#0F172A}.p-body{margin-top:8px;font-size:14px;line-height:1.6;color:#334155}
-      .p-b{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800;text-transform:uppercase}.p-b.notice{background:#DBEAFE;color:#1D4ED8}.p-b.homework{background:#EDE9FE;color:#6D28D9}.p-b.pinb{background:#FEF3C7;color:#B45309}
+      .p-b{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800;text-transform:uppercase}.p-b.notice{background:#DBEAFE;color:#1D4ED8}.p-b.homework{background:#EDE9FE;color:#6D28D9}.p-b.material{background:#D1FAE5;color:#047857}.p-b.pinb{background:#FEF3C7;color:#B45309}
       .p-prog{margin-top:8px;font-size:13px;color:#334155}.p-prog summary{cursor:pointer;color:#B45309;font-weight:700;margin-top:4px}.p-slot{padding:4px 0;font-size:14px}
       .hub-screen{display:none;position:fixed;inset:0;z-index:9000;background:#EEF4FA;overflow:auto;padding:16px 12px}.hub-wrap{max-width:760px;margin:0 auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(11,60,102,.12)}
       .hub-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hub-t{font-size:22px;font-weight:800;color:#0B3C66}
@@ -5676,6 +5677,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         a.href = URL.createObjectURL(new Blob([JSON.stringify(bk)], { type: "application/json" }));
         a.download = name; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        if (!bk.failed.length) { try { localStorage.setItem("mcs_last_backup", String(Date.now())); } catch (e) {} try { window.renderDashboardTab && window.renderDashboardTab(); } catch (e) {} }
         const total = Object.values(bk.counts).reduce((x, y) => x + y, 0);
         if (info) info.textContent = `Đã tải ${name} · ${total} tài liệu` + (bk.failed.length ? ` · không đọc được: ${bk.failed.join(", ")}` : "");
         showToast(bk.failed.length ? "Sao lưu xong nhưng thiếu: " + bk.failed.join(", ") : "Đã tải file sao lưu.", bk.failed.length ? "error" : undefined);
@@ -6400,12 +6402,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const classes = myClasses(), admin = isAdminLoggedIn(), f = P.form;
         const tab = (v, t) => `<button type="button" data-p-type="${v}" class="${P.type === v ? "on" : ""}">${t}</button>`;
         const chk = classes.map((c) => `<label class="p-chk"><input type="checkbox" data-p-cls="${c.id}" ${P.sel.has(c.id) ? "checked" : ""}> Lớp ${escHtml(c.className)}</label>`).join("");
-        const form = `<div class="att-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h4 style="margin:0">${P.editId ? "Sửa bài đăng" : "Đăng mới"}</h4><div class="att-seg">${tab("notice", "Thông báo")}${tab("homework", "Bài tập")}</div></div>
+        const form = `<div class="att-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h4 style="margin:0">${P.editId ? "Sửa bài đăng" : "Đăng mới"}</h4><div class="att-seg">${tab("notice", "Thông báo")}${tab("homework", "Bài tập")}${tab("material", "Tài liệu")}</div></div>
           <div class="att-f" style="margin-top:12px"><span>Gửi tới</span><div class="p-chks">${admin ? `<label class="p-chk"><input type="checkbox" data-p-all ${P.sel.has("ALL") ? "checked" : ""}> <b>Tất cả các lớp</b></label>` : ""}${chk || "<span class='att-sub'>Chưa có lớp nào.</span>"}</div></div>
           <label class="att-f" style="margin-top:10px"><span>Tiêu đề *</span><input type="text" id="pTitle" maxlength="120" value="${escHtml(f.title)}" style="width:100%"></label>
-          <label class="att-f" style="margin-top:10px"><span>${P.type === "homework" ? "Yêu cầu / nội dung bài tập" : "Nội dung thông báo"}</span><textarea id="pBody" rows="4" maxlength="3000" class="g-cmt">${escHtml(f.body)}</textarea></label>
-          <div class="att-grid3"><label class="att-f"><span>Liên kết (Drive, đề trên web…)</span><input type="text" id="pLink" maxlength="400" value="${escHtml(f.link)}" placeholder="https://..."></label>
-          ${P.type === "homework" ? `<label class="att-f"><span>Hạn nộp</span><input type="date" id="pDue" value="${escHtml(f.due)}"></label>` : `<label class="att-f" style="align-self:end"><span></span><label class="p-chk"><input type="checkbox" id="pPin" ${f.pinned ? "checked" : ""}> Ghim lên đầu</label></label>`}</div>
+          <label class="att-f" style="margin-top:10px"><span>${P.type === "homework" ? "Yêu cầu / nội dung bài tập" : P.type === "material" ? "Mô tả tài liệu" : "Nội dung thông báo"}</span><textarea id="pBody" rows="4" maxlength="3000" class="g-cmt">${escHtml(f.body)}</textarea></label>
+          <div class="att-grid3"><label class="att-f"><span>${P.type === "material" ? "Liên kết tài liệu (Drive, YouTube…) *" : "Liên kết (Drive, đề trên web…)"}</span><input type="text" id="pLink" maxlength="400" value="${escHtml(f.link)}" placeholder="https://..."></label>
+          ${P.type === "homework" ? `<label class="att-f"><span>Hạn nộp</span><input type="date" id="pDue" value="${escHtml(f.due)}"></label>` : P.type === "material" ? "" : `<label class="att-f" style="align-self:end"><span></span><label class="p-chk"><input type="checkbox" id="pPin" ${f.pinned ? "checked" : ""}> Ghim lên đầu</label></label>`}</div>
           <div class="att-actions">${P.editId ? `<button type="button" class="att-btn" data-p-act="cancel">Hủy sửa</button>` : ""}<button type="button" class="att-btn pri" data-p-act="post">${P.editId ? "Lưu chỉnh sửa" : "Đăng"}</button></div></div>`;
         const list = P.posts.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || ((b.createdAt || 0) - (a.createdAt || 0)));
         const cards = list.map((p) => {
@@ -6418,7 +6420,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             prog = `<div class="p-prog"><b>${yes}/${sts.length}</b> học viên đã làm xong${not.length ? `<details><summary>Chưa làm (${not.length})</summary><div class="att-sub">${not.map((s) => escHtml(s.name)).join(", ")}</div></details>` : ""}</div>`;
           }
           const overdue = p.type === "homework" && p.dueDate && p.dueDate < todayStr();
-          return `<div class="p-card ${p.pinned ? "pin" : ""}"><div class="p-top"><span class="p-b ${p.type}">${p.type === "homework" ? "Bài tập" : "Thông báo"}</span>${p.pinned ? `<span class="p-b pinb">Đã ghim</span>` : ""}<b>${escHtml(p.title)}</b></div>
+          return `<div class="p-card ${p.pinned ? "pin" : ""}"><div class="p-top"><span class="p-b ${p.type}">${p.type === "homework" ? "Bài tập" : p.type === "material" ? "Tài liệu" : "Thông báo"}</span>${p.pinned ? `<span class="p-b pinb">Đã ghim</span>` : ""}<b>${escHtml(p.title)}</b></div>
             <div class="att-sub">${escHtml(targetNames(p))} • đăng ${when(p.createdAt)}${p.authorName ? " bởi " + escHtml(p.authorName) : ""}${p.dueDate ? ` • hạn <b style="color:${overdue ? "#B91C1C" : "#047857"}">${dmy(p.dueDate)}${overdue ? " (đã quá hạn)" : ""}</b>` : ""}</div>
             ${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}${prog}
             <div class="att-actions" style="justify-content:flex-start;margin-top:8px">${linkBtn(p.link)}<button type="button" class="att-btn" data-p-edit="${p.id}">Sửa</button>${p.type === "notice" ? `<button type="button" class="att-btn" data-p-pin="${p.id}">${p.pinned ? "Bỏ ghim" : "Ghim"}</button>` : ""}<button type="button" class="att-btn" style="color:#B91C1C" data-p-del="${p.id}">Xóa</button></div></div>`;
@@ -6427,7 +6429,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
       function renderStaff() {
         const root = document.getElementById("poRoot"); if (!root) return;
-        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Bài tập &amp; thông báo</h3><p class="att-sub">Đăng cho từng lớp hoặc tất cả các lớp. Học viên xem ở mục “Lớp của tôi” trên website.</p></div></div><div class="att-body" style="margin-top:14px">${P.loaded ? staffView() : `<div class="att-empty">Đang tải…</div>`}</div>`;
+        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Bài tập &amp; thông báo</h3><p class="att-sub">Đăng thông báo, bài tập hoặc tài liệu (link Drive, YouTube…) cho từng lớp hoặc tất cả các lớp. Học viên xem ở mục “Lớp của tôi” trên website.</p></div></div><div class="att-body" style="margin-top:14px">${P.loaded ? staffView() : `<div class="att-empty">Đang tải…</div>`}</div>`;
       }
       window.renderPostsTab = async function () { renderStaff(); await loadStaff(); renderStaff(); };
       function readForm() {
@@ -6438,6 +6440,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         readForm(); const f = P.form;
         if (!f.title.trim()) { showToast("Hãy nhập tiêu đề.", "error"); return; }
         if (!P.sel.size) { showToast("Hãy chọn ít nhất một lớp (hoặc Tất cả các lớp).", "error"); return; }
+        if (P.type === "material" && !f.link.trim()) { showToast("Tài liệu cần có liên kết (Drive, YouTube…).", "error"); return; }
         if (f.link.trim() && !okLink(f.link)) { showToast("Liên kết phải bắt đầu bằng http:// hoặc https://", "error"); return; }
         const old = P.editId ? P.posts.find((p) => p.id === P.editId) : null;
         const rec = { type: P.type, classIds: [...P.sel], title: f.title.trim(), body: f.body.trim(), link: f.link.trim(), dueDate: P.type === "homework" ? f.due : "", pinned: P.type === "notice" ? f.pinned : false,
@@ -6489,10 +6492,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         else if (H.tab === "homework") body = hws.map((p) => { const d = H.done.has(p.id), over = !d && p.dueDate && p.dueDate < todayStr();
           return `<div class="p-card ${d ? "done" : ""}"><div class="p-top"><span class="p-b homework">Bài tập</span><b>${escHtml(p.title)}</b></div><div class="att-sub">${p.dueDate ? `Hạn nộp: <b style="color:${over ? "#B91C1C" : "#047857"}">${dmy(p.dueDate)}${over ? " (quá hạn)" : ""}</b> • ` : ""}đăng ${when(p.createdAt)}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}
           <div class="att-actions" style="justify-content:flex-start">${linkBtn(p.link)}<button type="button" class="att-btn ${d ? "" : "pri"}" data-h-done="${p.id}">${d ? "✓ Đã làm xong (bấm để bỏ)" : "Đánh dấu đã làm xong"}</button></div></div>`; }).join("") || `<div class="att-empty">Chưa có bài tập nào.</div>`;
+        else if (H.tab === "material") { const ms = H.posts.filter((p) => p.type === "material").sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
+          body = ms.map((p) => `<div class="p-card"><div class="p-top"><span class="p-b material">Tài liệu</span><b>${escHtml(p.title)}</b></div><div class="att-sub">${when(p.createdAt)}${p.authorName ? " • " + escHtml(p.authorName) : ""}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}<div class="att-actions" style="justify-content:flex-start">${linkBtn(p.link)}</div></div>`).join("") || `<div class="att-empty">Chưa có tài liệu nào.</div>`; }
         else { const sc = c && c.schedule, sl = !sc ? [] : Array.isArray(sc.slots) ? sc.slots : ((sc.days || []).length ? [{ days: sc.days, from: sc.from, to: sc.to, room: sc.room }] : []);
           body = sl.length ? `<div class="p-card">${sl.map((x) => `<div class="p-slot"><b>${DAYS.filter((d) => (x.days || []).includes(d[0])).map((d) => d[1]).join(", ")}</b> ${escHtml(x.from || "")}${x.to ? "–" + escHtml(x.to) : ""}${x.room ? " • " + escHtml(x.room) : ""}</div>`).join("")}${sc && sc.teacher ? `<div class="att-sub" style="margin-top:6px">Giáo viên: ${escHtml(sc.teacher)}</div>` : ""}${sc && sc.startDate ? `<div class="att-sub">Khai giảng: ${dmy(sc.startDate)}${sc.endDate ? " • Kết thúc: " + dmy(sc.endDate) : ""}</div>` : ""}</div>` : `<div class="att-empty">Lớp chưa có lịch học. Hãy hỏi thầy cô.</div>`; }
         return `<div class="hub-head"><div><div class="hub-t">Lớp ${escHtml(c ? c.className : a.className || "")}</div><div class="att-sub">Xin chào ${escHtml(a.name)}</div></div><button type="button" class="att-btn" data-h-close>Đóng ✕</button></div>
-          <div class="att-seg" style="margin:12px 0">${tab("notice", "Thông báo")}${tab("homework", "Bài tập", pend)}${tab("sched", "Lịch học")}</div>${body}`;
+          <div class="att-seg" style="margin:12px 0">${tab("notice", "Thông báo")}${tab("homework", "Bài tập", pend)}${tab("material", "Tài liệu")}${tab("sched", "Lịch học")}</div>${body}`;
       }
       async function openHub() {
         if (!me()) return;
@@ -6591,8 +6596,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           return `<div class="d-row"><div><b>${escHtml(p.title)}</b> <span class="att-sub">${(p.classIds || []).includes("ALL") ? "Tất cả các lớp" : (p.classIds || []).map((id) => { const c = (window.allClassesList || []).find((x) => x.id === id); return c ? "Lớp " + escHtml(c.className) : ""; }).filter(Boolean).join(", ")}</span><div class="d-reason" style="color:${over ? "#B91C1C" : "#047857"}">Hạn ${dmy(p.dueDate)}${over ? " (quá hạn)" : ""} • ${yes}/${sts.length} em đã làm</div></div><button type="button" class="att-btn" data-d-go="posts">Chi tiết</button></div>`;
         }).join("") : "";
         const sec = (t, h, extra) => `<div class="att-card d-sec"><h4>${t}</h4>${h}${extra || ""}</div>`;
+        let lb = 0; try { lb = +localStorage.getItem("mcs_last_backup") || 0; } catch (e) {}
+        const days = lb ? Math.floor((Date.now() - lb) / 864e5) : null;
+        const bk = admin && (days === null || days >= 7) ? `<div class="d-backup"><div><b>${days === null ? "Chưa sao lưu dữ liệu trên máy này." : `Đã ${days} ngày chưa sao lưu dữ liệu.`}</b><div class="att-sub">Nên tải file sao lưu mỗi tuần (gồm tài khoản, điểm danh, sổ điểm, đề thi…) và cất ở Drive.</div></div><button type="button" class="att-btn pri" data-d-backup>Sao lưu ngay</button></div>` : "";
         root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tổng quan</h3><p class="att-sub">${DAY_LONG[dow]}, ${dmy(today)} — việc cần làm hôm nay.</p></div><button type="button" class="att-btn" data-d-refresh>↻ Làm mới</button></div>
-          <div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 80%.</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}${hwHtml ? sec("Bài tập đến hạn", hwHtml) : ""}</div>`;
+          ${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 80%.</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}${hwHtml ? sec("Bài tập đến hạn", hwHtml) : ""}</div>`;
         window.__dashAlerts = al;
       }
       window.renderDashboardTab = async function () { const key = myClasses().map((c) => c.id).join(","); if (key !== D.key) { D.key = key; D.loaded = false; } render(); if (D.busy) return; if (!D.loaded || Date.now() - D.attAt > 60000) { D.busy = true; await load(); D.attAt = Date.now(); D.busy = false; render(); } };
@@ -6601,6 +6609,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const root = document.getElementById("dbRoot"); if (!root || !root.contains(ev.target)) return;
         const t = ev.target.closest("button"); if (!t) return;
         if (t.hasAttribute("data-d-refresh")) { D.attAt = 0; D.loaded = false; window.renderDashboardTab(); return; }
+        if (t.hasAttribute("data-d-backup")) { const b = document.getElementById("backupAllBtn"); if (b) b.click(); else setTeacherActiveTab("storage"); return; }
         if (t.dataset.dGo) { setTeacherActiveTab(t.dataset.dGo); return; }
         if (t.dataset.dAtt) { if (window.openAttendanceFor) window.openAttendanceFor(t.dataset.dAtt, ymd(new Date())); setTeacherActiveTab("attendance"); return; }
         if (t.dataset.dCopy) { const a = (window.__dashAlerts || []).find((x) => x.s.id === t.dataset.dCopy); if (a) { try { await navigator.clipboard.writeText(a.msg); showToast("Đã sao chép tin nhắn."); } catch (e) { prompt("Sao chép tin nhắn:", a.msg); } } }
