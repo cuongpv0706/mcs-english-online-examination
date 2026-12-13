@@ -81,6 +81,17 @@ service cloud.firestore {
       allow read, delete: if signedIn();
       allow create, update: if signedIn() && request.resource.data.classId is string && id == request.resource.data.classId + "_" + request.resource.data.date;
     }
+    // Sổ điểm & nhận xét theo lớp
+    match /gradebook/{id} {
+      allow read, delete: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.classId is string;
+    }
+    // Báo cáo gửi phụ huynh: mở được khi biết đúng đường dẫn (mã ngẫu nhiên dài), không liệt kê được
+    match /parent_reports/{token} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create, update, delete: if signedIn() && token.size() >= 16;
+    }
     match /exam_folders/{id} {
       allow read, write: if signedIn();
     }
