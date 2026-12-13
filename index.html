@@ -1519,12 +1519,38 @@
       #builderSplit .builder-pane-body::-webkit-scrollbar{width:8px}
       #builderSplit .builder-pane-body::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px}
     </style>
+
+    <style id="builderCleanStyles">
+      #teacherTabCreateExam .bld-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:16px}
+      #bldMeta .bld-row4{display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr;gap:12px;align-items:end}
+      #bldMeta .bld-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+      @media(max-width:1100px){#bldMeta .bld-row4{grid-template-columns:1fr 1fr}}
+      @media(max-width:640px){#bldMeta .bld-row4,#bldMeta .bld-row2{grid-template-columns:minmax(0,1fr)}}
+      #bldMeta .bld-folder{display:flex;gap:6px;align-items:center}
+      #bldMeta .bld-folder select{flex:1;min-width:0}
+      #bldMeta label{white-space:nowrap}
+      .bld-chips{display:flex;flex-wrap:wrap;gap:8px}
+      .bld-chip{padding:9px 16px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-weight:800;font-size:13px;color:#0B3C66;cursor:pointer;white-space:nowrap}
+      .bld-chip.on{background:#0B3C66;border-color:#0B3C66;color:#fff}
+      #builderSplit .builder-pane > :first-child{flex-wrap:wrap;row-gap:8px}
+      #builderInfoDetails{border-radius:16px}
+      #builderInfoDetails > summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #builderSectionSelectorBox{background:#fff !important;border-color:#E2E8F0 !important;border-radius:16px !important}
+      #bldPicker .bld-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
+      #bldPicker .bld-pk{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;cursor:pointer;text-align:left;min-width:0}
+      #bldPicker .bld-pk:hover{border-color:#0089CF;background:#F0F9FF}
+      #bldPicker .bld-pk .no{flex:0 0 auto;min-width:26px;height:26px;border-radius:999px;background:#E0F2FE;color:#0B3C66;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+      #bldPicker .bld-pk .tx{min-width:0;display:flex;flex-direction:column}
+      #bldPicker .bld-pk .tx b{font-size:13px;color:#0B3C66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #bldPicker .bld-pk .tx span{font-size:11px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    </style>
     <div id="teacherTabCreateExam" class="hidden space-y-6">
       <div class="max-w-[1600px] mx-auto bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div>
-              <span id="examBuilderModeBadge" class="px-2.5 py-0.5 rounded-md bg-[#0089CF] text-white text-[10px] font-extrabold uppercase">Trình soạn thảo đề thi</span>
-              <h3 id="examBuilderHeading" class="font-extrabold text-base sm:text-lg text-slate-900 mt-1">Tạo Đề Thi Trắc Nghiệm Mới</h3>
+              <span id="examBuilderModeBadge" class="px-2.5 py-0.5 rounded-md bg-[#0089CF] text-white text-[10px] font-extrabold uppercase">Dành cho giáo viên</span>
+              <h3 id="examBuilderHeading" class="font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">Tạo đề</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Soạn trực tiếp trên web theo 12 dạng bài phổ thông và các dạng IELTS, hoặc tải file Word lên để web tự nhận diện. Kiểm tra lỗi rồi xuất bản.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="cancelEditExamBtn" class="hidden px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-300 transition cursor-pointer">
@@ -5810,10 +5836,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       } else {
         editingCustomExamId = null;
         if (badge) {
-          badge.textContent = "Trình soạn thảo đề thi";
+          badge.textContent = "Dành cho giáo viên";
           badge.className = "px-2.5 py-0.5 rounded-md bg-[#0089CF] text-white text-[10px] font-extrabold uppercase";
         }
-        if (heading) heading.textContent = "Tạo Đề Thi Trắc Nghiệm Mới";
+        if (heading) heading.textContent = "Tạo đề";
         if (submitBtn) submitBtn.textContent = "Xuất bản";
         if (cancelBtn) cancelBtn.classList.add("hidden");
       }
@@ -9744,6 +9770,99 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       showToast(`Đã cập nhật: từ câu ${a} đến câu ${b}.`);
     });
 
+
+    // ===== BỐ CỤC TRANG TẠO ĐỀ (gọn, theo kiểu Thầy Cường): thông tin đề 1 khối, chuyển chế độ, bảng chọn 12 dạng =====
+    (function restructureBuilder() {
+      const form = document.getElementById("createNewExamForm");
+      if (!form || form.dataset.restructured) return;
+      const $ = (id) => document.getElementById(id);
+      const need = ["newExamTitle", "newExamDuration", "newExamPurpose", "newExamTargetClass", "newExamSubtitle", "newExamFolder", "builderNewFolderBtn", "builderNewFolderRow", "builderInfoDetails", "builderSectionSelectorBox", "builderSectionPreset", "downloadWordTemplateBtn"];
+      if (need.some((id) => !$(id))) return;
+      form.dataset.restructured = "1";
+      const field = (id) => $(id).parentElement;
+      const lab = (txt, req) => { const l = document.createElement("label"); l.className = "block text-xs font-bold text-slate-700 mb-1"; l.innerHTML = txt + (req ? ' <span class="text-[#F0424C]">*</span>' : ""); return l; };
+
+      // --- Thẻ thông tin đề ---
+      const meta = document.createElement("div"); meta.id = "bldMeta"; meta.className = "bld-card";
+      const r4 = document.createElement("div"); r4.className = "bld-row4";
+      const r2 = document.createElement("div"); r2.className = "bld-row2";
+      const fTitle = field("newExamTitle"), fDur = field("newExamDuration"), fPurpose = field("newExamPurpose"), fTarget = field("newExamTargetClass"), fSub = field("newExamSubtitle");
+      const oldFolderBox = $("newExamFolder").parentElement.parentElement;
+      const folderBtn = $("builderNewFolderBtn"), folderSel = $("newExamFolder"), folderRow = $("builderNewFolderRow");
+      const fFolder = document.createElement("div");
+      fFolder.appendChild(lab("Thư mục"));
+      const fw = document.createElement("div"); fw.className = "bld-folder";
+      folderSel.className = "px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-xs sm:text-sm font-bold text-slate-800";
+      folderBtn.className = "px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer whitespace-nowrap";
+      folderBtn.textContent = "+ Mới";
+      fw.append(folderSel, folderBtn); fFolder.appendChild(fw);
+      r4.append(fTitle, fTarget, fDur, fFolder);
+      r2.append(fPurpose, fSub);
+      meta.append(r4, folderRow, r2);
+      folderRow.classList.add("mt-3");
+      oldFolderBox.remove();
+      // Thư mục và các ô gọn hơn
+      [fTitle, fTarget, fDur, fPurpose, fSub].forEach((f) => { f.classList.remove("sm:col-span-2"); });
+
+      // --- Chuyển chế độ: Soạn trên web / Tải file Word lên ---
+      const wordBox = $("downloadWordTemplateBtn").closest(".rounded-2xl");
+      const chips = document.createElement("div"); chips.className = "bld-chips"; chips.id = "bldModes";
+      chips.innerHTML = '<button type="button" class="bld-chip on" data-bm="build">✍️ Soạn trên web</button><button type="button" class="bld-chip" data-bm="upload">📤 Tải file Word lên</button>';
+      wordBox.classList.add("hidden");
+      window.__bldMode = function (m) {
+        chips.querySelectorAll(".bld-chip").forEach((c) => c.classList.toggle("on", c.dataset.bm === m));
+        wordBox.classList.toggle("hidden", m !== "upload");
+      };
+      chips.addEventListener("click", (e) => { const b = e.target.closest("[data-bm]"); if (b) window.__bldMode(b.dataset.bm); });
+
+      // --- Giao đề: gọn lại thành 1 mục thu gọn ---
+      const det = $("builderInfoDetails");
+      det.removeAttribute("open");
+      const sum = det.querySelector("summary");
+      sum.innerHTML = '📤 Giao đề về lớp, thời hạn, số lần làm <span id="bldAssignSummary" class="font-semibold normal-case text-slate-500"></span>';
+      sum.className = "px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 cursor-pointer select-none";
+      const gridEmpty = det.querySelector("#builderInfoGrid > div:first-child");
+      if (gridEmpty && !gridEmpty.children.length) gridEmpty.remove();
+      const updAssign = () => {
+        const el = $("bldAssignSummary"); if (!el) return;
+        const n = document.querySelectorAll("#assignClassList input:checked").length;
+        el.textContent = n ? `— đã chọn ${n} lớp` : "— chưa chọn lớp nào";
+      };
+      $("assignClassList")?.addEventListener("change", updAssign);
+      new MutationObserver(() => setTimeout(updAssign, 120)).observe($("assignClassList"), { childList: true, subtree: true });
+      ["assignSelectAllBtn", "assignClearBtn"].forEach((id) => $(id)?.addEventListener("click", () => setTimeout(updAssign, 50)));
+      updAssign();
+
+      // --- Sắp xếp lại thứ tự trong biểu mẫu ---
+      form.insertBefore(meta, form.firstChild);
+      form.insertBefore(det, meta.nextSibling);
+      form.insertBefore(chips, det.nextSibling);
+      form.insertBefore(wordBox, chips.nextSibling);
+
+      // --- Bảng chọn dạng bài (12 dạng chuẩn) ---
+      const picker = document.createElement("div"); picker.id = "bldPicker"; picker.className = "bld-card";
+      picker.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px"><div><div class="text-sm font-extrabold text-slate-900">Chọn dạng bài cho phần đang soạn</div><div class="text-xs text-slate-500 mt-0.5">Bấm một dạng để tự điền yêu cầu đề bài (đúng số câu) và tạo sẵn câu hỏi trống.</div></div></div><div class="bld-pick" id="bldPickGrid"></div><div id="bldPickMore" style="margin-top:12px"></div>';
+      const grid = picker.querySelector("#bldPickGrid");
+      Object.entries(BUILDER_PRESETS).filter(([, v]) => v.std).forEach(([k, v]) => {
+        const m = /^(\d+[ab]?)\.\s*([^–]+?)\s*–\s*(.+)$/.exec(v.label) || [null, "", v.label, ""];
+        const b = document.createElement("button"); b.type = "button"; b.className = "bld-pk"; b.dataset.preset = k; b.title = v.label;
+        b.innerHTML = `<span class="no">${m[1]}</span><span class="tx"><b>${m[2]}</b><span>${m[3]}</span></span>`;
+        grid.appendChild(b);
+      });
+      grid.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-preset]"); if (!b) return;
+        const sel = $("builderSectionPreset"); sel.value = b.dataset.preset; sel.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      // Ô "Mẫu khác" (THPT, lớp 10, IELTS) chuyển xuống dưới bảng chọn
+      const presetField = field("builderSectionPreset");
+      presetField.querySelector("label").textContent = "Mẫu khác (đề THPT, vào lớp 10, IELTS)";
+      picker.querySelector("#bldPickMore").appendChild(presetField);
+      const topicField = field("newExamSectionTopic");
+      if (topicField && topicField.parentElement) topicField.parentElement.className = "grid grid-cols-1 gap-3";
+      if (topicField) topicField.classList.remove("sm:col-span-2");
+      $("builderSectionSelectorBox").insertAdjacentElement("afterend", picker);
+    })();
+
     // Khi sửa danh sách lựa chọn Matching → cập nhật lại ô chọn đáp án đúng của các câu Ghép
     document.getElementById("builderMatchOptions").addEventListener("change", () => {
       syncBuilderInputsToState();
@@ -10476,6 +10595,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         editingActiveSecIdx = 0;
         loadSectionIntoBuilder(0);
 
+        if (window.__bldMode) window.__bldMode("build");
         if (labelEl) {
           labelEl.textContent = `✓ Đã nhập: ${file.name} (${parsed.totalQuestions} câu • ${parsed.sections.length} phần)`;
         }
