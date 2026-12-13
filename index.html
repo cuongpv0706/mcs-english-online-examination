@@ -6958,7 +6958,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return {
         kind: kind || "mcq", prompt: "", header: "", items: kind === "order" ? ["", "", "", "", ""] : null,
         A: "", B: "", C: "", D: "", E: "", F: "",
-        correct: kind === "multi" ? "A,C" : "A", acceptedText: "", explanation: ""
+        correct: kind === "multi" ? "A,C" : "A", acceptedText: "", explanation: "", rule: ""
       };
     }
     function builderKindOf(q) {
@@ -6977,6 +6977,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         correct: q.correct || (kind === "multi" ? "A,C" : "A"),
         acceptedText: kind === "fill" ? getAcceptedAnswers(q).join("\n") : "",
         explanation: q.explanation || "",
+        rule: String(q.rule || "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"),
         _orig: q
       };
     }
@@ -6986,7 +6987,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       delete out.qtype; delete out.accepted; delete out.items; delete out.header;
       out.num = orig.num || (idx + 1);
       out.prompt = sanitizeEditorHtml(fmtBuilderOpt(q.prompt));
-      out.rule = orig.rule || "";
+      out.rule = (q.rule != null ? String(q.rule).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : (orig.rule || "")).trim();
       out.explanation = (q.explanation || "").trim();
       if ((q.header || "").trim()) out.header = q.header.trim();
       switch (q.kind) {
@@ -7063,6 +7064,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
         const acc = val(".bq-accepted"); if (acc !== null) q.acceptedText = acc;
         const ex = val(".bq-explanation"); if (ex !== null) q.explanation = ex;
+        const ru = val(".bq-rule"); if (ru !== null) q.rule = ru;
       });
 
       if (editingMultiSections && editingMultiSections[editingActiveSecIdx]) {
@@ -7250,7 +7252,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
         body += `
           <input type="text" value="${escAttrVal(q.header || "")}" placeholder="Tiêu đề / hướng dẫn nhóm câu hỏi (tuỳ chọn, hiện phía trên câu này – ví dụ: Questions 1–5: Write TRUE, FALSE or NOT GIVEN)" class="bq-header ${inp} bg-amber-50/60">
-          <input type="text" value="${escAttrVal(q.explanation || "")}" placeholder="Giải thích đáp án (không bắt buộc)..." class="bq-explanation ${inp}">`;
+          <input type="text" value="${escAttrVal(q.explanation || "")}" placeholder="Giải thích đáp án (không bắt buộc)..." class="bq-explanation ${inp}">
+          <input type="text" value="${escAttrVal(q.rule || "")}" placeholder="Kiến thức cần ôn (không bắt buộc) – vd: Mạo từ (Articles): dùng 'a' trước phụ âm..." class="bq-rule ${inp}" title="Học sinh sẽ thấy mục này ở phần 'Điểm cần cải thiện' sau khi làm bài. Phần trước dấu ':' được dùng làm nhãn nhóm kiến thức, vd 'Mạo từ'.">`;
 
         return `
         <div data-bq-idx="${idx}" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
@@ -10736,6 +10739,18 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     });
 
     // Nhận xét tự động + điểm cần cải thiện để học sinh ôn lại sau khi nộp bài
+    // Phân tích bài làm theo chuyên đề + điểm kiến thức (dùng cho học sinh và giáo viên)
+    function analyzeAnswers(sections, ansMap) {
+      const qs = (sections || []).flatMap((sec) => (sec.questions || []).map((q) => ({ ...q, sectionId: sec.id, topicName: sec.topicName })));
+      const bad = qs.filter((q) => !isAnswerCorrect(q, ansMap[q.num]));
+      const secStats = (sections || []).map((sec) => {
+        const tot = (sec.questions || []).length, ok = (sec.questions || []).filter((q) => isAnswerCorrect(q, ansMap[q.num])).length;
+        return { sec, tot, ok, pct: tot ? Math.round((ok / tot) * 100) : 100, wrongNums: (sec.questions || []).filter((q) => !isAnswerCorrect(q, ansMap[q.num])).map((q) => q.num) };
+      });
+      const tagCount = {}; bad.forEach((q) => { const t = sfTagOf(q); tagCount[t] = (tagCount[t] || 0) + 1; });
+      return { qs, bad, secStats, strong: secStats.filter((x) => x.tot && x.pct >= 80), weak: secStats.filter((x) => x.tot && x.pct < 70 && x.ok < x.tot).sort((a, b) => a.pct - b.pct), tags: Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 8) };
+    }
+    window.analyzeAnswers = analyzeAnswers;
     function sfTagOf(q) {
       const r = stripTags(q.rule || "").trim();
       const t = r ? r.split(/[:(]/)[0].replace(/[.\s]+$/, "").trim() : "";
@@ -13288,8 +13303,23 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         ? `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#F0424C] font-semibold">Lịch sử rời tab (${rec.tabLeaveLogs.length} lần): ${rec.tabLeaveLogs.join(", ")}</div>`
         : `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">Học viên nghiêm túc, không ghi nhận lần rời tab nào.</div>`;
 
+      let fbHtml = "";
+      try {
+        const an = analyzeAnswers(targetExam.sections, ansMap);
+        const e2 = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        const msg = `Chào em ${rec.studentName}, thầy gửi nhận xét bài "${rec.examTitle || targetExam.title}" (${Number(rec.score || 0).toFixed(2)}/10). ` + (an.bad.length ? `Em cần ôn lại: ${an.tags.map((t) => t[0]).join(", ") || an.weak.map((w) => w.sec.topicName).join(", ")}. ${an.weak.length ? "Chuyên đề yếu: " + an.weak.map((w) => w.sec.topicName + " (" + w.ok + "/" + w.tot + ")").join("; ") + ". " : ""}Em xem lại lời giải các câu sai (${an.bad.map((q) => q.num).join(", ")}) rồi làm lại đề nhé!` : "Em làm đúng toàn bộ, rất tốt!");
+        window.__lastFbMsg = msg;
+        fbHtml = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-800 space-y-1.5">
+          <div class="font-extrabold text-sm">Nhận xét tự động &amp; điểm cần cải thiện</div>
+          ${an.strong.length ? `<div><b class="text-emerald-700">Điểm mạnh:</b> ${an.strong.map((x) => e2(x.sec.topicName) + " (" + x.pct + "%)").join("; ")}</div>` : ""}
+          ${an.weak.length ? `<div><b class="text-rose-700">Chuyên đề yếu:</b> ${an.weak.map((x) => e2(x.sec.topicName) + " " + x.ok + "/" + x.tot + " (câu " + x.wrongNums.join(", ") + ")").join("; ")}</div>` : ""}
+          ${an.tags.length ? `<div><b>Kiến thức cần ôn:</b> ${an.tags.map((t) => `<span class="inline-block px-2 py-0.5 rounded-full bg-white border border-amber-300 font-semibold text-amber-800">${e2(t[0])} • ${t[1]}</span>`).join(" ")}</div>` : ""}
+          ${!an.bad.length ? `<div class="text-emerald-700 font-semibold">Học sinh làm đúng toàn bộ.</div>` : ""}
+          <button type="button" class="mt-1 px-3 py-1.5 rounded-lg bg-[#0089CF] text-white font-bold cursor-pointer" onclick="navigator.clipboard.writeText(window.__lastFbMsg||'').then(()=>showToast('Đã sao chép nhận xét. Dán vào Zalo gửi học sinh.'))">Sao chép nhận xét gửi học sinh</button></div>`;
+      } catch (e) { console.warn("fb", e); }
       document.getElementById("detailModalBody").innerHTML = `
         ${logsHtml}
+        ${fbHtml}
         <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
           ${targetQs.map(q => {
             const chosen = ansMap[q.num] || "Trống";
