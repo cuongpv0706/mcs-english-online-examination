@@ -652,11 +652,12 @@
   <!-- TRANG LUYỆN ĐỀ TRỰC TUYẾN -->
   <main id="practiceListScreen" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
     <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-visible">
-      <div class="sticky top-14 sm:top-16 z-30 bg-slate-900 px-6 py-4 sm:py-5 text-white flex items-center justify-between gap-3 rounded-t-3xl shadow-sm">
+      <div class="sticky top-14 sm:top-16 z-30 bg-white px-6 py-4 sm:py-5 text-slate-900 flex items-center justify-between gap-3 rounded-t-3xl border-b border-slate-200">
         <div>
-          <h2 class="text-lg sm:text-xl font-extrabold">KHO LUYỆN ĐỀ TRỰC TUYẾN</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0B3C66]">Kho luyện đề trực tuyến</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Chọn một đề để bắt đầu làm bài và xem lời giải.</p>
         </div>
-        <button type="button" onclick="showHomeScreen()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer">
+        <button type="button" onclick="showHomeScreen()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#0B3C66] text-xs font-bold cursor-pointer">
           ← Về Trang chủ
         </button>
       </div>
@@ -696,7 +697,7 @@
           <div id="examCatalogList" class="space-y-4">
         <div class="space-y-3.5">
           
-              <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-[#0089CF]/60 transition overflow-hidden shadow-2xs">
+              <div class="rounded-2xl border border-slate-200 bg-white hover:border-[#0089CF]/60 hover:shadow-md transition overflow-hidden">
                 <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -712,7 +713,7 @@
 
                   <div class="flex items-center gap-2 shrink-0">
                     
-                      <button type="button" onclick="openPracticeModeModal('exam_hung_yen_gk1')" class="px-4 py-2.5 rounded-xl bg-[#F0424C] hover:bg-[#D12F3A] active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
+                      <button type="button" onclick="openPracticeModeModal('exam_hung_yen_gk1')" class="px-4 py-2.5 rounded-xl bg-[#0B3C66] hover:bg-[#082C4B] active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
                         <span>Bắt đầu luyện tập</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
@@ -1024,7 +1025,7 @@
       #teacherScreen.adm [data-teacher-tab=registrations]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h16v12H5.17L4%2017.17V4z%27/%3E%3Cpath%20d%3D%27M8%209h8M8%2013h5%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h16v12H5.17L4%2017.17V4z%27/%3E%3Cpath%20d%3D%27M8%209h8M8%2013h5%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=create_class]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M12%208v6M9%2011h6%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M12%208v6M9%2011h6%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=manage_teachers]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E")}
-      #teacherScreen.adm [data-teacher-tab=manage_students]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E")}
+      #teacherScreen.adm [data-teacher-tab=manage_students]::before,#teacherScreen.adm [data-teacher-tab=class_info]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27/%3E%3Cpath%20d%3D%27M2%2020c0-3.5%203-5.5%207-5.5s7%202%207%205.5M16%2014.5c3%200%206%201.5%206%204.5%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=create_exam]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%203H6a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V9z%27/%3E%3Cpath%20d%3D%27M14%203v6h6M12%2012v6M9%2015h6%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%203H6a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V9z%27/%3E%3Cpath%20d%3D%27M14%203v6h6M12%2012v6M9%2015h6%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=manage_exams]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%207a2%202%200%200%201%202-2h4l2%202h8a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%207a2%202%200%200%201%202-2h4l2%202h8a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%27/%3E%3C/svg%3E")}
       #teacherScreen.adm [data-teacher-tab=flashcards]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%276%27%20width%3D%2714%27%20height%3D%2712%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M7%203h12a2%202%200%200%201%202%202v11%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%276%27%20width%3D%2714%27%20height%3D%2712%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M7%203h12a2%202%200%200%201%202%202v11%27/%3E%3C/svg%3E")}
@@ -1035,10 +1036,15 @@
       #teacherScreen.adm .adm-grp[data-g=g2]{order:10}#teacherScreen.adm [data-teacher-tab=create_class]{order:11}#teacherScreen.adm [data-teacher-tab=manage_teachers]{order:12}#teacherScreen.adm [data-teacher-tab=manage_students]{order:13}
       #teacherScreen.adm .adm-grp[data-g=g3]{order:20}#teacherScreen.adm [data-teacher-tab=create_exam]{order:21}#teacherScreen.adm [data-teacher-tab=manage_exams]{order:22}#teacherScreen.adm [data-teacher-tab=flashcards]{order:23}
       #teacherScreen.adm .adm-grp[data-g=g4]{order:30}#teacherScreen.adm [data-teacher-tab=storage]{order:31}
+      /* Giáo viên dùng chung bố cục menu trái với Quản trị */
+      #teacherScreen.tch .adm-grp[data-g=g1],#teacherScreen.tch .adm-grp[data-g=g4]{display:none}
+      #teacherScreen.tch .adm-grp[data-g=g2]{padding-top:4px}
+      #teacherScreen.tch [data-teacher-tab=class_info]{order:11}
+      #teacherScreen.tch [data-teacher-tab=create_class]{order:12}
       /* Đang ở trang Quản trị: thanh trên cùng chỉ giữ logo + tài khoản */
       body:has(#teacherScreen.adm:not(.hidden)) #siteNav,body:has(#teacherScreen.adm:not(.hidden)) .sn-burger,body:has(#teacherScreen.adm:not(.hidden)) #snAdminBtn{display:none!important}
       @media (min-width:1024px){
-        #teacherScreen.adm{display:grid;grid-template-columns:272px minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start}
+        #teacherScreen.adm:not(.hidden){display:grid;grid-template-columns:272px minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start}
         #teacherScreen.adm>*{grid-column:2;min-width:0}
         #teacherScreen.adm>.adm-side{grid-column:1;grid-row:1 / span 60;position:sticky;top:5rem;margin-top:0!important;padding:0!important}
         #teacherScreen.adm>.adm-side+*{margin-top:0!important}
@@ -1520,6 +1526,36 @@
       #builderSplit .builder-pane-body::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px}
     </style>
 
+
+    <style id="clsRowStyles">
+      .cls-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid #E2E8F0;border-radius:14px}
+      .cls-row:hover{border-color:#BFD9EE}
+      .cls-ic{width:44px;height:44px;border-radius:12px;background:#E0F2FE;color:#0B3C66;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+      .cls-tx{flex:1;min-width:0}.cls-n{font-weight:800;color:#0F172A;font-size:15px}.cls-s{font-size:12px;color:#64748B;margin-top:2px}
+      .cls-del{padding:7px 12px;border-radius:10px;border:1px solid #FECACA;background:#fff;color:#DC2626;font-weight:700;font-size:12px;cursor:pointer}
+      .cls-del:hover{background:#FEF2F2}
+      #teacherSearchInput{padding-left:2.2rem!important}
+    </style>
+    <style id="examCardStyles">
+      .ex-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s,border-color .15s}
+      .ex-card:hover{border-color:#BFD9EE;box-shadow:0 4px 14px rgba(11,60,102,.07)}
+      .ex-card.is-editing{border-color:#F59E0B;background:#FFFBEB}
+      .ex-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+      .ex-tag{background:#E0F2FE;color:#0B3C66;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;padding:3px 9px;border-radius:999px}
+      .ex-chip{background:#F1F5F9;color:#475569;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+      .ex-title{margin:6px 0 0;font-size:16px;font-weight:800;color:#0F172A;line-height:1.35}
+      .ex-assign{font-size:12px;color:#475569;line-height:1.7}
+      .ex-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px solid #EEF2F7}
+      .ex-actions .xb{padding:8px 14px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:#0B3C66;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+      .ex-actions .xb:hover{background:#F1F5F9}
+      .ex-actions .xb.pri{background:#0B3C66;border-color:#0B3C66;color:#fff}
+      .ex-actions .xb.pri:hover{background:#082C4B}
+      .ex-actions .xb.danger{color:#DC2626;border-color:#FECACA}
+      .ex-actions .xb.danger:hover{background:#FEF2F2}
+      .ex-folder{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#64748B;font-weight:700}
+      .ex-folder select{padding:7px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;font:inherit;font-size:12px;font-weight:600;color:#334155;max-width:190px}
+      @media(max-width:640px){.ex-folder{margin-left:0;width:100%}.ex-folder select{flex:1;max-width:none}}
+    </style>
     <style id="builderCleanStyles">
       #teacherTabCreateExam .bld-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:16px}
       #bldMeta .bld-row4{display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr;gap:12px;align-items:end}
@@ -1980,7 +2016,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             <h3 class="font-extrabold text-base text-slate-900">Danh Sách Lớp Học</h3>
             <p class="text-xs text-slate-500 mt-0.5">Sĩ số mỗi lớp và nút xóa lớp (xóa lớp sẽ xóa luôn toàn bộ tài khoản học viên trong lớp đó).</p>
           </div>
-          <div id="classListOnly" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="classListOnly" class="grid grid-cols-1 gap-2.5"></div>
         </div>
       </div>
     </div>
@@ -4796,7 +4832,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function updateAdminOnlyTabsVisibility() {
       const admin = isAdminLoggedIn();
       const ts = document.getElementById("teacherScreen");
-      if (ts) ts.classList.toggle("adm", !!admin);
+      if (ts) { ts.classList.add("adm"); ts.classList.toggle("tch", !admin); }
+      { const ht = document.querySelector("#teacherScreen .adm-head .t"); if (ht) ht.textContent = admin ? "Quản trị website" : "Bảng giáo viên"; }
+      if (!admin) {
+        const lg = document.getElementById("admHeadLogo");
+        const src = document.querySelector('img[alt="Logo MCS English Center"]');
+        if (lg && src && !lg.src) lg.src = src.src;
+        const em = document.getElementById("admHeadEmail");
+        if (em) em.textContent = (loggedAccount && loggedAccount.name) || "";
+      }
       if (admin) {
         const lg = document.getElementById("admHeadLogo");
         const src = document.querySelector('img[alt="Logo MCS English Center"]');
@@ -4848,15 +4892,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       listContainer.innerHTML = shownClasses.map(cls => {
         const count = studentsOf(cls.id).length;
         return `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-              <span class="px-2.5 py-1 rounded-lg bg-[#0089CF] text-white text-xs font-extrabold whitespace-nowrap">Lớp ${cls.className}</span>
-              <span class="text-xs font-bold text-slate-600 whitespace-nowrap">${count} học viên</span>
-              ${cls.ownerTeacherName ? `<span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">GV tạo: ${escHtml(cls.ownerTeacherName)}</span>` : ""}
+          <div class="cls-row">
+            <div class="cls-ic">${String(cls.className).slice(0,4)}</div>
+            <div class="cls-tx">
+              <div class="cls-n">Lớp ${cls.className}</div>
+              <div class="cls-s">${count} học viên${cls.ownerTeacherName ? " · GV: " + escHtml(cls.ownerTeacherName) : ""}</div>
             </div>
-            <button type="button" onclick="deleteRosterClass('${cls.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#F0424C] text-xs font-bold cursor-pointer shrink-0">
-              Xóa lớp
-            </button>
+            <button type="button" onclick="deleteRosterClass('${cls.id}')" class="cls-del">Xóa</button>
           </div>
         `;
       }).join("");
@@ -6788,11 +6830,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                 <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                      <span class="inline-block px-2.5 py-0.5 rounded-md ${ex.isBuiltIn ? "bg-[#0089CF]" : "bg-emerald-600"} text-white text-[11px] font-bold uppercase">
+                      <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0B3C66] text-[11px] font-bold uppercase">
                         ${purposeBadgeText}
                       </span>
-                      <span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0089CF] text-[11px] font-extrabold">${totalQ} câu</span>
-                      <span class="px-2.5 py-0.5 rounded-md bg-red-50 text-[#F0424C] text-[11px] font-extrabold">${ex.durationMinutes} phút</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${totalQ} câu</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${ex.durationMinutes} phút</span>
                     </div>
                     <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">${ex.title}</h3>
                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">${ex.subtitle || "Đề luyện tập trắc nghiệm trực tuyến chuẩn cấu trúc."}</p>
@@ -11141,51 +11183,34 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const isCurrentlyEditing = editingCustomExamId === ex.id;
         const purposeBadgeText = manageExamBadge(ex);
         return `
-          <div class="p-4 rounded-2xl border ${isCurrentlyEditing ? "border-amber-400 bg-amber-50/50" : "border-slate-200 bg-slate-50/70"} space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${ex.isBuiltIn ? "bg-[#0089CF] text-white" : "bg-emerald-600 text-white"}">
-                    ${purposeBadgeText}
-                  </span>
-                  
+          <div class="ex-card${isCurrentlyEditing ? " is-editing" : ""}">
+            <div class="ex-top">
+              <div style="min-width:0">
+                <div class="ex-badges">
+                  <span class="ex-tag">${purposeBadgeText}</span>
+                  <span class="ex-chip">${totalQ} câu</span><span class="ex-chip">${ex.durationMinutes} phút</span>
                 </div>
-                <h4 class="font-bold text-sm text-slate-900 mt-1">${ex.title}</h4>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="editCustomExam('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer">
-                  Chỉnh sửa
-                </button>
-                
-                ${!ex.isBuiltIn ? `
-                  <button type="button" onclick="deleteCustomExam('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#F0424C] text-xs font-bold cursor-pointer">
-                    Xóa đề
-                  </button>
-                ` : ""}
+                <h4 class="ex-title">${ex.title}</h4>
               </div>
             </div>
-            <div class="text-[11px] text-slate-600 leading-relaxed">
+            <div class="ex-assign">
               <span class="font-bold">Giao về:</span> ${Array.isArray(ex.assignedClassIds)
                 ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
                 : "Tất cả học viên (chưa cấu hình)"}
               <br><span class="font-bold">Số lần làm:</span> ${examMaxAttempts(ex) ? "tối đa " + examMaxAttempts(ex) + " lần/học viên" : "không giới hạn"}
               ${(ex.openAtMs || ex.closeAtMs) ? `<br><span class="font-bold">Thời gian:</span> ${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}` : ""}
             </div>
-            <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-200/80">
-              <span>Số lượng: <b>${totalQ} câu</b> • <b>${ex.durationMinutes} phút</b></span>
-              <button type="button" onclick="previewExamAsTeacher('${ex.id}')" class="font-bold text-[#0089CF] hover:underline cursor-pointer">
-                Xem đề →
-              </button>
-            </div>
-            <button type="button" onclick="teachExamAsTeacher('${ex.id}')" title="Chiếu đề + đáp án lên màn hình/TV để chữa bài cho học viên" class="w-full px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
-              📽 Giảng dạy
-            </button>
-            <div class="flex items-center gap-1.5 pt-1">
-              <span class="text-[11px] font-bold text-slate-500 shrink-0">📁 Thư mục:</span>
-              <select onchange="moveExamToFolder('${ex.id}', this.value)" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 cursor-pointer">
-                <option value="">Chưa phân loại</option>
-                ${myFolders.map(f => `<option value="${f.id}" ${ex.folderId === f.id ? "selected" : ""}>${escHtmlText(f.name)}</option>`).join("")}
-              </select>
+            <div class="ex-actions">
+              <button type="button" onclick="teachExamAsTeacher('${ex.id}')" title="Chiếu đề + đáp án lên màn hình/TV để chữa bài cho học viên" class="xb pri">Giảng dạy</button>
+              <button type="button" onclick="previewExamAsTeacher('${ex.id}')" class="xb">Xem đề</button>
+              <button type="button" onclick="editCustomExam('${ex.id}')" class="xb">Chỉnh sửa</button>
+              ${!ex.isBuiltIn ? `<button type="button" onclick="deleteCustomExam('${ex.id}')" class="xb danger">Xóa</button>` : ""}
+              <label class="ex-folder"><span>Thư mục</span>
+                <select onchange="moveExamToFolder('${ex.id}', this.value)">
+                  <option value="">Chưa phân loại</option>
+                  ${myFolders.map(f => `<option value="${f.id}" ${ex.folderId === f.id ? "selected" : ""}>${escHtmlText(f.name)}</option>`).join("")}
+                </select>
+              </label>
             </div>
           </div>
         `;
