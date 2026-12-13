@@ -64,6 +64,11 @@ service cloud.firestore {
     match /exam_contents/{id} {
       allow read, write: if signedIn();
     }
+    // Điểm danh: id = lớp_ngày, chỉ ghi được khi dữ liệu khớp id
+    match /attendance/{id} {
+      allow read, delete: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.classId is string && id == request.resource.data.classId + "_" + request.resource.data.date;
+    }
     match /exam_folders/{id} {
       allow read, write: if signedIn();
     }
