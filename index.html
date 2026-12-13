@@ -1532,6 +1532,16 @@
     </style>
 
 
+    <style id="regCrmStyles">
+      .reg-tiles{display:flex;flex-wrap:wrap;gap:8px}.reg-tile{display:flex;flex-direction:column;align-items:flex-start;min-width:92px;padding:8px 14px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;cursor:pointer;text-align:left}
+      .reg-tile b{font-size:20px;line-height:1.1;color:var(--c)}.reg-tile span{font-size:11px;font-weight:700;color:#64748B}.reg-tile.on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 18%,transparent)}
+      .reg-card{padding:14px;border:1px solid #E2E8F0;border-radius:16px;background:#F8FAFC}.reg-card.due{border-color:#FCA5A5;background:#FFF7F7}
+      .reg-det{margin-top:10px;border-top:1px dashed #E2E8F0;padding-top:8px}.reg-det summary{cursor:pointer;font-size:12px;font-weight:800;color:#0B6FB0}
+      .reg-det-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}.reg-det-grid .wide{grid-column:1/-1}
+      .reg-det-grid span,.reg-f span{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px}
+      .reg-det-grid input,.reg-det-grid select,.reg-det-grid textarea,.reg-f input,.reg-f select,.reg-f textarea{width:100%;padding:8px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:14px;background:#fff;outline:none}
+      .reg-ok{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:12px;font-size:13px;color:#065F46}.reg-ok code{background:#fff;padding:1px 6px;border-radius:6px;font-weight:700}
+    </style>
     <style id="attendanceStyles">
       .att-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #E2E8F0}
       .att-h{margin:0;font-size:18px;font-weight:800;color:#0F172A}.att-h2{margin:22px 0 10px;font-size:15px;font-weight:800;color:#0F172A}.att-sub{margin:2px 0 0;font-size:12px;color:#64748B}
@@ -2222,16 +2232,19 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 class="font-extrabold text-base text-slate-900">Đăng ký tư vấn của phụ huynh</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Phụ huynh gửi từ form ở tab Khóa học trên trang chủ. Đổi trạng thái sau khi gọi lại để theo dõi.</p>
+            <h3 class="font-extrabold text-base text-slate-900">Tuyển sinh</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Đăng ký từ trang chủ tự vào đây. Theo dõi từng liên hệ đến khi xếp lớp; bấm “Xếp lớp” để tạo tài khoản học viên ngay.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="regStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-              <option value="">Tất cả trạng thái</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="enrolled">Đã xếp lớp</option><option value="closed">Không tiếp tục</option>
+              <option value="">Tất cả trạng thái</option><option value="due">Cần gọi lại</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="trial">Hẹn test / học thử</option><option value="enrolled">Đã xếp lớp</option><option value="closed">Không tiếp tục</option>
             </select>
             <input id="regSearch" type="search" placeholder="Tìm tên / SĐT..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <button type="button" id="regExportBtn" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white cursor-pointer">⬇ Xuất Excel</button>
+            <button type="button" id="regAddBtn" class="px-3 py-2 rounded-xl bg-[#0B3C66] text-white text-xs font-bold cursor-pointer">+ Thêm liên hệ</button>
           </div>
         </div>
+        <div id="regTiles" class="reg-tiles"></div>
         <div id="regList" class="space-y-2.5"></div>
       </div>
     </div>
@@ -2956,7 +2969,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // Đăng ký tư vấn của phụ huynh
     window.submitRegistration = async function (data) {
       if (!db) throw new Error("no-firebase");
-      await addDoc(collection(db, "registrations"), data);
+      const ref = await addDoc(collection(db, "registrations"), data);
+      return ref.id;
     };
     window.updateRegistration = async function (id, patch) { await updateDoc(doc(db, "registrations", id), patch); };
     window.deleteRegistration = async function (id) { await deleteDoc(doc(db, "registrations", id)); };
@@ -5312,43 +5326,158 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     // ===== Đăng ký tư vấn (Quản trị) =====
     window.allRegistrationsList = window.allRegistrationsList || [];
-    const REG_STATUS = { new: ["Mới", "#F0424C", "#FDECEE"], contacted: ["Đã liên hệ", "#B45309", "#FEF3C7"], enrolled: ["Đã xếp lớp", "#047857", "#D1FAE5"], closed: ["Không tiếp tục", "#475569", "#F1F5F9"] };
+    const REG_STATUS = { new: ["Mới", "#F0424C", "#FDECEE"], contacted: ["Đã liên hệ", "#B45309", "#FEF3C7"], trial: ["Hẹn test / học thử", "#1D4ED8", "#DBEAFE"], enrolled: ["Đã xếp lớp", "#047857", "#D1FAE5"], closed: ["Không tiếp tục", "#475569", "#F1F5F9"] };
+    const REG_SOURCES = ["Website", "Zalo", "Facebook", "Giới thiệu", "Đến trực tiếp", "Khác"];
+    const regTodayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const regDmy = (s) => s ? s.split("-").reverse().join("/") : "";
+    const regIsDue = (r) => { const st = r.status || "new"; return !!r.followUp && r.followUp <= regTodayStr() && ["new", "contacted", "trial"].includes(st); };
+    function regFiltered() {
+      const list = window.allRegistrationsList || [];
+      const st = document.getElementById("regStatusFilter")?.value || "";
+      const kw = (document.getElementById("regSearch")?.value || "").trim().toLowerCase();
+      return list.filter(r => (!st || (st === "due" ? regIsDue(r) : (r.status || "new") === st)) &&
+        (!kw || [r.parentName, r.studentName, r.phone].some(x => String(x || "").toLowerCase().includes(kw))));
+    }
     function renderRegistrationsUI() {
       const list = window.allRegistrationsList || [];
       const badge = document.getElementById("regCountBadge");
       if (badge) badge.textContent = `${list.filter(r => (r.status || "new") === "new").length} mới`;
       const box = document.getElementById("regList");
       if (!box || document.getElementById("teacherTabRegistrations")?.classList.contains("hidden")) return;
-      const st = document.getElementById("regStatusFilter")?.value || "";
-      const kw = (document.getElementById("regSearch")?.value || "").trim().toLowerCase();
-      const rows = list.filter(r => (!st || (r.status || "new") === st) &&
-        (!kw || [r.parentName, r.studentName, r.phone].some(x => String(x || "").toLowerCase().includes(kw))));
-      if (!rows.length) { box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">${list.length ? "Không có đăng ký phù hợp bộ lọc." : "Chưa có đăng ký nào."}</div>`; return; }
+      // Thẻ thống kê (bấm để lọc)
+      const cur = document.getElementById("regStatusFilter")?.value || "";
+      const cnt = (k) => list.filter(r => (r.status || "new") === k).length;
+      const dueN = list.filter(regIsDue).length;
+      const tiles = [["", "Tất cả", list.length, "#0B3C66"], ...Object.entries(REG_STATUS).map(([k, v]) => [k, v[0], cnt(k), v[1]]), ["due", "Cần gọi lại", dueN, "#B91C1C"]];
+      const tb = document.getElementById("regTiles");
+      if (tb) tb.innerHTML = tiles.map(([k, lab, n, c]) => `<button type="button" data-reg-tile="${k}" class="reg-tile ${cur === k ? "on" : ""}" style="--c:${c}"><b>${n}</b><span>${lab}</span></button>`).join("");
+      const rows = regFiltered().slice().sort((a, b) => (regIsDue(b) - regIsDue(a)) || ((b.createdAt || 0) - (a.createdAt || 0)));
+      if (!rows.length) { box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">${list.length ? "Không có đăng ký phù hợp bộ lọc." : "Chưa có đăng ký nào. Bấm “+ Thêm liên hệ” để nhập học viên tiềm năng từ Zalo, điện thoại hoặc đến trực tiếp."}</div>`; return; }
+      const keepOpen = new Set([...document.querySelectorAll("#regList details[open]")].map(d => d.dataset.id));
       box.innerHTML = rows.map(r => {
         const [lab, fg, bg] = REG_STATUS[r.status || "new"] || REG_STATUS.new;
-        const when = r.createdAt ? new Date(r.createdAt).toLocaleString("vi-VN") : "";
+        const when = r.createdAt ? new Date(r.createdAt).toLocaleDateString("vi-VN") : "";
         const tel = String(r.phone || "").replace(/[^0-9+]/g, "");
         const opts = Object.entries(REG_STATUS).map(([k, v]) => `<option value="${k}" ${k === (r.status || "new") ? "selected" : ""}>${v[0]}</option>`).join("");
-        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center gap-3">
-          <div class="flex-1 min-w-0 space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold" style="color:${fg};background:${bg}">${lab}</span>
-              <b class="text-sm text-slate-900">${escHtml(r.parentName || "")}</b>
-              <a href="tel:${escHtml(tel)}" class="text-sm font-extrabold text-[#0089CF]">${escHtml(r.phone || "")}</a>
-              <span class="text-[11px] text-slate-500">${escHtml(when)}</span>
+        const due = regIsDue(r);
+        const clsName = r.classId ? ((window.allClassesList || []).find(c => c.id === r.classId) || {}).className : "";
+        const canConvert = (r.status || "new") !== "enrolled" && (r.status || "new") !== "closed";
+        return `<div class="reg-card ${due ? "due" : ""}">
+          <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold" style="color:${fg};background:${bg}">${lab}</span>
+                <b class="text-sm text-slate-900">${escHtml(r.parentName || "")}</b>
+                <a href="tel:${escHtml(tel)}" class="text-sm font-extrabold text-[#0089CF]">${escHtml(r.phone || "")}</a>
+                <span class="text-[11px] text-slate-500">${escHtml(when)}${r.source ? " • " + escHtml(r.source) : ""}</span>
+                ${due ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-red-600 text-white">Cần gọi lại ${r.followUp === regTodayStr() ? "hôm nay" : "(hẹn " + regDmy(r.followUp) + ")"}</span>` : (r.followUp && (r.status || "new") !== "enrolled" && (r.status || "new") !== "closed" ? `<span class="text-[11px] font-bold text-amber-700">Hẹn gọi ${regDmy(r.followUp)}</span>` : "")}
+                ${r.trialDate && (r.status || "new") === "trial" ? `<span class="text-[11px] font-bold text-blue-700">Test/học thử ${regDmy(r.trialDate)}</span>` : ""}
+                ${clsName ? `<span class="text-[11px] font-bold text-emerald-700">→ Lớp ${escHtml(clsName)}</span>` : ""}
+              </div>
+              <div class="text-xs text-slate-700">${[r.studentName ? "HV: <b>" + escHtml(r.studentName) + "</b>" : "", r.grade ? escHtml(r.grade) : "", r.course ? "Khóa: <b>" + escHtml(r.course) + "</b>" : "", r.campus ? escHtml(r.campus) : ""].filter(Boolean).join(" • ")}</div>
+              ${r.note ? `<div class="text-xs text-slate-600 italic">“${escHtml(r.note)}”</div>` : ""}
             </div>
-            <div class="text-xs text-slate-700">${[r.studentName ? "HV: <b>" + escHtml(r.studentName) + "</b>" : "", r.grade ? escHtml(r.grade) : "", r.course ? "Khóa: <b>" + escHtml(r.course) + "</b>" : "", r.campus ? escHtml(r.campus) : ""].filter(Boolean).join(" • ")}</div>
-            ${r.note ? `<div class="text-xs text-slate-600 italic">“${escHtml(r.note)}”</div>` : ""}
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select onchange="setRegStatus('${r.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">${opts}</select>
+              ${canConvert ? `<button type="button" onclick="openRegConvert('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Xếp lớp</button>` : ""}
+              <a href="https://zalo.me/${escHtml(tel.replace(/^\+84/, "0"))}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#0089CF] text-xs font-bold">Zalo</a>
+              <button type="button" onclick="removeRegistration('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#F0424C] text-xs font-bold cursor-pointer">Xóa</button>
+            </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <select onchange="setRegStatus('${r.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">${opts}</select>
-            <a href="https://zalo.me/${escHtml(tel.replace(/^\+84/, "0"))}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#0089CF] text-xs font-bold">Zalo</a>
-            <button type="button" onclick="removeRegistration('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#F0424C] text-xs font-bold cursor-pointer">Xóa</button>
-          </div>
+          <details data-id="${r.id}" ${keepOpen.has(r.id) ? "open" : ""} class="reg-det"><summary>Theo dõi &amp; ghi chú${r.staffNote ? " •" : ""}</summary>
+            <div class="reg-det-grid">
+              <label><span>Hẹn gọi lại</span><input type="date" value="${escHtml(r.followUp || "")}" onchange="saveRegField('${r.id}','followUp',this.value)"></label>
+              <label><span>Hẹn test đầu vào / học thử</span><input type="date" value="${escHtml(r.trialDate || "")}" onchange="saveRegField('${r.id}','trialDate',this.value)"></label>
+              <label><span>Nguồn</span><select onchange="saveRegField('${r.id}','source',this.value)"><option value="">--</option>${REG_SOURCES.map(x => `<option ${r.source === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+              <label class="wide"><span>Ghi chú nội bộ (kết quả cuộc gọi, trình độ, lý do không tiếp tục…)</span><textarea rows="2" maxlength="800" onchange="saveRegField('${r.id}','staffNote',this.value.trim())">${escHtml(r.staffNote || "")}</textarea></label>
+            </div></details>
         </div>`;
       }).join("");
     }
     window.onRegistrationsChanged = renderRegistrationsUI;
+    window.saveRegField = async function (id, field, value) {
+      try { await window.updateRegistration(id, { [field]: value, updatedAt: Date.now() }); showToast("Đã lưu."); }
+      catch (e) { console.warn(e); showToast("Không lưu được.", "error"); }
+    };
+    function regModal(id, html) {
+      let m = document.getElementById(id);
+      if (!m) { m = document.createElement("div"); m.id = id; m.className = "hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"; document.body.appendChild(m); m.addEventListener("click", (e) => { if (e.target === m) { m.classList.add("hidden"); m.classList.remove("flex"); } }); }
+      m.innerHTML = `<div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto reg-mod">${html}</div>`;
+      m.classList.remove("hidden"); m.classList.add("flex"); return m;
+    }
+    const regClose = (id) => { const m = document.getElementById(id); if (m) { m.classList.add("hidden"); m.classList.remove("flex"); } };
+    window.openRegAdd = function () {
+      const m = regModal("regAddModal", `<div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold text-slate-900">Thêm liên hệ mới</h3><button type="button" data-x class="text-slate-400 font-bold cursor-pointer">✕</button></div>
+        <form class="space-y-3">
+          <label class="reg-f"><span>Họ tên phụ huynh / người liên hệ *</span><input name="parentName" required maxlength="80"></label>
+          <label class="reg-f"><span>Số điện thoại / Zalo *</span><input name="phone" required maxlength="15" inputmode="tel"></label>
+          <label class="reg-f"><span>Họ tên học viên</span><input name="studentName" maxlength="80"></label>
+          <div class="grid grid-cols-2 gap-3"><label class="reg-f"><span>Lớp đang học ở trường</span><input name="grade" maxlength="40" placeholder="VD: 9A3"></label>
+          <label class="reg-f"><span>Nguồn</span><select name="source">${REG_SOURCES.map(x => `<option>${x}</option>`).join("")}</select></label></div>
+          <label class="reg-f"><span>Quan tâm khóa / ghi chú</span><textarea name="note" rows="2" maxlength="500"></textarea></label>
+          <label class="reg-f"><span>Hẹn gọi lại</span><input type="date" name="followUp"></label>
+          <div class="flex justify-end gap-2 pt-1"><button type="button" data-x class="att-btn">Hủy</button><button type="submit" class="att-btn pri">Lưu liên hệ</button></div></form>`);
+      m.querySelectorAll("[data-x]").forEach(b => b.addEventListener("click", () => regClose("regAddModal")));
+      m.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault(); const f = e.target; const v = (n) => String(f.elements[n].value || "").trim();
+        const data = { parentName: v("parentName"), phone: v("phone"), studentName: v("studentName"), grade: v("grade"), note: v("note"), createdAt: Date.now(), status: "new" };
+        if (data.phone.replace(/\D/g, "").length < 9) { showToast("Số điện thoại chưa hợp lệ.", "error"); return; }
+        try {
+          const id = await window.submitRegistration(data);
+          const extra = { source: v("source") }; if (v("followUp")) extra.followUp = v("followUp");
+          if (id) await window.updateRegistration(id, extra);
+          regClose("regAddModal"); showToast("Đã thêm liên hệ.");
+        } catch (err) { console.warn(err); showToast("Không thêm được liên hệ. Kiểm tra đã đăng nhập Quản trị.", "error"); }
+      });
+    };
+    window.openRegConvert = function (id) {
+      const r = (window.allRegistrationsList || []).find(x => x.id === id); if (!r) return;
+      const classes = window.allClassesList || [];
+      if (!classes.length) { showToast("Chưa có lớp nào. Hãy tạo lớp ở mục “Tạo lớp” trước.", "error"); return; }
+      const m = regModal("regConvertModal", `<div class="flex items-center justify-between mb-1"><h3 class="text-lg font-bold text-slate-900">Xếp lớp &amp; tạo tài khoản học viên</h3><button type="button" data-x class="text-slate-400 font-bold cursor-pointer">✕</button></div>
+        <p class="text-xs text-slate-500 mb-3">Phụ huynh: ${escHtml(r.parentName || "")} • ${escHtml(r.phone || "")}</p>
+        <form class="space-y-3">
+          <label class="reg-f"><span>Họ tên học viên *</span><input name="name" required maxlength="80" value="${escHtml(r.studentName || "")}"></label>
+          <div class="grid grid-cols-2 gap-3"><label class="reg-f"><span>Ngày sinh *</span><input type="date" name="dob" required></label>
+          <label class="reg-f"><span>Giới tính *</span><select name="gender" required><option value="">-- Chọn --</option><option>Nam</option><option>Nữ</option></select></label></div>
+          <label class="reg-f"><span>Xếp vào lớp *</span><select name="classId" required>${classes.map(c => `<option value="${c.id}">Lớp ${escHtml(c.className)}</option>`).join("")}</select></label>
+          <label class="reg-f"><span>Lớp học tại trường</span><input name="schoolClass" maxlength="40" value="${escHtml(r.grade || "")}"></label>
+          <div id="regConvertResult" class="hidden"></div>
+          <div class="flex justify-end gap-2 pt-1"><button type="button" data-x class="att-btn">Đóng</button><button type="submit" class="att-btn pri">Tạo tài khoản &amp; xếp lớp</button></div></form>`);
+      m.querySelectorAll("[data-x]").forEach(b => b.addEventListener("click", () => regClose("regConvertModal")));
+      m.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault(); const f = e.target; const v = (n) => String(f.elements[n].value || "").trim();
+        const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+        try {
+          const [yy, mm, dd] = v("dob").split("-").map(Number);
+          const cred = genAccountCredential(v("name"), dd, mm);
+          const rec = { name: v("name"), dob: dateInputValueToDobText(v("dob")), gender: v("gender"), username: cred.username, password: cred.password, classId: v("classId"), createdAt: Date.now() };
+          if (v("schoolClass")) rec.schoolClass = v("schoolClass");
+          const saved = await window.saveStudentAccount(rec);
+          await window.updateRegistration(id, { status: "enrolled", classId: v("classId"), studentId: (saved && saved.id) || "", updatedAt: Date.now() });
+          const cn = (classes.find(c => c.id === v("classId")) || {}).className || "";
+          const msg = `Trung tâm MCS English Center xin thông báo: học viên ${rec.name} đã được xếp vào lớp ${cn}. Tài khoản luyện đề: ${cred.username} / Mật khẩu: ${cred.password}. Website: https://mcsenglishcenter.vn`;
+          const res = document.getElementById("regConvertResult"); res.classList.remove("hidden");
+          res.innerHTML = `<div class="reg-ok"><b>Đã tạo tài khoản và xếp lớp ${escHtml(cn)}.</b><div>Tên đăng nhập: <code>${escHtml(cred.username)}</code> • Mật khẩu: <code>${escHtml(cred.password)}</code></div><button type="button" class="att-btn" id="regCopyMsg" style="margin-top:8px">Sao chép tin nhắn gửi phụ huynh</button></div>`;
+          document.getElementById("regCopyMsg").addEventListener("click", () => { try { navigator.clipboard.writeText(msg); showToast("Đã sao chép tin nhắn."); } catch (er) { prompt("Sao chép tin nhắn:", msg); } });
+          f.querySelector("[type=submit]").classList.add("hidden");
+        } catch (err) { console.warn(err); btn.disabled = false; showToast("Không tạo được tài khoản. Kiểm tra đã đăng nhập Quản trị.", "error"); }
+      });
+    };
+    window.exportRegistrationsXlsx = function () {
+      if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+      const rows = regFiltered();
+      const aoa = [["Ngày nhận", "Phụ huynh", "SĐT", "Học viên", "Lớp ở trường", "Khóa quan tâm", "Cơ sở", "Nguồn", "Trạng thái", "Hẹn gọi lại", "Hẹn test/học thử", "Lớp đã xếp", "Ghi chú của phụ huynh", "Ghi chú nội bộ"]];
+      rows.forEach(r => aoa.push([r.createdAt ? new Date(r.createdAt).toLocaleDateString("vi-VN") : "", r.parentName || "", r.phone || "", r.studentName || "", r.grade || "", r.course || "", r.campus || "", r.source || "", (REG_STATUS[r.status || "new"] || REG_STATUS.new)[0], regDmy(r.followUp), regDmy(r.trialDate), ((window.allClassesList || []).find(c => c.id === r.classId) || {}).className || "", r.note || "", r.staffNote || ""]));
+      const ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = aoa[0].map((h, i) => ({ wch: [12, 22, 14, 22, 12, 18, 14, 12, 18, 12, 16, 10, 30, 36][i] }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Tuyen sinh"); XLSX.writeFile(wb, `Tuyen-sinh-${regTodayStr()}.xlsx`);
+    };
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-reg-tile]"); if (!t) return;
+      const sel = document.getElementById("regStatusFilter"); if (sel) { sel.value = t.dataset.regTile; renderRegistrationsUI(); }
+    });
+    document.getElementById("regAddBtn")?.addEventListener("click", () => window.openRegAdd());
+    document.getElementById("regExportBtn")?.addEventListener("click", () => window.exportRegistrationsXlsx());
 
     // ===== DUNG LƯỢNG & DỌN BÀI NỘP CŨ (Quản trị) =====
     const STG_LABELS = { exams: "Danh mục đề thi", exam_contents: "Nội dung đề thi (câu hỏi, bài đọc, ảnh)", exam_submissions: "Bài nộp của học viên", students: "Tài khoản học viên", teachers: "Tài khoản giáo viên", classes: "Lớp học", flashcards: "Flashcard", registrations: "Đăng ký tư vấn", exam_folders: "Thư mục đề", credentials: "Mật khẩu (bảo mật)" };
