@@ -1690,7 +1690,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Yêu cầu đề bài (Instruction)</label>
+              <div class="flex items-center justify-between gap-2 mb-1"><label class="block text-xs font-bold text-slate-700">Yêu cầu đề bài (Instruction)</label><button type="button" id="builderInstrRefreshBtn" class="text-[11px] font-bold text-[#0089CF] hover:underline" title="Sửa “from X to Y” cho đúng số thứ tự câu của phần này">↻ Cập nhật số câu</button></div>
               <input type="text" id="newExamInstruction" value="Read the following passage and mark the letter A, B, C or D on your answer sheet to indicate the correct answer to each of the questions." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-xs sm:text-sm italic">
             </div>
             </div>
@@ -5516,6 +5516,37 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       ["match", "Ghép (Matching headings/thông tin)"]
     ];
     const BUILDER_PRESETS = {
+      std_cloze: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "1. Cloze Reading – Đọc điền", kind: "mcq", count: 6, topic: "Đọc điền khuyết", passage: "reading", std: true,
+        instruction: "Read the following {text} and choose the option that best fits each of the numbered blanks from {a} to {b}.",
+        hint: "Dán bài đọc có chỗ trống dạng (1) _______ vào ô Đoạn văn; mỗi câu có 4 phương án." },
+      std_arrange: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "2. Arrangement – Sắp xếp hội thoại, thư, đoạn văn", kind: "order", count: 5, topic: "Sắp xếp hội thoại / văn bản", passage: "reading", std: true,
+        instruction: "Choose the best arrangement of utterances or sentences to make a cohesive and coherent exchange or text in each of the following questions from {a} to {b}.",
+        hint: "Nhập các câu a–e vào ô sắp xếp và 4 phương án thứ tự." },
+      std_reading: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "3. Reading Comprehension – Đọc hiểu", kind: "mcq", count: 8, topic: "Đọc hiểu", passage: "reading", std: true,
+        instruction: "Read the passage and choose the best answer to each of the following questions from {a} to {b}.",
+        hint: "Dán bài đọc vào ô Đoạn văn rồi nhập câu hỏi." },
+      std_pron: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "4. Pronunciation – Phát âm", kind: "mcq", count: 2, topic: "Phát âm", passage: "reading", std: true,
+        instruction: "Choose the word whose underlined part is pronounced differently from that of the others in each group." },
+      std_combine: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "5. Sentence Combination – Ghép câu", kind: "mcq", count: 5, topic: "Kết hợp câu", passage: "reading", std: true,
+        instruction: "Choose the sentence that best combines each pair of sentences in the following questions." },
+      std_closest: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "6. Sentence Transformation – Biến đổi câu", kind: "mcq", count: 5, topic: "Biến đổi câu", passage: "reading", std: true,
+        instruction: "Choose the sentence that is closest in meaning to each of the following questions." },
+      std_grammar: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "7. Short-answer – Trắc nghiệm trả lời ngắn", kind: "mcq", count: 10, topic: "Ngữ pháp & Từ vựng", passage: "reading", std: true,
+        instruction: "Choose the correct answer to each of the following questions." },
+      std_syn: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "8a. Closest Meaning – Từ đồng nghĩa", kind: "mcq", count: 3, topic: "Đồng nghĩa – Trái nghĩa", passage: "reading", std: true,
+        instruction: "Choose the word(s) CLOSEST in meaning to the underlined word(s) in each of the following questions." },
+      std_ant: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "8b. Opposite Meaning – Từ trái nghĩa", kind: "mcq", count: 3, topic: "Đồng nghĩa – Trái nghĩa", passage: "reading", std: true,
+        instruction: "Choose the word(s) OPPOSITE in meaning to the underlined word(s) in each of the following questions." },
+      std_stress: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "9. Stress – Trọng âm", kind: "mcq", count: 2, topic: "Trọng âm", passage: "reading", std: true,
+        instruction: "Choose the word that differs from the other three in the position of primary stress in each of the following questions." },
+      std_error: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "10. Mistakes – Tìm lỗi sai", kind: "mcq", count: 3, topic: "Tìm lỗi sai", passage: "reading", std: true,
+        instruction: "Choose the underlined part that needs correction in each of the following questions." },
+      std_gapfill: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "11. Gap Filling – Điền từ (tự luận ngắn)", kind: "fill", count: 5, topic: "Điền từ đúng dạng", passage: "reading", std: true,
+        instruction: "Complete each of the following sentences with the correct form of the words in brackets.",
+        hint: "Câu hỏi có chỗ trống, học viên tự gõ đáp án; ô “đáp án chấp nhận” mỗi dòng một đáp án đúng." },
+      std_rewrite: { group: "12 dạng chuẩn (theo Thầy Cường)", label: "12. Rewrite Sentences – Viết lại câu (tự luận)", kind: "fill", count: 5, topic: "Viết lại câu", passage: "reading", std: true,
+        instruction: "Rewrite each of the following sentences in such a way that it means almost the same as the original sentence, beginning with the words given.",
+        hint: "Học viên tự gõ câu viết lại; nhập vào “đáp án chấp nhận” mỗi dòng một cách viết đúng (hệ thống so khớp chính xác, nên chỉ nên dùng khi đáp án ngắn)." },
       // ===== THPT (theo cấu trúc đề tốt nghiệp THPT) =====
       thpt_cloze: { group: "Đề thi tốt nghiệp THPT", label: "Đọc điền – quảng cáo / thông báo / tờ rơi (6 câu)", kind: "mcq", count: 6, topic: "Đọc điền khuyết", passage: "cloze",
         instruction: "Read the following advertisement and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks from 1 to 6.",
@@ -9676,7 +9707,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const pr = BUILDER_PRESETS[e.target.value];
       if (!pr) return;
       syncBuilderInputsToState();
-      document.getElementById("newExamInstruction").value = pr.instruction;
+      const instrEl = document.getElementById("newExamInstruction");
+      instrEl.value = pr.instruction;
       const topicEl = document.getElementById("newExamSectionTopic");
       if (topicEl && (!topicEl.value.trim() || BUILDER_PRESET_TOPICS.has(topicEl.value.trim()))) topicEl.value = pr.topic;
       const addSel = document.getElementById("addQuestionTypeSelect");
@@ -9688,7 +9720,28 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         added = pr.count;
         renderBuilderQuestions();
       }
+      if (pr.std) instrEl.value = fillInstructionTemplate(pr.instruction, builderQuestions.length || pr.count);
       showToast(`Đã áp dụng mẫu “${pr.label}”${added ? ` và tạo sẵn ${added} câu trống` : ""}.${pr.hint ? " " + pr.hint : ""}`);
+    });
+
+    // Số thứ tự câu đầu tiên của phần đang soạn = tổng số câu các phần đứng trước + 1
+    function builderSectionStartNum() {
+      let n = 0;
+      for (let i = 0; i < editingActiveSecIdx; i++) n += ((editingMultiSections[i] && editingMultiSections[i].questions) || []).length;
+      return n + 1;
+    }
+    function fillInstructionTemplate(tpl, count) {
+      const a = builderSectionStartNum(), b = a + Math.max(1, count) - 1;
+      return String(tpl).replace(/\{text\}/g, "passage").replace(/\{a\}/g, a).replace(/\{b\}/g, b);
+    }
+    // Nút "Cập nhật số câu": sửa cụm "from X to Y" trong yêu cầu cho khớp số thứ tự câu thật của phần
+    document.getElementById("builderInstrRefreshBtn")?.addEventListener("click", () => {
+      syncBuilderInputsToState();
+      const el = document.getElementById("newExamInstruction");
+      const a = builderSectionStartNum(), b = a + Math.max(1, builderQuestions.length) - 1;
+      if (!/from\s+\d+\s+to\s+\d+/i.test(el.value)) { showToast("Yêu cầu này không có cụm “from … to …” để cập nhật."); return; }
+      el.value = el.value.replace(/(from\s+)\d+(\s+to\s+)\d+/i, `$1${a}$2${b}`);
+      showToast(`Đã cập nhật: từ câu ${a} đến câu ${b}.`);
     });
 
     // Khi sửa danh sách lựa chọn Matching → cập nhật lại ô chọn đáp án đúng của các câu Ghép
