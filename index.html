@@ -5750,6 +5750,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         sec.passageTitle = document.getElementById("newExamPassageTitle").value.trim();
         { const au = (document.getElementById("builderSectionAudio")?.value || "").trim(); if (au) sec.audioUrl = au; else delete sec.audioUrl; }
         sec.topicName = (document.getElementById("newExamSectionTopic")?.value || "").trim();
+        { const pt = parseFloat(document.getElementById("newExamSectionPoints")?.value); if (pt > 0) sec.points = pt; else delete sec.points; }
         const mText = document.getElementById("builderMatchOptions")?.value || "";
         const mo = parseMatchOptionsText(mText);
         if (Object.keys(mo).length) sec.matchOptions = mo; else delete sec.matchOptions;
@@ -5777,6 +5778,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (auEl) { auEl.value = sec.audioUrl || ""; if (typeof renderBuilderAudioPreview === "function") renderBuilderAudioPreview(); }
       const topicEl = document.getElementById("newExamSectionTopic");
       if (topicEl) topicEl.value = sec.topicName || "";
+      { const ptEl = document.getElementById("newExamSectionPoints"); if (ptEl) ptEl.value = sec.points > 0 ? sec.points : ""; }
       const mEl = document.getElementById("builderMatchOptions");
       if (mEl) mEl.value = matchOptionsToText(sec.matchOptions);
 
@@ -6979,6 +6981,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       setActiveExamById(state.selectedExamId);
       const checkedMode = document.querySelector('input[name="modalExamMode"]:checked');
       state.examMode = isTeacher ? "teacher_preview" : (checkedMode ? checkedMode.value : (state.examMode || "timed"));
+      if (!isTeacher) applyExamShuffle(); else state.shuffleInfo = {};
       state.answers = {};
       state.flagged = {};
       state.isSubmitted = false;
@@ -9318,7 +9321,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         else wrong++;
       });
 
-      const score = ((correct / totalQ) * 10).toFixed(2);
+      const score = examScore10(correct, totalQ);
       const accuracy = Math.round((correct / totalQ) * 100);
       const mins = Math.floor(state.elapsedSeconds / 60);
       const secs = state.elapsedSeconds % 60;
@@ -9380,7 +9383,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         submittedAtMs: Date.now(),
         tabLeaveCount: state.tabLeaveCount,
         tabLeaveLogs: [...state.tabLeaveLogs],
-        answersJson: JSON.stringify(state.answers)
+        answersJson: JSON.stringify(answersInOriginalOrder())
       };
 
       if (typeof window.saveSubmissionToCloud === "function") {
@@ -9466,7 +9469,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // Copy phiếu kết quả gửi Giáo viên
     document.getElementById("copyReportBtn").addEventListener("click", () => {
       const correct = ALL_QUESTIONS.filter(q => isAnswerCorrect(q, state.answers[q.num])).length;
-      const score = ((correct / ALL_QUESTIONS.length) * 10).toFixed(2);
+      const score = examScore10(correct, ALL_QUESTIONS.length);
       const mins = Math.floor(state.elapsedSeconds / 60);
       const secs = state.elapsedSeconds % 60;
       const wrongList = ALL_QUESTIONS.filter(q => !isAnswerCorrect(q, state.answers[q.num]))
@@ -9655,6 +9658,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("newExamCloseAt").value = toLocalInputValue(ex && ex.closeAtMs);
       { const ma = document.getElementById("newExamMaxAttempts"); if (ma) ma.value = examMaxAttempts(ex); }
       { const ap = document.getElementById("newExamAudioMaxPlays"); if (ap) ap.value = (ex && typeof ex.audioMaxPlays === "number") ? ex.audioMaxPlays : 2; }
+      { const so = document.getElementById("newExamShuffleOpts"); if (so) so.checked = !!(ex && ex.shuffleOptions); const sq = document.getElementById("newExamShuffleQs"); if (sq) sq.checked = !!(ex && ex.shuffleQuestions); }
       const hint = document.getElementById("assignClassHint");
       if (hint) hint.textContent = builderAssignLegacy
         ? "Đề này đang mở cho mọi học viên (chưa cấu hình giao lớp). Chọn lớp để chỉ giao cho các lớp đó."
@@ -9862,6 +9866,292 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (topicField) topicField.classList.remove("sm:col-span-2");
       $("builderSectionSelectorBox").insertAdjacentElement("afterend", picker);
     })();
+
+    // ---- Điểm từng phần + đảo thứ tự câu / đáp án theo từng học viên ----
+    function examScore10(correct, total) {
+      const secs = EXAM_SECTIONS || [];
+      if (!secs.some((s) => Number(s.points) > 0)) return ((correct / (total || 1)) * 10).toFixed(2);
+      let P = 0, E = 0;
+      secs.forEach((s) => {
+        const qs = s.questions || []; if (!qs.length) return;
+        const p = Number(s.points) > 0 ? Number(s.points) : 0;
+        P += p; E += p * (qs.filter((q) => isAnswerCorrect(q, state.answers[q.num])).length / qs.length);
+      });
+      return (P ? (E / P) * 10 : 0).toFixed(2);
+    }
+    function shuffleInPlace(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    // Gọi khi học viên bắt đầu làm bài (không áp dụng cho giáo viên xem đề / giảng dạy)
+    function applyExamShuffle() {
+      state.shuffleInfo = {};
+      const ex = ACTIVE_EXAM;
+      if (!ex || (!ex.shuffleOptions && !ex.shuffleQuestions)) return;
+      const AMBIG = /\b(all|both|none|neither)\b[^.]{0,24}\b(above|these|them|of)\b|\b[A-F]\s*(and|&|,)\s*[A-F]\b/i;
+      EXAM_SECTIONS.forEach((sec) => {
+        let qs = sec.questions || [];
+        const hasPassage = (sec.passageParagraphs || []).some((p) => String(p).replace(/<[^>]*>/g, "").trim());
+        qs.forEach((q) => { if (q.origNum == null) q.origNum = q.num; });
+        if (ex.shuffleQuestions && qs.length > 1 && !hasPassage) {
+          const nums = qs.map((q) => q.num).sort((a, b) => a - b);
+          qs = shuffleInPlace(qs.slice());
+          qs.forEach((q, i) => { q.num = nums[i]; });
+          sec.questions = qs;
+        }
+        if (ex.shuffleOptions) {
+          qs.forEach((q) => {
+            if (qType(q) !== "mcq" || Array.isArray(q.items)) return;
+            const o = q.options || {};
+            const letters = ["A", "B", "C", "D"].filter((k) => String(o[k] || "").trim() !== "");
+            if (letters.length < 3 || !letters.includes(q.correct)) return;
+            if (letters.some((k) => AMBIG.test(String(o[k]).replace(/<[^>]*>/g, "")))) return;
+            const sh = shuffleInPlace(letters.slice()), no = { ...o }, map = {};
+            letters.forEach((L, i) => { no[L] = o[sh[i]]; map[L] = sh[i]; });
+            q.options = no; q.correct = letters[sh.indexOf(q.correct)]; q.optMap = map;
+          });
+        }
+      });
+      ALL_QUESTIONS = EXAM_SECTIONS.flatMap((sec) => sec.questions.map((q) => ({ ...q, sectionId: sec.id, topicName: sec.topicName })));
+      ALL_QUESTIONS.forEach((q) => { state.shuffleInfo[q.num] = { origNum: q.origNum == null ? q.num : q.origNum, map: q.optMap || null }; });
+    }
+    // Bài nộp luôn lưu theo số câu và chữ cái của ĐỀ GỐC để các bảng thống kê của giáo viên đúng
+    function answersInOriginalOrder() {
+      const out = {}, inf = state.shuffleInfo || {};
+      Object.entries(state.answers || {}).forEach(([num, val]) => {
+        const i = inf[num];
+        if (!i) { out[num] = val; return; }
+        out[i.origNum] = (i.map && typeof val === "string" && i.map[val]) ? i.map[val] : val;
+      });
+      return out;
+    }
+
+    // ---- Ô nhập trên biểu mẫu: điểm của phần, đảo đề ----
+    (function shuffleAndPointsUI() {
+      const topic = document.getElementById("newExamSectionTopic");
+      if (topic && !document.getElementById("newExamSectionPoints")) {
+        const f = document.createElement("div");
+        f.innerHTML = '<label class="block text-xs font-bold text-slate-700 mb-1">Điểm của phần <span class="font-medium text-slate-500">(bỏ trống = chia theo số câu)</span></label><input type="number" id="newExamSectionPoints" min="0" max="10" step="0.25" placeholder="Ví dụ: 3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-xs sm:text-sm">';
+        topic.parentElement.insertAdjacentElement("afterend", f);
+        topic.parentElement.parentElement.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
+      }
+      const grid = document.getElementById("builderInfoGrid");
+      if (grid && !document.getElementById("newExamShuffleOpts")) {
+        const d = document.createElement("div");
+        d.className = "p-3.5 rounded-2xl border border-slate-200 bg-slate-50";
+        d.style.marginTop = "12px";
+        d.innerHTML = '<div class="text-xs font-extrabold text-slate-800 uppercase mb-2">Đảo đề theo từng học viên (chống chép bài)</div>' +
+          '<label class="flex items-start gap-2 text-sm text-slate-700 mb-1.5"><input type="checkbox" id="newExamShuffleOpts" class="mt-1"> <span>Đảo thứ tự đáp án A–D của câu trắc nghiệm</span></label>' +
+          '<label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" id="newExamShuffleQs" class="mt-1"> <span>Đảo thứ tự câu hỏi ở các phần <b>không có bài đọc</b></span></label>' +
+          '<p class="text-[11px] text-slate-500 mt-2 leading-relaxed">Chỉ áp dụng khi học viên làm bài. Câu có phương án kiểu “Both A and B”, “All of the above” được giữ nguyên thứ tự. Lời giải có nhắc chữ cái đáp án (vd “A đúng vì…”) nên viết theo nội dung, tránh ghi chữ cái. Bảng thống kê của giáo viên vẫn tính theo đề gốc.</p>';
+        grid.appendChild(d);
+      }
+    })();
+
+    // ===== CÔNG CỤ SOẠN ĐỀ: xuất Word, chép phần từ đề khác, điểm từng phần, đảo đề =====
+    // ---- Xuất Word (.docx): tự ghép file ngay trên trình duyệt, không cần thư viện ngoài ----
+    const DX = (function () {
+      const xe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      function htmlRuns(h) {
+        const runs = [];
+        const d = new DOMParser().parseFromString("<div>" + String(h || "").replace(/<img[^>]*>/gi, " [Hình ảnh] ") + "</div>", "text/html").body.firstChild;
+        const walk = (n, st) => n.childNodes.forEach((c) => {
+          if (c.nodeType === 3) { if (c.textContent) runs.push({ t: c.textContent, ...st }); return; }
+          const tg = c.nodeName.toLowerCase();
+          if (tg === "br") { runs.push({ br: true }); return; }
+          if (tg === "p" || tg === "div") { walk(c, st); runs.push({ br: true }); return; }
+          walk(c, { ...st, b: st.b || tg === "b" || tg === "strong", i: st.i || tg === "i" || tg === "em", u: st.u || tg === "u" });
+        });
+        walk(d, {});
+        while (runs.length && runs[runs.length - 1].br) runs.pop();
+        return runs;
+      }
+      const runXml = (r, base) => {
+        if (r.br) return "<w:r><w:br/></w:r>";
+        const pr = [(r.b || base.bold) && "<w:b/>", (r.i || base.italic) && "<w:i/>", r.u && '<w:u w:val="single"/>', (r.size || base.size) && `<w:sz w:val="${2 * (r.size || base.size)}"/>`].filter(Boolean).join("");
+        return String(r.t).split("\t").map((part, k) => (k ? "<w:r><w:tab/></w:r>" : "") + (part ? `<w:r>${pr ? `<w:rPr>${pr}</w:rPr>` : ""}<w:t xml:space="preserve">${xe(part)}</w:t></w:r>` : "")).join("");
+      };
+      const pXml = (b) => {
+        const runs = typeof b.p === "string" ? [{ t: b.p }] : b.p;
+        const ppr = [
+          b.pageBreak && "<w:pageBreakBefore/>", b.keep && "<w:keepNext/>",
+          b.tabs && `<w:tabs>${b.tabs.map((t) => `<w:tab w:val="left" w:pos="${t}"/>`).join("")}</w:tabs>`,
+          `<w:spacing w:before="${b.before || 0}" w:after="${b.after == null ? 60 : b.after}"/>`,
+          b.indent && `<w:ind w:left="${b.indent}"/>`, b.align && `<w:jc w:val="${b.align}"/>`
+        ].filter(Boolean).join("");
+        return `<w:p><w:pPr>${ppr}</w:pPr>${runs.map((r) => runXml(r, b)).join("")}</w:p>`;
+      };
+      const tableXml = (b) => {
+        const n = b.table[0].length, w = b.widths || Array(n).fill(Math.floor(9600 / n));
+        const bd = ["top", "left", "bottom", "right", "insideH", "insideV"].map((x) => `<w:${x} w:val="single" w:sz="4"/>`).join("");
+        return `<w:tbl><w:tblPr><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${w.map((x) => `<w:gridCol w:w="${x}"/>`).join("")}</w:tblGrid>` +
+          b.table.map((row) => `<w:tr>${row.map((cell, ci) => `<w:tc><w:tcPr><w:tcW w:w="${w[ci]}" w:type="dxa"/></w:tcPr>${pXml({ p: [{ t: String(cell) }], size: b.size || 11, after: 20 })}</w:tc>`).join("")}</w:tr>`).join("") + "</w:tbl>";
+      };
+      const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+      const crc32 = (u) => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+      function zip(files) {
+        const enc = new TextEncoder(), parts = [], central = []; let off = 0, count = 0;
+        for (const [name, text] of Object.entries(files)) {
+          const nm = enc.encode(name), data = enc.encode(text), crc = crc32(data); count++;
+          const h = new DataView(new ArrayBuffer(30));
+          h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true);
+          h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+          parts.push(h, nm, data);
+          const c = new DataView(new ArrayBuffer(46));
+          c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true);
+          c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+          central.push(c, nm); off += 30 + nm.length + data.length;
+        }
+        const size = central.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+        e.setUint32(0, 0x06054b50, true); e.setUint16(8, count, true); e.setUint16(10, count, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+        return new Blob([...parts, ...central, e], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+      }
+      function build(blocks) {
+        const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+        const body = blocks.map((b) => (b.table ? tableXml(b) : pXml(b))).join("");
+        return zip({
+          "[Content_Types].xml": H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+          "_rels/.rels": H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+          "word/_rels/document.xml.rels": H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+          "word/styles.xml": `${H}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>`,
+          "word/document.xml": `${H}<w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`
+        });
+      }
+      return { htmlRuns, build };
+    })();
+
+    const DX_BODY = 9638, DX_L = "ABCDEFGHIJ";
+    const dxPlain = (h) => new DOMParser().parseFromString("<div>" + String(h || "") + "</div>", "text/html").body.textContent.trim();
+
+    // sections (định dạng đề của web) → khối Word: đề + trang đáp án + lời giải
+    function examToDocxBlocks(sections, head) {
+      const B = [], key = [], exps = [];
+      B.push({ p: [{ t: String(head.title || "ĐỀ KIỂM TRA").toUpperCase(), b: true, size: 14 }], align: "center", after: 0 });
+      if (head.minutes) B.push({ p: [{ t: `Thời gian làm bài: ${head.minutes} phút`, i: true }], align: "center", after: 120 });
+      B.push({ p: [{ t: "Họ và tên: ......................................................  Lớp: .............." }], after: 200 });
+      let n = 0;
+      const optBlocks = (opts) => {
+        const len = Math.max(0, ...opts.map((o) => dxPlain(o[1]).length));
+        if (len <= 22 && opts.length <= 4) {
+          return [{ p: opts.flatMap((o, k) => [...(k ? [{ t: "\t" }] : []), { t: o[0] + ". ", b: true }, ...DX.htmlRuns(o[1])]), tabs: [1, 2, 3].map((k) => Math.round(DX_BODY / 4 * k) + 284), indent: 284, after: 40 }];
+        }
+        return opts.map((o) => ({ p: [{ t: o[0] + ". ", b: true }, ...DX.htmlRuns(o[1])], indent: 284, after: 30, align: "both" }));
+      };
+      sections.forEach((sec) => {
+        const qs = sec.questions || [];
+        if (!qs.length) return;
+        const a = n + 1, b = n + qs.length;
+        if (sec.instruction) B.push({ p: [{ t: dxPlain(sec.instruction), b: true, i: true }], before: 160, after: 80, keep: true, align: "both" });
+        if (sec.audioUrl) B.push({ p: [{ t: "LISTENING · Giáo viên phát bài nghe.", i: true }], after: 40 });
+        if (sec.passageTitle) B.push({ p: [{ t: dxPlain(sec.passageTitle), b: true }], align: "center", after: 60, keep: true });
+        (sec.passageParagraphs || []).forEach((p) => { const r = DX.htmlRuns(p); if (r.length) B.push({ p: r, after: 60, align: "both" }); });
+        if (sec.passageSource) B.push({ p: [{ t: dxPlain(sec.passageSource), i: true, size: 11 }], align: "right", after: 80 });
+        const mo = sec.matchOptions && Object.keys(sec.matchOptions).length ? sec.matchOptions : null;
+        if (mo) Object.entries(mo).forEach(([k, v]) => B.push({ p: [{ t: k + ". ", b: true }, ...DX.htmlRuns(v)], indent: 284, after: 20 }));
+        qs.forEach((q) => {
+          n++;
+          const t = qType(q), o = q.options || {};
+          const letters = Object.keys(o).filter((k) => String(o[k] || "").trim() !== "");
+          const opts = letters.map((k) => [k, o[k]]);
+          const label = `Question ${n}. `;
+          const stem = q.prompt || "";
+          if (Array.isArray(q.items)) {
+            B.push({ p: [{ t: label, b: true }, ...DX.htmlRuns(stem)], keep: true, before: 60, after: 20 });
+            q.items.forEach((it, k) => B.push({ p: [{ t: "abcdefghij"[k] + ". ", b: true }, ...DX.htmlRuns(it)], indent: 284, after: 20 }));
+            B.push(...optBlocks(opts));
+            key.push([n, q.correct || ""]);
+          } else if (t === "fill") {
+            B.push({ p: [{ t: label, b: true }, ...DX.htmlRuns(stem), { t: "  " + ".".repeat(30) }], before: 60, after: 30 });
+            key.push([n, getAcceptedAnswers(q).join(" / ")]);
+          } else if (t === "match") {
+            B.push({ p: [{ t: label, b: true }, ...DX.htmlRuns(stem), { t: "  " + ".".repeat(12) }], before: 40, after: 30 });
+            key.push([n, q.correct || ""]);
+          } else if (t === "tfng" || t === "ynng") {
+            B.push({ p: [{ t: label, b: true }, ...DX.htmlRuns(stem), { t: "  " + ".".repeat(14) }], before: 40, after: 30, align: "both" });
+            key.push([n, (o[q.correct] || q.correct || "")]);
+          } else {
+            B.push({ p: [{ t: label, b: true }, ...DX.htmlRuns(q.header ? q.header + "<br>" + stem : stem)], keep: true, before: 60, after: 20 });
+            B.push(...optBlocks(opts));
+            key.push([n, q.correct || ""]);
+          }
+          if (q.explanation && dxPlain(q.explanation)) exps.push([n, dxPlain(q.explanation)]);
+        });
+      });
+      B.push({ p: [{ t: "------------ HẾT ------------", b: true }], align: "center", before: 240 });
+      B.push({ p: [{ t: "ĐÁP ÁN", b: true, size: 14 }], align: "center", pageBreak: true, after: 120 });
+      const cols = 4, rows = Math.ceil(key.length / cols), tb = [];
+      for (let r = 0; r < rows; r++) { const row = []; for (let c = 0; c < cols; c++) { const k = key[c * rows + r]; row.push(k ? `${k[0]}. ${k[1] || "(chưa có)"}` : ""); } tb.push(row); }
+      if (tb.length) B.push({ table: tb, widths: Array(cols).fill(Math.floor(DX_BODY / cols)), size: 11 });
+      if (exps.length) { B.push({ p: [{ t: "LỜI GIẢI", b: true }], before: 240, after: 80 }); exps.forEach(([k, e]) => B.push({ p: [{ t: `Câu ${k}: `, b: true }, { t: e }], after: 40, align: "both" })); }
+      return B;
+    }
+    window.__examToDocxBlob = (sections, head) => DX.build(examToDocxBlocks(sections, head || {}));
+
+    // ---- Nút công cụ trong trình soạn ----
+    (function builderTools() {
+      const chips = document.getElementById("bldModes");
+      if (!chips || document.getElementById("bldTools")) return;
+      const bar = document.createElement("div"); bar.id = "bldTools"; bar.className = "bld-chips";
+      bar.innerHTML = '<button type="button" class="bld-chip" data-bt="copy">📋 Chép phần từ đề khác</button><button type="button" class="bld-chip" data-bt="word">⬇ Tải Word (đề + đáp án)</button>';
+      chips.insertAdjacentElement("afterend", bar);
+      bar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-bt]"); if (!b) return;
+        if (b.dataset.bt === "word") builderExportWord(); else openCopySectionModal();
+      });
+    })();
+
+    function builderExportWord() {
+      syncBuilderInputsToState();
+      const secs = JSON.parse(JSON.stringify(editingMultiSections || [])).filter((s) => (s.questions || []).length);
+      if (!secs.length) { showToast("Đề chưa có câu hỏi nào để xuất Word.", "error"); return; }
+      const title = (document.getElementById("newExamTitle").value || "").trim() || "De thi";
+      const minutes = parseInt(document.getElementById("newExamDuration").value, 10) || 0;
+      const blob = window.__examToDocxBlob(secs, { title, minutes });
+      const safe = title.replace(/[^\p{L}\p{N} ._-]+/gu, "").trim().replace(/\s+/g, "-") || "De-thi";
+      saveFileForViewer(safe + ".docx", blob).then(() => showToast("Đã tải file Word (đề + trang đáp án).")).catch(() => showToast("Không tải được file Word.", "error"));
+    }
+
+    // ---- Chép phần từ đề khác ----
+    async function openCopySectionModal() {
+      syncBuilderInputsToState();
+      const exams = getAllAvailableExams().filter((e) => e && e.id !== "__builder_preview__");
+      const ov = document.createElement("div");
+      ov.style.cssText = "position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+      ov.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:20px">
+        <h3 style="margin:0;font-weight:800;font-size:17px;color:#0F172A">Chép phần từ đề khác</h3>
+        <p style="margin:4px 0 12px;font-size:12px;color:#64748B">Chọn đề, tick các phần cần chép. Các phần được thêm vào cuối đề đang soạn, bản gốc không bị thay đổi.</p>
+        <select id="cpExam" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;font:inherit"><option value="">— Chọn đề —</option>${exams.map((e) => `<option value="${escAttrVal(e.id)}">${escAttrVal(e.title || e.id)}</option>`).join("")}</select>
+        <div id="cpParts" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button type="button" id="cpCancel" class="bld-chip">Hủy</button><button type="button" id="cpGo" class="bld-chip on">Chép vào đề đang soạn</button></div></div>`;
+      document.body.appendChild(ov);
+      const close = () => ov.remove();
+      ov.querySelector("#cpCancel").onclick = close;
+      ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+      let src = null;
+      ov.querySelector("#cpExam").onchange = async (e) => {
+        const box = ov.querySelector("#cpParts"); src = null; box.innerHTML = "";
+        const id = e.target.value; if (!id) return;
+        box.textContent = "Đang tải nội dung đề…";
+        if (!(await ensureExamContent(id))) { box.textContent = "Không tải được nội dung đề này."; return; }
+        src = getAllAvailableExams().find((x) => x.id === id);
+        const secs = (src && src.sections) || [];
+        box.innerHTML = secs.length ? secs.map((s, i) => `<label style="display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid #E2E8F0;border-radius:12px;font-size:13px"><input type="checkbox" data-i="${i}" checked> <span style="min-width:0"><b>Phần ${i + 1}</b> · ${escAttrVal(s.topicName || s.passageTitle || "")} · ${(s.questions || []).length} câu</span></label>`).join("") : "Đề này chưa có phần nào.";
+      };
+      ov.querySelector("#cpGo").onclick = () => {
+        if (!src) { showToast("Hãy chọn một đề để chép.", "error"); return; }
+        const picks = [...ov.querySelectorAll("#cpParts input:checked")].map((c) => +c.dataset.i);
+        if (!picks.length) { showToast("Hãy tick ít nhất một phần.", "error"); return; }
+        const copies = picks.map((i, k) => {
+          const c = JSON.parse(JSON.stringify(src.sections[i]));
+          c.id = `sec_cp_${Date.now().toString(36)}_${k}`;
+          return c;
+        });
+        const cur = editingMultiSections || [];
+        const blank = cur.length === 1 && !(cur[0].questions || []).length && !(cur[0].passageParagraphs || []).some((p) => dxPlain(p));
+        editingMultiSections = blank ? copies : cur.concat(copies);
+        const idx = blank ? 0 : cur.length;
+        loadSectionIntoBuilder(idx);
+        close();
+        showToast(`Đã chép ${copies.length} phần từ “${src.title || "đề"}”. Kiểm tra lại số câu rồi lưu đề.`);
+      };
+    }
 
     // Khi sửa danh sách lựa chọn Matching → cập nhật lại ô chọn đáp án đúng của các câu Ghép
     document.getElementById("builderMatchOptions").addEventListener("change", () => {
@@ -10734,6 +11024,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       };
       { const maEl = document.getElementById("newExamMaxAttempts"); const ma = parseInt(maEl ? maEl.value : "0", 10); assignFields.maxAttempts = (ma > 0 ? Math.min(ma, 99) : 0); }
       { const apEl = document.getElementById("newExamAudioMaxPlays"); const ap = parseInt(apEl ? apEl.value : "0", 10); assignFields.audioMaxPlays = (ap > 0 ? Math.min(ap, 9) : 0); }
+      assignFields.shuffleOptions = !!document.getElementById("newExamShuffleOpts")?.checked;
+      assignFields.shuffleQuestions = !!document.getElementById("newExamShuffleQs")?.checked;
       if (!assign.keepLegacy) assignFields.assignedClassIds = assign.ids;
       assignFields.folderId = document.getElementById("newExamFolder")?.value || null;
 
