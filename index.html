@@ -952,6 +952,8 @@
           </div>
         </div>
 
+        <div id="studyFeedback" class="mb-8"></div>
+
         <!-- Phân tích theo từng Phần thi -->
         <h3 class="font-bold text-base text-slate-900 mb-3">Phân tích kết quả theo từng chuyên đề</h3>
         <div id="topicBreakdownList" class="space-y-3 mb-8">
@@ -10612,6 +10614,74 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       finalizeSubmission();
     });
 
+    // Nhận xét tự động + điểm cần cải thiện để học sinh ôn lại sau khi nộp bài
+    function sfTagOf(q) {
+      const r = stripTags(q.rule || "").trim();
+      const t = r ? r.split(/[:(]/)[0].replace(/[.\s]+$/, "").trim() : "";
+      return (t && t.length <= 60) ? t : (q.topicName || "Kiến thức chung");
+    }
+    function sfAnsText(q, a) {
+      if (a == null || String(a).trim() === "") return "Chưa làm";
+      const t = qType(q);
+      if (t === "fill") return String(a);
+      const opts = (t === "match" ? getMatchOptionsFor(q) : q.options) || {};
+      return String(a).split(/[,\s]+/).filter(Boolean).map((l) => opts[l] ? `${l}. ${stripTags(opts[l]).slice(0, 70)}` : l).join("; ");
+    }
+    function sfCorrectText(q) {
+      if (qType(q) === "fill") return (getAcceptedAnswers(q)[0]) || String(q.correct || "");
+      return sfAnsText(q, q.correct);
+    }
+    function buildStudyFeedback(correct, wrong, skipped, totalQ, accuracy) {
+      const box = document.getElementById("studyFeedback");
+      if (!box) return;
+      const esc = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const bad = ALL_QUESTIONS.filter((q) => !isAnswerCorrect(q, state.answers[q.num]));
+      let general;
+      if (accuracy >= 90) general = "Xuất sắc! Bạn nắm rất chắc kiến thức của đề này.";
+      else if (accuracy >= 75) general = "Bạn làm bài tốt. Chỉ cần củng cố vài điểm nhỏ bên dưới là có thể đạt điểm tối đa.";
+      else if (accuracy >= 50) general = "Bạn đã nắm được phần cơ bản nhưng còn hổng một số điểm kiến thức. Hãy ôn kỹ các mục bên dưới rồi làm lại đề.";
+      else general = "Bạn cần ôn lại kiến thức nền tảng. Đừng nản — hãy xem từng câu sai, đọc giải thích, ghi chép lại rồi làm lại đề để thấy tiến bộ.";
+      if (skipped > 0) general += ` Bạn còn bỏ trống ${skipped} câu: lần sau hãy phân bổ thời gian hợp lý và đừng để trống câu nào.`;
+      const secStats = EXAM_SECTIONS.map((sec) => {
+        const tot = sec.questions.length, ok = sec.questions.filter((q) => isAnswerCorrect(q, state.answers[q.num])).length;
+        return { sec, tot, ok, pct: tot ? Math.round((ok / tot) * 100) : 100 };
+      });
+      const strong = secStats.filter((x) => x.tot && x.pct >= 80);
+      const weak = secStats.filter((x) => x.tot && x.pct < 70 && x.ok < x.tot).sort((a, b) => a.pct - b.pct);
+      const tagCount = {};
+      bad.forEach((q) => { const t = sfTagOf(q); tagCount[t] = (tagCount[t] || 0) + 1; });
+      const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      let html = `<div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
+        <h3 class="font-bold text-base text-slate-900 mb-1">Nhận xét &amp; điểm cần cải thiện</h3>
+        <p class="text-sm text-slate-700 leading-relaxed">${esc(general)}</p>`;
+      if (strong.length) html += `<p class="text-sm mt-3"><b class="text-emerald-700">Điểm mạnh:</b> ${strong.map((x) => esc(x.sec.topicName) + " (" + x.pct + "%)").join("; ")}.</p>`;
+      if (!bad.length) {
+        html += `<p class="text-sm mt-3 text-emerald-700 font-semibold">Bạn làm đúng toàn bộ — không có điểm nào cần ôn lại. Hãy thử thêm đề mới để thử thách bản thân!</p></div>`;
+        box.innerHTML = html; return;
+      }
+      if (weak.length) html += `<div class="mt-3"><b class="text-sm text-rose-700">Chuyên đề cần luyện thêm:</b><ul class="mt-1 space-y-1 text-sm text-slate-700 list-disc pl-5">${weak.map((x) => {
+        const nums = x.sec.questions.filter((q) => !isAnswerCorrect(q, state.answers[q.num])).map((q) => q.num).join(", ");
+        return `<li><b>${esc(x.sec.topicName)}</b>: đúng ${x.ok}/${x.tot} câu — xem lại câu ${esc(nums)}</li>`;
+      }).join("")}</ul></div>`;
+      if (tags.length) html += `<div class="mt-3"><b class="text-sm text-slate-800">Kiến thức cần ôn lại:</b><div class="mt-1.5 flex flex-wrap gap-2">${tags.map(([t, n]) => `<span class="px-2.5 py-1 rounded-full bg-white border border-amber-300 text-xs font-semibold text-amber-800">${esc(t)} • ${n} câu</span>`).join("")}</div></div>`;
+      html += `<div class="mt-4"><b class="text-sm text-slate-800">Các câu cần ôn (${bad.length}):</b><div class="mt-2 space-y-2">${bad.map((q) => {
+        const mine = state.answers[q.num];
+        const pr = q.prompt ? stripTags(q.prompt).replace(/\s+/g, " ").trim().slice(0, 110) : "";
+        return `<details class="rounded-xl bg-white border border-slate-200 px-3 py-2"><summary class="cursor-pointer text-sm font-semibold text-slate-800">Câu ${esc(q.num)} • ${esc(sfTagOf(q))}${pr ? `<span class="block font-normal text-xs text-slate-500 mt-0.5">${esc(pr)}</span>` : ""}</summary>
+          <div class="mt-2 text-sm space-y-1.5"><div><span class="text-rose-600 font-semibold">Bạn chọn:</span> ${esc(sfAnsText(q, mine))}</div><div><span class="text-emerald-700 font-semibold">Đáp án đúng:</span> ${esc(sfCorrectText(q))}</div>
+          ${q.rule ? `<div class="text-slate-700"><b>Kiến thức:</b> ${q.rule}</div>` : ""}${q.explanation ? `<div class="text-slate-600 leading-relaxed"><b>Giải thích:</b> ${q.explanation}</div>` : ""}</div></details>`;
+      }).join("")}</div></div>
+        <div class="mt-4 pt-3 border-t border-amber-200 text-sm text-slate-700"><b>Cách ôn tập gợi ý:</b> (1) Đọc giải thích từng câu sai ở trên · (2) Ghi lại các điểm kiến thức vào sổ tay · (3) Làm lại đề sau 1–2 ngày để kiểm tra.
+          <div class="mt-3"><button type="button" data-sf-review class="px-4 py-2 rounded-xl bg-[#0089CF] hover:bg-[#006EAB] text-white font-bold text-xs cursor-pointer">Xem lời giải chỉ các câu sai</button></div></div></div>`;
+      box.innerHTML = html;
+    }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest("[data-sf-review]");
+      if (!b) return;
+      document.getElementById("openSplitReviewBtn").click();
+      const f = document.querySelector('.rev-filter-btn[data-filter="wrong"]'); if (f) f.click();
+    });
+
     function finalizeSubmission() {
       if (state.isSubmitted) return;
       try { stopExamAudio(); } catch (e) {}
@@ -10672,6 +10742,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           </div>
         `;
       }).join("");
+
+      try { buildStudyFeedback(correct, wrong, skipped, totalQ, accuracy); } catch (e) { console.warn("studyFeedback", e); }
 
       // Đồng bộ kết quả lên Bảng Giáo viên
       const submissionRecord = {
