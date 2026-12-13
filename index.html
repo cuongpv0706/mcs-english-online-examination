@@ -2181,8 +2181,12 @@
 
             <form id="addStudentsToClassForm" class="space-y-3">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Chọn lớp cần thêm học viên <span class="text-[#F0424C]">*</span></label>
-                <select id="targetRosterClassSelect" required="" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm font-bold text-slate-800"><option value="">-- Chọn lớp --</option></select>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Lớp <span class="text-slate-400 font-semibold">(không bắt buộc – có thể tạo tài khoản trước, xếp lớp sau)</span></label>
+                <select id="targetRosterClassSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm font-bold text-slate-800"><option value="">Chưa xếp lớp (xếp sau)</option></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ngày bắt đầu học <span class="text-slate-400 font-semibold">(dùng để tính điểm danh)</span></label>
+                <input type="date" id="bulkStudentJoinInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm font-semibold text-slate-800">
               </div>
 
               <div>
@@ -2503,12 +2507,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         <div id="editAccountSchoolBox">
           <label class="block text-xs font-bold text-slate-700 mb-1">Lớp học tại trường</label>
           <input type="text" id="editAccountSchoolClassInput" maxlength="40" placeholder="VD: 9A3 – THCS Marie Curie" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-semibold">
+          <div class="mt-3"><label class="block text-xs font-bold text-slate-700 mb-1">Lớp tại trung tâm</label>
+            <select id="editAccountClassInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-semibold bg-white"></select></div>
           <div class="grid grid-cols-2 gap-3 mt-3">
             <div><label class="block text-xs font-bold text-slate-700 mb-1">Trạng thái học</label>
               <select id="editAccountStatusInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-semibold bg-white"><option value="active">Đang học</option><option value="paused">Bảo lưu</option><option value="left">Đã nghỉ</option></select></div>
-            <div><label class="block text-xs font-bold text-slate-700 mb-1">Ngày nhập học</label>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Ngày bắt đầu học lớp này</label>
               <input type="date" id="editAccountJoinInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-semibold"></div>
           </div>
+          <p class="text-[11px] text-slate-500 mt-1">Điểm danh chỉ tính từ ngày bắt đầu học. Đổi sang lớp khác: chọn lớp mới và ngày bắt đầu học lớp mới — lớp cũ tự kết thúc vào ngày hôm trước, lịch sử điểm danh cũ vẫn được giữ.</p>
+          <p id="editAccountEnrollHistory" class="text-[11px] text-slate-600 mt-1"></p>
           <p class="text-[11px] text-slate-500 mt-1">Học viên bảo lưu / đã nghỉ không còn hiện trong danh sách điểm danh và cảnh báo; dữ liệu cũ vẫn được giữ.</p>
         </div>
         <div>
@@ -5077,6 +5085,18 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     // ===== Giữ phiên đăng nhập & màn hình hiện tại khi tải lại trang (F5) =====
     // Dùng sessionStorage: F5 vẫn giữ nguyên, còn đóng tab/trình duyệt thì tự đăng xuất (an toàn cho máy dùng chung).
+    // ===== Lịch sử xếp lớp của học viên: enrollments = [{classId, from, to}] (from/to dạng YYYY-MM-DD, to rỗng = đang học) =====
+    window.stuEnrolls = function (s) {
+      if (s && Array.isArray(s.enrollments) && s.enrollments.length) return s.enrollments;
+      return s && s.classId ? [{ classId: s.classId, from: s.joinDate || "", to: "" }] : [];
+    };
+    window.stuEnrolledOn = function (s, classId, date) {
+      return window.stuEnrolls(s).some((e) => e.classId === classId && (!e.from || e.from <= date) && (!e.to || date <= e.to));
+    };
+    window.stuEverIn = function (s, classId) { return window.stuEnrolls(s).some((e) => e.classId === classId); };
+    window.enrollFields = function (classId, from) { return { classId: classId || "", joinDate: from || "", enrollments: classId ? [{ classId, from: from || "", to: "" }] : [] }; };
+    window.ymdAdd = function (ymd, n) { const d = new Date(ymd + "T00:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    window.todayYmd = function () { return window.ymdAdd(new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0") + "-" + String(new Date().getDate()).padStart(2, "0"), 0); };
     const SESSION_KEY = "mc_session_v1";
     var sessView = "home";   // "home" | "practice" | "teacher"
     var sessTab = "";        // tab đang mở trong Bảng điều khiển
@@ -5282,9 +5302,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       const studentsOf = (classId) => window.allStudentsList.filter(s => s.classId === classId);
 
+      { const jd = document.getElementById("bulkStudentJoinInput"); if (jd && !jd.value) jd.value = window.todayYmd(); }
       if (targetSelect) {
         const prevTarget = targetSelect.value;
-        targetSelect.innerHTML = `<option value="">-- Chọn lớp --</option>` +
+        targetSelect.innerHTML = `<option value="">Chưa xếp lớp (xếp sau)</option>` +
           window.allClassesList.map(c => `<option value="${c.id}">Lớp ${c.className} (${studentsOf(c.id).length} HV)</option>`).join("");
         if (window.allClassesList.some(c => c.id === prevTarget)) targetSelect.value = prevTarget;
       }
@@ -5360,7 +5381,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     window.cleanOrphanStudents = async function() {
       if (!isAdminLoggedIn()) return;
       const liveIds = new Set(window.allClassesList.map(c => c.id));
-      const list = window.allStudentsList.filter(s => !liveIds.has(s.classId));
+      const list = window.allStudentsList.filter(s => s.classId && !liveIds.has(s.classId));
       if (!list.length) return;
       if (!confirm(`Xóa vĩnh viễn ${list.length} tài khoản học viên không thuộc lớp nào? Kết quả làm bài cũ của các em vẫn được giữ.`)) return;
       showToast(`Đang xóa ${list.length} tài khoản…`);
@@ -5379,11 +5400,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         ? window.allClassesList
         : window.allClassesList.filter(c => allowed.includes(c.id));
 
+      const unassignedN = isAdminLoggedIn() ? window.allStudentsList.filter(s => !s.classId).length : 0;
       if (filterSelect) {
         const prevFilter = filterSelect.value || "ALL";
         filterSelect.innerHTML = `<option value="ALL">Tất cả các lớp (${visibleClassesAll.length})</option>` +
-          visibleClassesAll.map(c => `<option value="${c.id}">Lớp ${c.className}</option>`).join("");
-        if (prevFilter === "ALL" || visibleClassesAll.some(c => c.id === prevFilter)) filterSelect.value = prevFilter;
+          visibleClassesAll.map(c => `<option value="${c.id}">Lớp ${c.className}</option>`).join("") +
+          (unassignedN ? `<option value="__none">Chưa xếp lớp (${unassignedN})</option>` : "");
+        if (prevFilter === "ALL" || (prevFilter === "__none" && unassignedN) || visibleClassesAll.some(c => c.id === prevFilter)) filterSelect.value = prevFilter;
       }
 
       if (!listContainer) return;
@@ -5391,12 +5414,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (activeFilter !== acctLastFilter) { if (activeFilter !== "ALL") acctOpenClasses.add(activeFilter); acctLastFilter = activeFilter; }
       // Lần đầu: ít lớp thì mở sẵn tất cả, nhiều lớp thì thu gọn để không rối
       if (!acctOpenInit && visibleClassesAll.length) { if (visibleClassesAll.length <= 3) visibleClassesAll.forEach(c => acctOpenClasses.add(c.id)); acctOpenInit = true; }
-      const visibleClasses = activeFilter === "ALL"
+      const NONE = { id: "__none", className: "Chưa xếp lớp", _none: true };
+      const visibleClasses = (activeFilter === "ALL"
         ? visibleClassesAll
-        : visibleClassesAll.filter(c => c.id === activeFilter);
+        : visibleClassesAll.filter(c => c.id === activeFilter)).concat(unassignedN && (activeFilter === "ALL" || activeFilter === "__none") ? [NONE] : []);
       const keyword = (searchInput?.value || "").trim().toLowerCase();
       const studentsOf = (classId) => window.allStudentsList
-        .filter(s => s.classId === classId)
+        .filter(s => classId === "__none" ? !s.classId : s.classId === classId)
         .filter(s => !keyword || s.name.toLowerCase().includes(keyword) || (s.username || "").toLowerCase().includes(keyword));
 
       // Thanh thống kê nhanh
@@ -5411,7 +5435,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
 
       const liveIds = new Set(window.allClassesList.map(c => c.id));
-      const orphans = isAdminLoggedIn() ? window.allStudentsList.filter(s => !liveIds.has(s.classId)) : [];
+      const orphans = isAdminLoggedIn() ? window.allStudentsList.filter(s => s.classId && !liveIds.has(s.classId)) : [];
       const orphanHtml = orphans.length ? `<div class="acct-empty" style="text-align:left;background:#FFF7E6;border-color:#F5C26B;color:#7A4B00;margin-bottom:12px">
           <b>Có ${orphans.length} tài khoản học viên không thuộc lớp nào</b> (lớp của các em đã bị xóa trước đây nhưng tài khoản còn sót lại). Các tài khoản này không hiện trong danh sách bên dưới.
           <div style="margin-top:8px"><button type="button" onclick="window.cleanOrphanStudents()" style="min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#F0424C;color:#fff;font-weight:800;cursor:pointer">Xóa ${orphans.length} tài khoản không thuộc lớp nào</button></div></div>` : "";
@@ -5444,14 +5468,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return `
         <div class="acct-class ${isOpen ? "open" : ""}">
           <button type="button" class="acct-class-head" onclick="toggleAcctClass('${cls.id}')">
-            <span class="acct-class-name">Lớp ${escHtml(cls.className)}</span>
+            <span class="acct-class-name">${cls._none ? "" : "Lớp "}${escHtml(cls.className)}</span>
             <span style="font-weight:800;font-size:13px;color:#334155">${students.length} học viên</span>
             <span class="acct-muted">${doneCount} đã làm đề</span>
             <span class="acct-chev">▼</span>
           </button>
           <div class="acct-body">
+            ${cls._none ? `<div class="acct-muted" style="padding:8px 12px">Bấm biểu tượng ✎ ở từng em để chọn lớp và ngày bắt đầu học.</div>` : ""}
             ${students.length === 0
               ? `<div class="acct-empty">Không có học viên nào phù hợp trong lớp này.</div>`
+              : cls._none && false ? ""
               : `<div class="acct-th cols-s"><div>#</div><div>Học viên</div><div>Tài khoản</div><div>Mật khẩu</div><div>Hoạt động</div><div style="text-align:right">Thao tác</div></div>${rows}`}
           </div>
         </div>`;
@@ -5614,9 +5640,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const live = window.allStudentsList.find(s => s.id === loggedAccount.studentId);
         if (live) {
           const cls = window.allClassesList.find(c => c.id === live.classId);
+          const classChanged = (loggedAccount.classId || "") !== (live.classId || "");
           loggedAccount.name = live.name;
-          loggedAccount.classId = live.classId;
+          loggedAccount.classId = live.classId || "";
           loggedAccount.className = cls ? cls.className : "--";
+          if (classChanged) { persistSession(); setTimeout(resyncRoleData, 0); }   // lớp đổi (xếp lớp / chuyển lớp): tải lại dữ liệu theo lớp mới
         }
       } else if (loggedAccount.role === "teacher" && loggedAccount.teacherId) {
         const live = window.allTeachersList.find(t => t.id === loggedAccount.teacherId);
@@ -5763,6 +5791,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <div class="grid grid-cols-2 gap-3"><label class="reg-f"><span>Ngày sinh *</span><input type="date" name="dob" required></label>
           <label class="reg-f"><span>Giới tính *</span><select name="gender" required><option value="">-- Chọn --</option><option>Nam</option><option>Nữ</option></select></label></div>
           <label class="reg-f"><span>Xếp vào lớp *</span><select name="classId" required>${classes.map(c => `<option value="${c.id}">Lớp ${escHtml(c.className)}</option>`).join("")}</select></label>
+          <label class="reg-f"><span>Ngày bắt đầu học</span><input type="date" name="joinDate" value="${window.todayYmd()}"></label>
           <label class="reg-f"><span>Lớp học tại trường</span><input name="schoolClass" maxlength="40" value="${escHtml(r.grade || "")}"></label>
           <div id="regConvertResult" class="hidden"></div>
           <div class="flex justify-end gap-2 pt-1"><button type="button" data-x class="att-btn">Đóng</button><button type="submit" class="att-btn pri">Tạo tài khoản &amp; xếp lớp</button></div></form>`);
@@ -5773,7 +5802,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         try {
           const [yy, mm, dd] = v("dob").split("-").map(Number);
           const cred = genAccountCredential(v("name"), dd, mm);
-          const rec = { name: v("name"), dob: dateInputValueToDobText(v("dob")), gender: v("gender"), username: cred.username, password: cred.password, classId: v("classId"), createdAt: Date.now() };
+          const rec = { name: v("name"), dob: dateInputValueToDobText(v("dob")), gender: v("gender"), username: cred.username, password: cred.password, ...window.enrollFields(v("classId"), v("joinDate") || window.todayYmd()), createdAt: Date.now() };
           if (v("schoolClass")) rec.schoolClass = v("schoolClass");
           const saved = await window.saveStudentAccount(rec);
           await window.updateRegistration(id, { status: "enrolled", classId: v("classId"), studentId: (saved && saved.id) || "", updatedAt: Date.now() });
@@ -5997,7 +6026,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const getCls = (id) => (window.allClassesList || []).find((c) => c.id === id);
       const STATUS = { active: "Đang học", paused: "Bảo lưu", left: "Đã nghỉ" };
       const cache = {}; // classId -> { att, gb, at }
+      async function loadStudentData(s) {
+        const ids = [...new Set([s.classId, ...window.stuEnrolls(s).map((x) => x.classId)].filter(Boolean))];
+        if (!ids.length) return { att: [], gb: [], at: Date.now() };
+        const first = await loadClassData(s.classId || ids[0]), att = [...(first.att || [])];
+        for (const id of ids) { if (id === (s.classId || ids[0])) continue; const d = await loadClassData(id); att.push(...(d.att || [])); }
+        return { att, gb: first.gb || [], at: first.at };
+      }
       async function loadClassData(classId) {
+        if (!classId) return { att: [], gb: [], at: Date.now() };
         const c = cache[classId]; if (c && Date.now() - c.at < 20000) return c;
         let att = [], gb = [];
         try { att = await window.loadAttendance(classId); } catch (err) { console.warn(err); }
@@ -6029,7 +6066,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const s = getStu(sid); if (!s) { showToast("Không tìm thấy học viên.", "error"); return; }
         const ov = ensureOverlay(); ov.style.display = "block";
         ov.innerHTML = `<div class="sp-box"><div class="sp-empty">Đang tải hồ sơ…</div></div>`;
-        const data = await loadClassData(s.classId);
+        const data = await loadStudentData(s);
         CUR = { sid, data };
         render();
       };
@@ -6048,7 +6085,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         ov.innerHTML = `<div class="sp-box" role="dialog" aria-label="Hồ sơ học viên">
           <button type="button" class="sp-x" data-sp="close" aria-label="Đóng">✕</button>
           <div class="sp-head">${acctAvatar(s.name, s.avatar)}<div style="min-width:0"><h3>${e(s.name)} ${s.status && s.status !== "active" ? `<span class="sp-badge">${STATUS[s.status] || ""}</span>` : ""}</h3>
-            <div class="sp-sub">${e(cls ? cls.className : "Chưa xếp lớp")}${s.schoolClass ? " • Lớp ở trường: " + e(s.schoolClass) : ""}${s.dob ? " • Sinh " + e(s.dob) : ""}${s.joinDate ? " • Vào học " + dmyS(s.joinDate) : ""}</div>
+            <div class="sp-sub">${e(cls ? cls.className : "Chưa xếp lớp")}${s.schoolClass ? " • Lớp ở trường: " + e(s.schoolClass) : ""}${s.dob ? " • Sinh " + e(s.dob) : ""}${s.joinDate ? " • Vào học " + dmyS(s.joinDate) : ""}${(() => { const h = window.stuEnrolls(s); if (h.length < 2) return ""; return "<br>Lịch sử lớp: " + h.map((x) => { const c = getCls(x.classId); return e(c ? c.className : "lớp đã xóa") + " (" + (x.from ? dmyS(x.from) : "?") + " → " + (x.to ? dmyS(x.to) : "nay") + ")"; }).join(" › "); })()}</div>
             <div class="sp-sub">${s.phone ? "SĐT: " + e(s.phone) + " • " : ""}${s.parentPhone ? "SĐT phụ huynh: " + e(s.parentPhone) : "Chưa có SĐT phụ huynh"}${s.email ? " • " + e(s.email) : ""}${s.address ? " • " + e(s.address) : ""}</div></div></div>
           <div class="sp-actions"><button type="button" class="sp-b pri" data-sp="msg">Nhắn phụ huynh</button><button type="button" class="sp-b" data-sp="edit">Chỉnh sửa thông tin</button></div>
           <div class="sp-grid">
@@ -6119,7 +6156,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       window.openParentMessage = async function (sid, key) {
         const s = getStu(sid); if (!s) return;
         const ov = ensureOverlay(); ov.style.display = "block"; ov.innerHTML = `<div class="sp-box"><div class="sp-empty">Đang tải…</div></div>`;
-        CUR = { sid, data: await loadClassData(s.classId) }; M.sid = sid; M.key = key || "report"; M.vals = {}; renderMsg();
+        CUR = { sid, data: await loadStudentData(s) }; M.sid = sid; M.key = key || "report"; M.vals = {}; renderMsg();
       };
       document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { const ov = document.getElementById("spOverlay"); if (ov && ov.style.display === "block") ov.style.display = "none"; } });
     })();
@@ -6231,8 +6268,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return list.sort((a, b) => String(a.className).localeCompare(String(b.className), "vi", { numeric: true }));
       }
       const getClass = (id) => (window.allClassesList || []).find((c) => c.id === id);
-      function students(id, all) {
-        return (window.allStudentsList || []).filter((s) => s.classId === id && (all || window.isActiveStudent(s)))
+      function students(id, all, date) {
+        return (window.allStudentsList || []).filter((s) => (date ? window.stuEnrolledOn(s, id, date) : (s.classId === id || window.stuEverIn(s, id))) && (all || window.isActiveStudent(s)))
           .sort((a, b) => String(a.name).split(" ").pop().localeCompare(String(b.name).split(" ").pop(), "vi") || String(a.name).localeCompare(String(b.name), "vi"));
       }
       const sessions = (id) => (S.cache[id] || []).slice().sort((a, b) => a.date.localeCompare(b.date));
@@ -6278,7 +6315,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
 
       function viewMark() {
-        const c = getClass(S.classId), list = students(S.classId);
+        const c = getClass(S.classId), list = students(S.classId, false, S.date);
         if (!list.length) return `<div class="att-empty">Lớp này chưa có học viên. Hãy thêm học viên ở mục “Tạo lớp”.</div>`;
         const dc = dayCodes(c), onDay = !dc.length || dc.includes(String(dow(S.date)));
         const cnt = { P: 0, L: 0, E: 0, A: 0, none: 0 };
@@ -6299,15 +6336,24 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
 
       function monthSessions() { return sessions(S.classId).filter((r) => r.date.startsWith(S.month)); }
-      function calc(sid, ss) {
+      // Danh sách học viên cho báo cáo tháng: học viên của lớp (kể cả đã chuyển đi) + học viên chỉ còn trong bản ghi điểm danh
+      function reportList(ss) {
+        const list = students(S.classId, true).filter((s) => window.isActiveStudent(s) || ss.some((x) => (x.records || {})[s.id]));
+        const known = new Set(list.map((s) => s.id)), extra = new Map();
+        ss.forEach((x) => Object.keys(x.records || {}).forEach((sid) => { if (!known.has(sid) && !extra.has(sid)) extra.set(sid, { id: sid, name: ((x.names || {})[sid]) || "(học viên đã chuyển lớp)", gone: true }); }));
+        return list.concat([...extra.values()]);
+      }
+      const attCounts = (s, x) => !!(x.records || {})[s.id] || (!s.gone && window.stuEnrolledOn(s, S.classId, x.date));
+      function calc(stu, ss) {
+        const sid = stu.id, mine = ss.filter((x) => attCounts(stu, x));
         const r = { P: 0, L: 0, E: 0, A: 0 };
-        ss.forEach((x) => { const v = (x.records || {})[sid]; if (v && r[v] !== undefined) r[v]++; });
-        const total = ss.length;
+        mine.forEach((x) => { const v = (x.records || {})[sid]; if (v && r[v] !== undefined) r[v]++; });
+        const total = mine.length;
         const den = total - r.E; // nghỉ có phép không tính vào tỉ lệ chuyên cần
         return { ...r, total, pct: den > 0 ? Math.round(((r.P + r.L) / den) * 100) : null };
       }
       function viewReport() {
-        const ss = monthSessions(), list = students(S.classId, true).filter((s) => window.isActiveStudent(s) || ss.some((x) => (x.records || {})[s.id]));
+        const ss = monthSessions(), list = reportList(ss);
         const head = `<div class="att-actions" style="margin:0 0 12px;justify-content:flex-start;flex-wrap:wrap">
           <button type="button" class="att-btn" data-att-act="export">⬇ Xuất Excel</button>
           <button type="button" class="att-btn" data-att-act="template">⬇ Tải mẫu Excel</button>
@@ -6317,8 +6363,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (!ss.length) return head + `<div class="att-empty">Tháng ${S.month.slice(5)}/${S.month.slice(0, 4)} chưa có buổi nào được điểm danh. Chọn tab “Điểm danh” để bắt đầu, hoặc nhập từ Excel.</div>`;
         const th = ss.map((x) => `<th><button type="button" class="att-dh" data-att-goto="${x.date}" title="${escHtml(x.topic || "Mở buổi này")}">${x.date.slice(8)}/${x.date.slice(5, 7)}</button></th>`).join("");
         const body = list.map((s, i) => {
-          const k = calc(s.id, ss);
-          const cells = ss.map((x) => { const v = (x.records || {})[s.id]; return v && ST[v] ? `<td><span class="att-c" style="color:${ST[v].c};background:${ST[v].bg}">${ST[v].s}</span></td>` : `<td class="muted">·</td>`; }).join("");
+          const k = calc(s, ss);
+          const cells = ss.map((x) => { const v = (x.records || {})[s.id]; return v && ST[v] ? `<td><span class="att-c" style="color:${ST[v].c};background:${ST[v].bg}">${ST[v].s}</span></td>` : `<td class="muted">${attCounts(s, x) ? "·" : "–"}</td>`; }).join("");
           return `<tr><td class="stt">${i + 1}</td><td class="nm">${escHtml(s.name)}</td>${cells}<td class="tot">${k.P + k.L}</td><td class="tot">${k.E}</td><td class="tot ${k.A ? "bad" : ""}">${k.A}</td><td class="tot pct ${k.pct != null && k.pct < 80 ? "low" : ""}">${k.pct == null ? "–" : k.pct + "%"}</td></tr>`;
         }).join("");
         return head + `<div class="att-tbl"><table><thead><tr><th>#</th><th class="nm">Họ và tên</th>${th}<th title="Có mặt + Muộn">Đi học</th><th>Phép</th><th>Vắng</th><th>% đi học</th></tr></thead><tbody>${body}</tbody></table></div>
@@ -6387,11 +6433,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       window.openAttendanceFor = (classId, date) => { S.classId = classId; S.date = date; S.view = "mark"; S.month = date.slice(0, 7); };
 
       async function saveMark() {
-        const list = students(S.classId);
+        const list = students(S.classId, false, S.date);
         if (!list.some((s) => S.draft[s.id])) { showToast("Chưa chọn trạng thái cho học viên nào.", "error"); return; }
         const records = {}, notes = {};
         list.forEach((s) => { if (S.draft[s.id]) records[s.id] = S.draft[s.id]; const n = (S.notes[s.id] || "").trim(); if (n) notes[s.id] = n; });
-        const rec = { id: `${S.classId}_${S.date}`, classId: S.classId, date: S.date, records, notes, topic: (S.topic || "").trim(), by: (loggedAccount && loggedAccount.name) || "", updatedAt: Date.now() };
+        const prevRec = (S.cache[S.classId] || []).find((r) => r.date === S.date), names = { ...((prevRec && prevRec.names) || {}) };
+        list.forEach((s) => { if (records[s.id]) names[s.id] = s.name; });
+        const rec = { id: `${S.classId}_${S.date}`, classId: S.classId, date: S.date, records, notes, names, topic: (S.topic || "").trim(), by: (loggedAccount && loggedAccount.name) || "", updatedAt: Date.now() };
         S.busy = true; render();
         try {
           await window.saveAttendance(rec);
@@ -6405,7 +6453,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       function exportXlsx(blank) {
         if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
         const c = getClass(S.classId);
-        let ss = monthSessions(); const list = students(S.classId, true).filter((s) => window.isActiveStudent(s) || ss.some((x) => (x.records || {})[s.id]));
+        let ss = monthSessions(); const list = reportList(ss);
         let _unused, dates = ss.map((x) => x.date);
         if (blank) {
           const dcs = dayCodes(c);
@@ -6418,7 +6466,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         list.forEach((s, i) => {
           const row = [i + 1, s.name];
           dates.forEach((d) => { const x = ss.find((r) => r.date === d); const v = x && (x.records || {})[s.id]; row.push(v ? ST[v].s === "✓" ? "C" : ST[v].s : ""); });
-          const k = calc(s.id, ss); row.push(blank ? "" : k.P + k.L, blank ? "" : k.E, blank ? "" : k.A, blank || k.pct == null ? "" : k.pct / 100);
+          const k = calc(s, ss); row.push(blank ? "" : k.P + k.L, blank ? "" : k.E, blank ? "" : k.A, blank || k.pct == null ? "" : k.pct / 100);
           aoa.push(row);
         });
         const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -6473,7 +6521,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (t.dataset.attSday) { t.classList.toggle("on"); return; }
         if (t.dataset.attDelslot != null) { readSlotInputs(); draftSlots().splice(+t.dataset.attDelslot, 1); render(); return; }
         const a = t.dataset.attAct; if (!a) return;
-        if (a === "allP") { students(S.classId).forEach((s) => { S.draft[s.id] = "P"; }); S.dirty = true; render(); }
+        if (a === "allP") { students(S.classId, false, S.date).forEach((s) => { S.draft[s.id] = "P"; }); S.dirty = true; render(); }
         else if (a === "addSlot") { readSlotInputs(); draftSlots().push({ days: [], from: "", to: "", room: "" }); render(); }
         else if (a === "clear") { S.draft = {}; S.dirty = true; render(); }
         else if (a === "save") saveMark();
@@ -6635,8 +6683,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (!attCache[G.classId]) { try { attCache[G.classId] = await window.loadAttendance(G.classId); } catch (e) { attCache[G.classId] = []; } }
         const ss = attCache[G.classId].filter((r) => String(r.date).startsWith(G.month));
         if (!ss.length) return null;
-        const r = { P: 0, L: 0, E: 0, A: 0 }; ss.forEach((x) => { const v = (x.records || {})[sid]; if (v && r[v] !== undefined) r[v]++; });
-        return { total: ss.length, present: r.P, late: r.L, excused: r.E, absent: r.A, pct: ss.length - r.E > 0 ? Math.round(((r.P + r.L) / (ss.length - r.E)) * 100) : null };
+        const stu = (window.allStudentsList || []).find((z) => z.id === sid) || { id: sid };
+        const mine = ss.filter((x) => (x.records || {})[sid] || window.stuEnrolledOn(stu, G.classId, x.date));
+        if (!mine.length) return null;
+        const r = { P: 0, L: 0, E: 0, A: 0 }; mine.forEach((x) => { const v = (x.records || {})[sid]; if (v && r[v] !== undefined) r[v]++; });
+        return { total: mine.length, present: r.P, late: r.L, excused: r.E, absent: r.A, pct: mine.length - r.E > 0 ? Math.round(((r.P + r.L) / (mine.length - r.E)) * 100) : null };
       }
       async function publishOne(s) {
         const cols = G.book.columns.filter(inMonth), sc = G.book.scores[s.id] || {};
@@ -7652,12 +7703,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const classId = document.getElementById("targetRosterClassSelect")?.value;
       const bulkText = document.getElementById("bulkStudentNamesInput")?.value || "";
       const targetCls = window.allClassesList.find(c => c.id === classId);
-      if (!targetCls) {
-        showToast("Vui lòng chọn lớp trước khi thêm học viên!");
+      const joinDate = document.getElementById("bulkStudentJoinInput")?.value || "";
+      if (classId && !targetCls) {
+        showToast("Lớp đã chọn không còn tồn tại!");
         return;
       }
+      if (classId && !joinDate) { showToast("Hãy chọn ngày bắt đầu học để tính điểm danh.", "error"); return; }
       const allowed = getAllowedClassIdsForCurrentUser();
-      if (allowed !== null && !allowed.includes(classId)) {
+      if (classId && allowed !== null && !allowed.includes(classId)) {
         showToast("Bạn không có quyền thêm học viên vào lớp này!");
         return;
       }
@@ -7694,14 +7747,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         usedThisBatch.add(cred.username.toLowerCase());
         window.saveStudentAccount({
           name: row.name, dob: row.dob.text, gender: row.gender, ...(row.schoolClass ? { schoolClass: row.schoolClass } : {}),
-          username: cred.username, password: cred.password, classId, createdAt: Date.now()
+          username: cred.username, password: cred.password, ...window.enrollFields(classId, joinDate), createdAt: Date.now()
         });
         return { name: row.name, ...cred };
       });
 
       document.getElementById("bulkStudentNamesInput").value = "";
-      showNewCredentialsPanel(`Tài khoản Học viên mới – Lớp ${targetCls.className}`, createdCreds);
-      showToast(`Đã thêm ${parsedRows.length} học viên vào lớp ${targetCls.className}!`);
+      showNewCredentialsPanel(targetCls ? `Tài khoản Học viên mới – Lớp ${targetCls.className}` : "Tài khoản Học viên mới (chưa xếp lớp)", createdCreds);
+      showToast(targetCls ? `Đã thêm ${parsedRows.length} học viên vào lớp ${targetCls.className}!` : `Đã tạo ${parsedRows.length} tài khoản học viên (chưa xếp lớp). Xếp lớp sau ở Tài khoản Học viên.`);
     });
 
     document.getElementById("seedSampleRosterBtn")?.addEventListener("click", async () => {
@@ -7807,6 +7860,19 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("editAccountSchoolClassInput").value = record.schoolClass || "";
       document.getElementById("editAccountStatusInput").value = record.status || "active";
       document.getElementById("editAccountJoinInput").value = record.joinDate || "";
+      if (type !== "teacher") {
+        const cs = document.getElementById("editAccountClassInput");
+        if (cs) {
+          cs.innerHTML = `<option value="">— Chưa xếp lớp —</option>` + (window.allClassesList || []).map((c) => `<option value="${c.id}">Lớp ${escHtml(c.className)}</option>`).join("");
+          cs.value = (window.allClassesList || []).some((c) => c.id === record.classId) ? record.classId : "";
+        }
+        const open = window.stuEnrolls(record).filter((e) => e.classId === record.classId && !e.to).pop();
+        if (open && open.from) document.getElementById("editAccountJoinInput").value = open.from;
+        const hist = window.stuEnrolls(record), nm = (id) => { const c = (window.allClassesList || []).find((x) => x.id === id); return c ? "Lớp " + c.className : "lớp đã xóa"; };
+        const dmy = (v) => v ? String(v).split("-").reverse().join("/") : "?";
+        const hb = document.getElementById("editAccountEnrollHistory");
+        if (hb) hb.textContent = hist.length > 1 || (hist[0] && hist[0].to) ? "Lịch sử xếp lớp: " + hist.map((e) => `${nm(e.classId)} (${dmy(e.from)} → ${e.to ? dmy(e.to) : "nay"})`).join("; ") : "";
+      }
 
       const classesBox = document.getElementById("editAccountClassesBox");
       if (type === "teacher") {
@@ -7860,7 +7926,23 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       const patch = { name, dob: dateInputValueToDobText(dobValue), gender };
       if (password) patch.password = password;
-      if (type !== "teacher") { patch.schoolClass = (document.getElementById("editAccountSchoolClassInput")?.value || "").trim(); patch.status = document.getElementById("editAccountStatusInput")?.value || "active"; patch.joinDate = document.getElementById("editAccountJoinInput")?.value || ""; }
+      if (type !== "teacher") { patch.schoolClass = (document.getElementById("editAccountSchoolClassInput")?.value || "").trim(); patch.status = document.getElementById("editAccountStatusInput")?.value || "active"; patch.joinDate = document.getElementById("editAccountJoinInput")?.value || "";
+        {
+          const rec = (window.allStudentsList || []).find((r) => r.id === id) || {};
+          const newCls = document.getElementById("editAccountClassInput")?.value || "", from = patch.joinDate, oldCls = rec.classId || "";
+          let enr = window.stuEnrolls(rec).map((x) => ({ ...x }));
+          if (newCls !== oldCls) {
+            if (newCls && !from) { showToast("Hãy chọn ngày bắt đầu học ở lớp mới.", "error"); return; }
+            const start = from || window.todayYmd(), endOld = window.ymdAdd(start, -1);
+            enr.forEach((x) => { if (x.classId === oldCls && !x.to) x.to = (x.from && endOld < x.from) ? x.from : endOld; });
+            if (newCls) enr.push({ classId: newCls, from: from, to: "" });
+            patch.classId = newCls; patch.enrollments = enr; patch.joinDate = newCls ? from : (rec.joinDate || "");
+          } else if (newCls) {
+            const op = enr.filter((x) => x.classId === newCls && !x.to).pop();
+            if (op) op.from = from; else enr.push({ classId: newCls, from: from, to: "" });
+            patch.enrollments = enr;
+          }
+        } }
 
       if (type === "teacher") {
         const classIds = Array.from(document.querySelectorAll("#editAccountClassCheckboxes input:checked")).map(i => i.value);
@@ -8162,7 +8244,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         badgeName.textContent = loggedAccount.name;
         badgeRole.textContent = loggedAccount.role === "admin"
           ? "Quản trị website"
-          : (loggedAccount.role === "teacher" ? "Giáo viên" : `Lớp ${loggedAccount.className}`);
+          : (loggedAccount.role === "teacher" ? "Giáo viên" : (loggedAccount.classId && loggedAccount.className && loggedAccount.className !== "--" ? `Lớp ${loggedAccount.className}` : "Chưa xếp lớp"));
         if (manageBtn) {
           // Nút "Quản lý đề & điểm" trên thanh tiêu đề chỉ dành cho Quản lý; Giáo viên đã
           // được tự động mở Bảng điều khiển ngay khi đăng nhập nên không cần nút này nữa.
