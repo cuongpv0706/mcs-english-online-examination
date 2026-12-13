@@ -645,7 +645,7 @@
         <div class="addr"><h4>Cơ sở</h4><p><b>CS1:</b><span>Lô 46 Lương Thế Vinh, P. Tân Hưng, TP Hải Phòng</span></p><p><b>CS2:</b><span>Lô 75 Trần Nguyên Đán, P. Lê Thanh Nghị, TP Hải Phòng</span></p></div>
         <div><h4>Liên hệ tư vấn</h4><p>Hotline / Zalo (Thầy Cường)<a class="hot" href="tel:0985913365">0985 913 365</a></p></div>
       </div>
-      <div class="copy">© 2026 Trung tâm Tiếng Anh MCE – MCS English Center</div>
+      <div class="copy">© 2026 Trung tâm Tiếng Anh MCE – MCS English Center · <a href="#admin" onclick="event.preventDefault(); window.adminDirectLogin && window.adminDirectLogin();" style="color:#9FC3DE;font-weight:600">Quản trị</a></div>
     </footer>
   </main>
 
@@ -2352,10 +2352,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         <button type="button" id="closeUserLoginModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
         <button type="button" id="modalRoleStudentBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Học viên</button>
         <button type="button" id="modalRoleTeacherBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Giáo viên</button>
-        <button type="button" id="modalRoleAdminBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Quản trị</button>
       </div>
 
       <form id="modalStudentLoginForm" class="space-y-3 hidden">
@@ -2398,15 +2397,6 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         </button>
       </form>
 
-      <form id="modalTeacherLoginForm" class="space-y-3 hidden">
-        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-slate-700 leading-relaxed">
-          Trang <b>Quản trị</b> chỉ dành cho email Google đã được cấp quyền. Bấm nút bên dưới và chọn đúng tài khoản Google của bạn.
-        </div>
-        <button type="submit" id="adminGoogleBtn" class="w-full py-3 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-800 font-extrabold text-sm cursor-pointer flex items-center justify-center gap-2.5">
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-          <span>Đăng nhập Quản trị bằng Google</span>
-        </button>
-      </form>
     </div>
   </div>
 
@@ -6515,6 +6505,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     };
 
     function openUserLoginModal(defaultRole = "student") {
+      if (defaultRole === "admin") { if (typeof window.adminDirectLogin === "function") window.adminDirectLogin(); return; }
       const role = MODAL_ROLE_FORMS[defaultRole] ? defaultRole : "student";
       Object.keys(MODAL_ROLE_BUTTONS).forEach(r => {
         const btn = document.getElementById(MODAL_ROLE_BUTTONS[r]);
@@ -6557,7 +6548,6 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     });
     document.getElementById("modalRoleStudentBtn")?.addEventListener("click", () => openUserLoginModal("student"));
     document.getElementById("modalRoleTeacherBtn")?.addEventListener("click", () => openUserLoginModal("teacher"));
-    document.getElementById("modalRoleAdminBtn")?.addEventListener("click", () => openUserLoginModal("admin"));
 
     document.getElementById("modalStudentLoginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -6618,14 +6608,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       } finally { if (btn) btn.disabled = false; }
     });
 
-    document.getElementById("modalTeacherLoginForm")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // Đăng nhập Quản trị: mở thẳng cửa sổ Google, không qua hộp thoại đăng nhập của Học viên / Giáo viên
+    let adminLoginBusy = false;
+    async function adminDirectLogin() {
+      if (adminLoginBusy) return;
+      if (isAdminLoggedIn()) { openTeacherDashboard(); return; }
       if (typeof window.adminGoogleSignIn !== "function") {
         showToast("Chưa kết nối được máy chủ đăng nhập. Hãy tải lại trang rồi thử lại.", "error");
         return;
       }
-      const btn = document.getElementById("adminGoogleBtn");
-      if (btn) btn.disabled = true;
+      adminLoginBusy = true;
       try {
         const g = await window.adminGoogleSignIn();
         if (!ADMIN_EMAILS.includes(g.email)) {
@@ -6649,9 +6641,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         else if (code === "auth/popup-blocked") showToast("Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.", "error");
         else showToast("Đăng nhập Google không thành công" + (code ? ` (${code})` : "") + ".", "error");
       } finally {
-        if (btn) btn.disabled = false;
+        adminLoginBusy = false;
       }
-    });
+    }
+    window.adminDirectLogin = adminDirectLogin;
+    // Mở bằng đường dẫn riêng: https://mcsenglishcenter.vn/#admin
+    if (/^#\/?admin$/i.test(location.hash)) {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      setTimeout(() => { if (!isAdminLoggedIn()) adminDirectLogin(); }, 1200);
+    }
 
     // Khi tải lại trang: phiên Quản trị chỉ còn hiệu lực nếu vẫn đang đăng nhập đúng email Google quản trị
     window.onAuthUserReady = function () {
