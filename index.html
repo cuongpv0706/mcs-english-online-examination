@@ -3092,8 +3092,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         else throw e;
       }
       try { await signOut(sa); } catch (e) {}
-      await setDoc(doc(db, "accounts", uid), { role: kind, refId, username: String(username || "").toLowerCase(), updatedAt: Date.now() });
-      await updateDoc(doc(db, collOf(kind), refId), { authUid: uid, passwordHash: deleteField() });
+      try { await setDoc(doc(db, "accounts", uid), { role: kind, refId, username: String(username || "").toLowerCase(), updatedAt: Date.now() }); }
+      catch (e) { e.step = "ghi accounts"; throw e; }
+      try { await updateDoc(doc(db, collOf(kind), refId), { authUid: uid, passwordHash: deleteField() }); }
+      catch (e) { e.step = "cập nhật hồ sơ " + kind; throw e; }
       return uid;
     };
     // Đổi mật khẩu Firebase của 1 tài khoản (dùng mật khẩu cũ lưu ở "credentials" để đăng nhập app phụ)
@@ -3130,7 +3132,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         try { await window.ensureAuthAccount(kind, x.id, x.username, pw); out.ok++; }
         catch (e) {
           const c = (e && e.code) || String(e);
-          out.fail.push({ name: x.name, reason: c === "auth/operation-not-allowed" ? "chưa bật Email/Password trong Firebase" : c });
+          out.fail.push({ name: x.name, reason: c === "auth/operation-not-allowed" ? "chưa bật Email/Password trong Firebase" : (c + (e && e.step ? " ở bước " + e.step : "") + " [" + x.username + "]") });
           if (c === "auth/operation-not-allowed") break;
         }
         await new Promise((r) => setTimeout(r, 250));
