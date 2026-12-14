@@ -16,6 +16,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MCE">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='30'%20fill='%230089CF'%20stroke='%23F0424C'%20stroke-width='4'/%3E%3Ctext%20x='32'%20y='40'%20font-family='Arial%2Csans-serif'%20font-size='22'%20font-weight='800'%20fill='%23fff'%20text-anchor='middle'%3EMCE%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin="">
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin="">
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin="">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
@@ -2887,7 +2893,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, getDoc, getDocs, query, where, limit, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, getDoc, getDocs, query, where, limit, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ============================================================================
     // CẤU HÌNH FIREBASE CỦA BẠN
@@ -3272,7 +3278,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           return;
         }
         const app = initializeApp(FIREBASE_CONFIG);
-        db = getFirestore(app);
+        // Bộ nhớ đệm trên máy (IndexedDB): lần mở sau số liệu hiện ngay từ máy rồi mới cập nhật từ máy chủ; tự dò kết nối chậm để chuyển sang long-polling
+        try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), experimentalAutoDetectLongPolling: true }); }
+        catch (e) { console.warn("Không bật được bộ nhớ đệm Firestore:", e); db = getFirestore(app); }
         auth = getAuth(app);
 
         if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
