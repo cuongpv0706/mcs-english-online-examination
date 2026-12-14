@@ -6365,9 +6365,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           ${edit ? `<div class="att-actions" style="justify-content:flex-start;flex-wrap:wrap;margin:12px 0">
             <button type="button" class="att-btn" data-pl-act="add">+ Thêm bài</button>
             <button type="button" class="att-btn" data-pl-act="bulk">${P.bulk ? "Ẩn ô nhập nhiều bài" : "Dán nhiều bài (từ Excel/Word)"}</button>
+            <label class="att-btn" style="cursor:pointer">⬆ Nhập từ Excel<input type="file" id="plImportFile" accept=".xlsx,.xls,.csv" hidden></label>
+            <button type="button" class="att-btn" data-pl-act="export">⬇ Xuất Excel (để in, ký)</button>
+            <button type="button" class="att-btn" data-pl-act="template">Tải file mẫu</button>
             <button type="button" class="att-btn pri" data-pl-act="save" ${P.busy ? "disabled" : ""}>${P.busy ? "Đang lưu…" : P.dirty ? "Lưu kế hoạch ●" : "Lưu kế hoạch"}</button></div>
             ${P.bulk ? `<div class="att-card" style="margin-bottom:12px"><textarea id="plBulk" rows="6" style="width:100%" placeholder="Mỗi dòng một bài. Dán từ Excel theo thứ tự cột: Tuần, Tên chủ đề, Tên bài dạy, Tiết, Yêu cầu cần đạt, Đồ dùng dạy học, Ghi chú. Nếu chỉ gõ tên bài thì mỗi dòng là một bài."></textarea><div class="att-actions"><button type="button" class="att-btn pri" data-pl-act="bulkAdd">Thêm vào kế hoạch</button></div></div>` : ""}`
-            : `<div class="att-sub" style="margin:10px 0">Bạn chỉ được xem kế hoạch này.</div>`}
+            : `<div class="att-actions" style="justify-content:flex-start;margin:10px 0"><span class="att-sub" style="margin:0;align-self:center">Bạn chỉ được xem kế hoạch này.</span><button type="button" class="att-btn" data-pl-act="export">⬇ Xuất Excel (để in, ký)</button></div>`}
           ${items.length ? `<div class="pl-scroll"><table class="pl-table pl-edit"><thead><tr><th>STT</th><th>Tuần</th><th>Tên chủ đề</th><th>Tên bài dạy</th><th>Tiết</th><th>Yêu cầu cần đạt</th><th>Đồ dùng dạy học</th><th>Ghi chú</th><th>Trạng thái</th><th></th></tr></thead><tbody>${items.map((it, k) => itemRow(it, k, edit, items.length)).join("")}</tbody></table></div>` : `<div class="att-empty">Chưa có bài dạy nào trong kế hoạch.</div>`}
           ${admin ? `<div class="att-actions" style="justify-content:flex-start;margin-top:18px"><button type="button" class="att-btn" data-pl-act="delete" style="color:#B91C1C">Xóa kế hoạch của lớp này</button></div>` : ""}`;
       }
@@ -6400,6 +6403,50 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
       };
       function sync() { const t = document.getElementById("plTitle"); if (t && P.draft) P.draft.title = t.value; }
+      const nrm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
+      function exportXlsx(blank) {
+        if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+        sync(); const p = P.draft, c = cls(p.classId), items = blank ? [newItem({ week: "1", topic: "Tên chủ đề", title: "Tên bài dạy", periods: "1", objectives: "Yêu cầu cần đạt", materials: "Đồ dùng dạy học", note: "" })] : cleanItems(p.items || []);
+        const sttText = { todo: "", taught: "Đã dạy", skipped: "Bỏ qua / dạy bù" };
+        const eds = (p.editors || []).map((t) => tName(t, p)).join(", ");
+        const head = ["STT", "Tuần", "Tên chủ đề", "Tên bài dạy", "Tiết", "Yêu cầu cần đạt", "Đồ dùng dạy học", "Ghi chú", "Trạng thái", "Ngày dạy"];
+        const rows = [["KẾ HOẠCH DẠY HỌC"], ["Lớp: " + (c ? c.className : "") + (p.title ? "   |   " + p.title : "")], ["Giáo viên phụ trách: " + (blank ? "" : eds)], [], head];
+        items.forEach((i, k) => rows.push([k + 1, i.week, i.topic, i.title, i.periods, i.objectives, i.materials, i.note, sttText[i.status] || "", i.taughtDate ? dmy(i.taughtDate) : ""]));
+        if (!blank) { rows.push([], [], ["", "", "", "Giáo viên phụ trách", "", "", "Tổ trưởng / Quản lý xác nhận"], ["", "", "", "(Ký, ghi rõ họ tên)", "", "", "(Ký, ghi rõ họ tên, đóng dấu)"]); }
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws["!cols"] = [{ wch: 6 }, { wch: 8 }, { wch: 28 }, { wch: 30 }, { wch: 8 }, { wch: 45 }, { wch: 30 }, { wch: 22 }, { wch: 16 }, { wch: 12 }];
+        ws["!merges"] = [0, 1, 2].map((r) => ({ s: { r, c: 0 }, e: { r, c: 9 } }));
+        ws["!pageSetup"] = { orientation: "landscape", paperSize: 9, fitToWidth: 1, fitToHeight: 0 };
+        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "KHDH");
+        XLSX.writeFile(wb, `${blank ? "Mau-KHDH" : "KHDH"}-${String((c && c.className) || "lop").replace(/[^\w-]+/g, "")}-${today()}.xlsx`);
+      }
+      async function importXlsx(file) {
+        if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+        try {
+          sync();
+          const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" });
+          const hi = rows.findIndex((r) => r.some((x) => /^ten bai/.test(nrm(x))));
+          if (hi < 0) { showToast("Không tìm thấy cột “Tên bài dạy”. Hãy dùng file mẫu hoặc file xuất từ hệ thống.", "error"); return; }
+          const col = {}, find = (re) => rows[hi].findIndex((x) => re.test(nrm(x)));
+          col.week = find(/^tuan/); col.topic = find(/^ten chu de|^chu de/); col.title = find(/^ten bai/); col.periods = find(/^tiet/); col.objectives = find(/^yeu cau/); col.materials = find(/^do dung/); col.note = find(/^ghi chu/); col.status = find(/^trang thai/); col.date = find(/^ngay day/);
+          const get = (r, k) => (col[k] >= 0 ? String(r[col[k]] == null ? "" : r[col[k]]).trim() : "");
+          const out = []; let lastWeek = "", lastTopic = "";
+          for (const r of rows.slice(hi + 1)) {
+            const title = get(r, "title"); if (!title) continue;
+            if (/^(giao vien phu trach|to truong|quan ly|giam doc|\(ky)/.test(nrm(title))) continue;
+            const w = get(r, "week"), t = get(r, "topic"); if (w) lastWeek = w; if (t) lastTopic = t;
+            const st = nrm(get(r, "status")), status = /da day|hoan thanh/.test(st) ? "taught" : /bo qua|day bu/.test(st) ? "skipped" : "todo";
+            const dm = get(r, "date").match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+            out.push(newItem({ week: w || lastWeek, topic: t || lastTopic, title, periods: get(r, "periods"), objectives: get(r, "objectives"), materials: get(r, "materials"), note: get(r, "note"), status, taughtDate: status === "taught" ? (dm ? `${dm[3]}-${pad(+dm[2])}-${pad(+dm[1])}` : today()) : "" }));
+          }
+          if (!out.length) { showToast("Không có dòng bài dạy nào trong file.", "error"); return; }
+          const had = P.draft.items.length;
+          if (had && !window.confirm(`Kế hoạch đang có ${had} bài.\nBấm OK để THAY THẾ bằng ${out.length} bài trong file Excel.\nBấm Hủy để giữ nguyên kế hoạch hiện tại.`)) return;
+          P.draft.items = out; P.dirty = true; render();
+          showToast(`Đã nhập ${out.length} bài từ Excel. Nhớ bấm “Lưu kế hoạch”.`);
+        } catch (e) { console.warn(e); showToast("Không đọc được file Excel này.", "error"); }
+      }
       async function save() {
         sync(); const p = P.draft; if (!p) return;
         if ((p.items || []).some((i) => !String(i.title || "").trim())) { showToast("Mỗi bài dạy cần có tên bài.", "error"); return; }
@@ -6429,6 +6476,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           P.dirty = true; P.bulk = false; render(); showToast(`Đã thêm ${lines.length} bài. Nhớ bấm “Lưu kế hoạch”.`);
         }
         else if (a === "save") save();
+        else if (a === "export") exportXlsx(false);
+        else if (a === "template") exportXlsx(true);
         else if (a === "create") {
           const id = (document.getElementById("plNewClass") || {}).value; if (!id) return; const c = cls(id);
           const p = { classId: id, title: "Kế hoạch dạy học – Lớp " + (c ? c.className : ""), items: [], editors: c && c.ownerTeacherId ? [c.ownerTeacherId] : [] };
@@ -6449,6 +6498,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       });
       document.addEventListener("change", (ev) => {
         const el = ev.target; if (!el.closest || !el.closest("#planRoot") || !P.draft) return;
+        if (el.id === "plImportFile") { const f = el.files && el.files[0]; el.value = ""; if (f) importXlsx(f); return; }
         if (el.dataset && el.dataset.plEd) { const s = new Set(P.draft.editors || []); el.checked ? s.add(el.dataset.plEd) : s.delete(el.dataset.plEd); P.draft.editors = [...s]; P.dirty = true; return; }
         if (el.dataset && el.dataset.plF === "status") {
           const row = el.closest("[data-pl-row]"), it = P.draft.items.find((i) => i.id === row.dataset.plRow);
