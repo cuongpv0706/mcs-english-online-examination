@@ -1852,7 +1852,8 @@
       .bld-det[open] > summary{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #E2E8F0}
       .bld-det{padding:14px 20px !important}
       .bld-sh b,.bld-det > summary b{font-size:16px;font-weight:800;color:#0F172A}
-      .bld-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:#0B3C66;color:#fff;font-size:13px;font-weight:800;flex:0 0 auto}
+      .bld-num{display:none !important}
+      .bld-num-old{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:#0B3C66;color:#fff;font-size:13px;font-weight:800;flex:0 0 auto}
       .bld-hint{font-size:12px;color:#64748B;font-weight:600}
       .bld-opt{font-size:11px;color:#64748B;background:#F1F5F9;border-radius:999px;padding:2px 9px;font-weight:700}
       #bldCount{font-size:13px;color:#0B3C66;background:#E0F2FE;border-radius:999px;padding:2px 10px;font-weight:800}
@@ -1880,10 +1881,22 @@
       #bldPickerD > *:not(summary){margin:0 14px}
       #bldPickerD[open]{padding-bottom:14px}
       #bldPickerD .bld-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:2px}
-      #bldPickerD .bld-pk{width:100%}
+      #bldPickerD .bld-pick{grid-template-columns:repeat(auto-fill,minmax(190px,1fr)) !important;gap:6px !important}
+      #bldPickerD .bld-pk{width:100%;padding:6px 10px !important;border-radius:999px !important}
+      #bldPickerD .bld-pk .tx span{display:none}
+      #bldPickerD .bld-pk .no{min-width:24px !important;height:24px !important}
+      #bldPickerD .bld-pk .tx b{font-size:12.5px}
+      #bldPickMore{display:flex;align-items:center;gap:10px}#bldPickMore > div{flex:1}#bldPickMore label{white-space:nowrap}
       #bldPickMore{margin-top:12px !important}
       #bldContent > div.space-y-3{margin-bottom:14px}
       #bldContent label.block{font-weight:700;color:#334155}
+      #bldSecOpts{border:1px dashed #CBD5E1;border-radius:12px;margin-bottom:14px}
+      #bldSecOpts > summary{padding:10px 14px;font-size:13px;font-weight:700;color:#475569;cursor:pointer}
+      #bldSecOpts > summary em{font-style:normal;font-weight:500;color:#94A3B8}
+      #bldSecOpts[open] > summary{border-bottom:1px solid #E2E8F0}
+      #bldSecOpts > .grid{padding:12px 14px}
+      .bld-sh{margin-bottom:10px}
+      .bld2 .bld-step{padding:16px 18px}
       #bldAudioD{border:1px dashed #CBD5E1;border-radius:12px;margin-bottom:12px}
       #bldAudioD > summary{padding:10px 14px;font-size:13px;font-weight:700;color:#475569;cursor:pointer}
       #bldAudioD > summary em{font-style:normal;font-weight:500;color:#94A3B8}
@@ -12558,7 +12571,6 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const more = document.createElement("button"); more.type = "button"; more.id = "bldMoreBtn"; more.className = "bld-link"; more.textContent = "＋ Mô tả ngắn, thư mục";
       more.addEventListener("click", () => { r2.hidden = !r2.hidden; more.textContent = r2.hidden ? "＋ Mô tả ngắn, thư mục" : "− Ẩn mô tả, thư mục"; });
       const fr = $("builderNewFolderRow"); if (fr) { r2.after(fr); }
-      meta.insertBefore(head(1, "Thông tin đề", "Các ô có dấu * là bắt buộc"), meta.firstChild);
       meta.append(more);
       if ($("newExamTitle").value || $("newExamSubtitle").value) { r2.hidden = !$("newExamSubtitle").value; }
 
@@ -12567,7 +12579,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const secBox = $("builderSectionSelectorBox"), picker = $("bldPicker");
       const params = $("newExamSectionTopic").closest(".space-y-3"), split = $("builderSplit");
       meta.after(content);
-      content.append(head(2, "Nội dung đề", '<span id="bldCount"></span>'), secBox);
+      content.append(head("", "Nội dung đề", "", '<span id="bldCount"></span>'), secBox);
       // dạng bài: chỉ mở khi phần đang soạn còn trống
       const pd = document.createElement("details"); pd.id = "bldPickerD";
       const ps = document.createElement("summary"); ps.innerHTML = '<span>Dạng bài chuẩn</span><em id="bldPickCur">chưa chọn</em><span class="bld-link" style="margin-left:auto">Chọn / đổi</span>';
@@ -12575,7 +12587,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       while (picker.firstChild) pd.append(picker.firstChild);
       picker.remove();
       const pt = pd.querySelector(".text-sm.font-extrabold"); if (pt && pt.parentElement) pt.parentElement.style.display = "none";
-      content.append(pd, params, split);
+      const topicRow = $("newExamSectionTopic").closest(".grid");
+      const so = document.createElement("details"); so.id = "bldSecOpts";
+      so.innerHTML = '<summary>Tên phần và điểm của phần <em>(không bắt buộc)</em></summary>';
+      if (topicRow) so.append(topicRow);
+      content.append(pd, params, so, split);
       const sel = $("builderSectionPreset");
       const updPick = () => { const o = sel && sel.selectedOptions && sel.selectedOptions[0]; $("bldPickCur").textContent = o && o.value ? o.textContent : "chưa chọn"; };
       sel && sel.addEventListener("change", updPick);
@@ -12603,7 +12619,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       // --- Bước 3: giao đề & cài đặt (không bắt buộc) ---
       const det = $("builderInfoDetails"), sum = det.querySelector("summary");
-      sum.innerHTML = '<span class="bld-num">3</span><b>Giao đề &amp; cài đặt</b><span class="bld-opt">Không bắt buộc</span><span id="bldAssignSummary" class="bld-hint"></span>';
+      sum.innerHTML = '<b>Giao đề, thời hạn, đảo đề</b><span class="bld-opt">Không bắt buộc</span><span id="bldAssignSummary" class="bld-hint"></span>';
       sum.className = "";
       det.classList.add("bld-step", "bld-det");
       content.after(det);
