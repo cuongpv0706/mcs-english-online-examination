@@ -1713,7 +1713,7 @@
       .pl-table td{padding:7px 8px;border-top:1px solid #E2E8F0;vertical-align:top}
       .pl-table input[type=text],.pl-table input[type=date],.pl-table select,.pl-table textarea{width:100%;border:1px solid #CBD5E1;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;background:#fff;margin-bottom:4px}
       .pl-table input:disabled,.pl-table select:disabled,.pl-table textarea:disabled{background:#F8FAFC;color:#475569}
-      .pl-edit td:nth-child(2){min-width:130px}.pl-edit td:nth-child(3){min-width:190px}.pl-edit td:nth-child(4){min-width:220px}.pl-edit td:nth-child(5){min-width:140px}.pl-edit td:nth-child(6){min-width:130px}
+      .pl-edit td:nth-child(2){min-width:64px}.pl-edit td:nth-child(3){min-width:150px}.pl-edit td:nth-child(4){min-width:170px}.pl-edit td:nth-child(5){min-width:70px}.pl-edit td:nth-child(6){min-width:200px}.pl-edit td:nth-child(7){min-width:150px}.pl-edit td:nth-child(8){min-width:130px}.pl-edit td:nth-child(9){min-width:140px}
       .pl-no{font-weight:800;color:#64748B;text-align:center}.pl-taught{background:#F0FDF4}.pl-skipped{background:#F8FAFC;opacity:.8}
       .pl-tools{white-space:nowrap}.pl-tools button{border:1px solid #CBD5E1;background:#fff;border-radius:8px;width:28px;height:28px;cursor:pointer;font-weight:800;color:#334155}.pl-tools button:disabled{opacity:.35;cursor:default}.pl-tools .x{color:#B91C1C}
       .pl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pl-chip{display:inline-block;padding:4px 10px;border-radius:999px;background:#EEF2FF;color:#3730A3;font-size:12px;margin:1px}.pl-chip.bad{background:#FEE2E2;color:#B91C1C}
@@ -6311,30 +6311,28 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const STT = { todo: "Chưa dạy", taught: "Đã dạy", skipped: "Bỏ qua / dạy bù" };
       const clone = (o) => JSON.parse(JSON.stringify(o));
       function prog(items) {
-        const n = items.length, t = items.filter((i) => i.status === "taught").length, sk = items.filter((i) => i.status === "skipped").length;
-        const od = items.filter((i) => i.status === "todo" && i.plannedDate && i.plannedDate < today()).length;
-        const den = n - sk;
-        return { n, t, sk, od, pct: den > 0 ? Math.round((t / den) * 100) : 0, next: items.find((i) => i.status === "todo") };
+        const n = items.length, t = items.filter((i) => i.status === "taught").length, sk = items.filter((i) => i.status === "skipped").length, den = n - sk;
+        return { n, t, sk, pct: den > 0 ? Math.round((t / den) * 100) : 0, next: items.find((i) => i.status === "todo") };
       }
       async function load(force) {
         if (P.plans && !force) return;
         try { P.plans = await window.loadPlans(isAdm() ? null : (myTid() || "-")); }
         catch (e) { console.warn(e); P.plans = P.plans || []; showToast("Chưa tải được kế hoạch dạy học.", "error"); }
       }
-      const cleanItems = (items) => items.map((i, k) => ({ id: i.id, no: k + 1, plannedDate: i.plannedDate || "", title: String(i.title || "").trim().slice(0, 200), content: String(i.content || "").slice(0, 600), status: i.status || "todo", taughtDate: i.status === "taught" ? (i.taughtDate || "") : "", note: String(i.note || "").slice(0, 300) }));
+      const cleanItems = (items) => items.map((i, k) => ({ id: i.id, no: k + 1, week: String(i.week || "").slice(0, 20), topic: String(i.topic || "").slice(0, 200), title: String(i.title || "").trim().slice(0, 200), periods: String(i.periods || "").slice(0, 20), objectives: String(i.objectives != null ? i.objectives : (i.content || "")).slice(0, 800), materials: String(i.materials || "").slice(0, 400), note: String(i.note || "").slice(0, 300), status: i.status || "todo", taughtDate: i.status === "taught" ? (i.taughtDate || "") : "" }));
+      const newItem = (o) => ({ id: uid(), week: "", topic: "", title: "", periods: "", objectives: "", materials: "", note: "", status: "todo", taughtDate: "", ...(o || {}) });
       function planDoc(p) { return { id: p.classId, classId: p.classId, className: (cls(p.classId) || {}).className || p.className || "", title: String(p.title || "").trim().slice(0, 120), items: cleanItems(p.items || []), editors: [...new Set(p.editors || [])], editorNames: Object.fromEntries([...new Set(p.editors || [])].map((t) => [t, tName(t, p)])), updatedAt: Date.now(), updatedBy: (loggedAccount && loggedAccount.name) || "" }; }
 
       function statChips(p) {
         const g = prog(p.items || []);
-        return `<div class="pl-chips"><span class="pl-chip"><b>${g.t}/${g.n - g.sk}</b> bài đã dạy</span><span class="pl-chip ${g.od ? "bad" : ""}"><b>${g.od}</b> bài quá hạn</span>${g.sk ? `<span class="pl-chip"><b>${g.sk}</b> bỏ qua</span>` : ""}<span class="pl-chip"><b>${g.pct}%</b> hoàn thành</span></div>
-          <div class="pl-bar"><i style="width:${g.pct}%"></i></div>${g.next ? `<p class="att-sub" style="margin:6px 0 0">Bài kế tiếp: <b>${esc(g.next.title || "(chưa đặt tên)")}</b>${g.next.plannedDate ? " · dự kiến " + dmy(g.next.plannedDate) : ""}</p>` : ""}`;
+        return `<div class="pl-chips"><span class="pl-chip"><b>${g.t}/${g.n - g.sk}</b> bài đã dạy</span>${g.sk ? `<span class="pl-chip"><b>${g.sk}</b> bỏ qua / dạy bù</span>` : ""}<span class="pl-chip"><b>${g.pct}%</b> hoàn thành</span></div>
+          <div class="pl-bar"><i style="width:${g.pct}%"></i></div>${g.next ? `<p class="att-sub" style="margin:6px 0 0">Bài kế tiếp: <b>${esc(g.next.title || "(chưa đặt tên)")}</b>${g.next.week ? " · Tuần " + esc(g.next.week) : ""}${g.next.periods ? " · Tiết " + esc(g.next.periods) : ""}</p>` : ""}`;
       }
       function viewList() {
         const admin = isAdm();
         const plans = (P.plans || []).slice().sort((a, b) => String(clsName(a.classId)).localeCompare(String(clsName(b.classId)), "vi", { numeric: true }));
         const rows = plans.map((p) => { const g = prog(p.items || []); return `<tr><td><b>${esc(clsName(p.classId))}</b><div class="att-sub" style="margin:0">${esc(p.title || "")}</div></td>
           <td style="min-width:150px"><div class="pl-bar sm"><i style="width:${g.pct}%"></i></div><small>${g.t}/${g.n - g.sk} bài · ${g.pct}%</small></td>
-          <td>${g.od ? `<span class="pl-chip bad"><b>${g.od}</b> quá hạn</span>` : `<span class="att-sub" style="margin:0">—</span>`}</td>
           <td>${(p.editors || []).length ? (p.editors || []).map((t) => `<span class="pl-chip">${esc(tName(t, p))}</span>`).join(" ") : `<span class="att-sub" style="margin:0">Chưa phân quyền</span>`}</td>
           <td><button type="button" class="att-btn" data-pl-open="${esc(p.classId)}">Mở</button></td></tr>`; }).join("");
         const free = (window.allClassesList || []).filter((c) => !planOf(c.id)).sort((a, b) => String(a.className).localeCompare(String(b.className), "vi", { numeric: true }));
@@ -6342,17 +6340,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           ${free.length ? `<div class="att-bar" style="margin:0"><label class="att-f"><span>Lớp</span><select id="plNewClass">${free.map((c) => `<option value="${esc(c.id)}">Lớp ${esc(c.className)}</option>`).join("")}</select></label>
           <button type="button" class="att-btn pri" data-pl-act="create" style="align-self:flex-end">+ Tạo kế hoạch</button></div>` : `<p class="att-sub" style="margin:0">Mọi lớp đều đã có kế hoạch dạy học.</p>`}</div>` : "";
         return `<div class="att-top"><div><h3 class="att-h">Kế hoạch dạy học</h3><p class="att-sub">${admin ? "Theo dõi tiến trình dạy của các lớp và phân quyền giáo viên phụ trách từng kế hoạch." : "Các kế hoạch dạy học bạn được Quản trị phân quyền phụ trách."}</p></div></div>
-          ${plans.length ? `<div class="pl-scroll"><table class="pl-table"><thead><tr><th>Lớp</th><th>Tiến độ</th><th>Quá hạn</th><th>GV phụ trách KHDH</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ${plans.length ? `<div class="pl-scroll"><table class="pl-table"><thead><tr><th>Lớp</th><th>Tiến độ</th><th>GV phụ trách KHDH</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
             : `<div class="att-empty">${admin ? "Chưa có kế hoạch nào. Hãy tạo kế hoạch cho một lớp ở bên dưới." : "Bạn chưa được phân quyền kế hoạch dạy học nào. Hãy liên hệ Quản trị."}</div>`}${create}`;
       }
       function itemRow(it, k, edit, n) {
         const dis = edit ? "" : "disabled";
+        const tx = (f, ph, ml) => `<input type="text" data-pl-f="${f}" value="${esc(it[f] || "")}" placeholder="${ph}" maxlength="${ml}" ${dis}>`;
+        const ta = (f, ph, ml) => `<textarea rows="3" data-pl-f="${f}" placeholder="${ph}" maxlength="${ml}" ${dis}>${esc(it[f] || "")}</textarea>`;
         return `<tr class="pl-${it.status}" data-pl-row="${esc(it.id)}"><td class="pl-no">${k + 1}</td>
-          <td><input type="date" data-pl-f="plannedDate" value="${esc(it.plannedDate || "")}" ${dis}></td>
-          <td><input type="text" data-pl-f="title" value="${esc(it.title || "")}" placeholder="Tên bài / Unit" maxlength="200" ${dis}></td>
-          <td><textarea rows="2" data-pl-f="content" placeholder="Nội dung, mục tiêu, tài liệu…" maxlength="600" ${dis}>${esc(it.content || "")}</textarea></td>
+          <td>${tx("week", "Tuần", 20)}</td><td>${ta("topic", "Tên chủ đề", 200)}</td><td>${ta("title", "Tên bài dạy", 200)}</td><td>${tx("periods", "Tiết", 20)}</td>
+          <td>${ta("objectives", "Yêu cầu cần đạt", 800)}</td><td>${ta("materials", "Đồ dùng dạy học", 400)}</td><td>${ta("note", "Ghi chú", 300)}</td>
           <td><select data-pl-f="status" ${dis}>${Object.keys(STT).map((s) => `<option value="${s}" ${it.status === s ? "selected" : ""}>${STT[s]}</option>`).join("")}</select>${it.status === "taught" ? `<input type="date" data-pl-f="taughtDate" value="${esc(it.taughtDate || "")}" title="Ngày đã dạy" ${dis}>` : ""}</td>
-          <td><input type="text" data-pl-f="note" value="${esc(it.note || "")}" placeholder="Ghi chú" maxlength="300" ${dis}></td>
           <td class="pl-tools">${edit ? `<button type="button" data-pl-mv="${k}|-1" title="Lên" ${k === 0 ? "disabled" : ""}>↑</button><button type="button" data-pl-mv="${k}|1" title="Xuống" ${k === n - 1 ? "disabled" : ""}>↓</button><button type="button" data-pl-del="${esc(it.id)}" title="Xóa bài" class="x">✕</button>` : ""}</td></tr>`;
       }
       function viewDetail() {
@@ -6366,12 +6364,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           ${eds}${statChips(p)}
           ${edit ? `<div class="att-actions" style="justify-content:flex-start;flex-wrap:wrap;margin:12px 0">
             <button type="button" class="att-btn" data-pl-act="add">+ Thêm bài</button>
-            <button type="button" class="att-btn" data-pl-act="bulk">${P.bulk ? "Ẩn ô nhập nhiều bài" : "Thêm nhiều bài cùng lúc"}</button>
-            <button type="button" class="att-btn" data-pl-act="dates" title="Điền ngày dự kiến cho các bài chưa có ngày, theo các thứ trong lịch học của lớp">Gán ngày theo lịch học</button>
+            <button type="button" class="att-btn" data-pl-act="bulk">${P.bulk ? "Ẩn ô nhập nhiều bài" : "Dán nhiều bài (từ Excel/Word)"}</button>
             <button type="button" class="att-btn pri" data-pl-act="save" ${P.busy ? "disabled" : ""}>${P.busy ? "Đang lưu…" : P.dirty ? "Lưu kế hoạch ●" : "Lưu kế hoạch"}</button></div>
-            ${P.bulk ? `<div class="att-card" style="margin-bottom:12px"><textarea id="plBulk" rows="6" style="width:100%" placeholder="Mỗi dòng một bài, ví dụ:\nUnit 1 – Local Environment: Getting started\nUnit 1 – A closer look 1\nUnit 1 – A closer look 2"></textarea><div class="att-actions"><button type="button" class="att-btn pri" data-pl-act="bulkAdd">Thêm vào kế hoạch</button></div></div>` : ""}`
+            ${P.bulk ? `<div class="att-card" style="margin-bottom:12px"><textarea id="plBulk" rows="6" style="width:100%" placeholder="Mỗi dòng một bài. Dán từ Excel theo thứ tự cột: Tuần, Tên chủ đề, Tên bài dạy, Tiết, Yêu cầu cần đạt, Đồ dùng dạy học, Ghi chú. Nếu chỉ gõ tên bài thì mỗi dòng là một bài."></textarea><div class="att-actions"><button type="button" class="att-btn pri" data-pl-act="bulkAdd">Thêm vào kế hoạch</button></div></div>` : ""}`
             : `<div class="att-sub" style="margin:10px 0">Bạn chỉ được xem kế hoạch này.</div>`}
-          ${items.length ? `<div class="pl-scroll"><table class="pl-table pl-edit"><thead><tr><th>#</th><th>Ngày dự kiến</th><th>Bài dạy</th><th>Nội dung / mục tiêu</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead><tbody>${items.map((it, k) => itemRow(it, k, edit, items.length)).join("")}</tbody></table></div>` : `<div class="att-empty">Chưa có bài dạy nào trong kế hoạch.</div>`}
+          ${items.length ? `<div class="pl-scroll"><table class="pl-table pl-edit"><thead><tr><th>STT</th><th>Tuần</th><th>Tên chủ đề</th><th>Tên bài dạy</th><th>Tiết</th><th>Yêu cầu cần đạt</th><th>Đồ dùng dạy học</th><th>Ghi chú</th><th>Trạng thái</th><th></th></tr></thead><tbody>${items.map((it, k) => itemRow(it, k, edit, items.length)).join("")}</tbody></table></div>` : `<div class="att-empty">Chưa có bài dạy nào trong kế hoạch.</div>`}
           ${admin ? `<div class="att-actions" style="justify-content:flex-start;margin-top:18px"><button type="button" class="att-btn" data-pl-act="delete" style="color:#B91C1C">Xóa kế hoạch của lớp này</button></div>` : ""}`;
       }
       function render() {
@@ -6403,7 +6400,6 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
       };
       function sync() { const t = document.getElementById("plTitle"); if (t && P.draft) P.draft.title = t.value; }
-      function classDays(c) { const sc = (c && c.schedule) || {}; return [...new Set(Array.isArray(sc.slots) ? sc.slots.flatMap((x) => x.days || []) : (sc.days || []))].map(String); }
       async function save() {
         sync(); const p = P.draft; if (!p) return;
         if ((p.items || []).some((i) => !String(i.title || "").trim())) { showToast("Mỗi bài dạy cần có tên bài.", "error"); return; }
@@ -6424,21 +6420,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (t.dataset.plDel) { sync(); P.draft.items = P.draft.items.filter((i) => i.id !== t.dataset.plDel); P.dirty = true; render(); return; }
         const a = t.dataset.plAct; if (!a) return;
         if (a === "back") { if (P.dirty && !window.confirm("Kế hoạch có thay đổi chưa lưu. Thoát và bỏ thay đổi?")) return; P.draft = null; P.dirty = false; render(); }
-        else if (a === "add") { sync(); P.draft.items.push({ id: uid(), plannedDate: "", title: "", content: "", status: "todo", taughtDate: "", note: "" }); P.dirty = true; render(); }
+        else if (a === "add") { sync(); P.draft.items.push(newItem()); P.dirty = true; render(); }
         else if (a === "bulk") { sync(); P.bulk = !P.bulk; render(); }
         else if (a === "bulkAdd") {
-          sync(); const lines = String((document.getElementById("plBulk") || {}).value || "").split("\n").map((s) => s.trim()).filter(Boolean);
+          sync(); const lines = String((document.getElementById("plBulk") || {}).value || "").split("\n").map((x) => x.replace(/\r/g, "")).filter((x) => x.trim());
           if (!lines.length) { showToast("Hãy nhập ít nhất một dòng.", "error"); return; }
-          lines.forEach((l) => P.draft.items.push({ id: uid(), plannedDate: "", title: l.slice(0, 200), content: "", status: "todo", taughtDate: "", note: "" }));
+          lines.forEach((l) => { const c = l.split("\t").map((x) => x.trim()); P.draft.items.push(c.length > 1 ? newItem({ week: c[0], topic: c[1], title: c[2] || c[1], periods: c[3] || "", objectives: c[4] || "", materials: c[5] || "", note: c[6] || "" }) : newItem({ title: c[0] })); });
           P.dirty = true; P.bulk = false; render(); showToast(`Đã thêm ${lines.length} bài. Nhớ bấm “Lưu kế hoạch”.`);
-        }
-        else if (a === "dates") {
-          sync(); const c = cls(P.draft.classId), days = classDays(c);
-          if (!days.length) { showToast("Lớp chưa có lịch học. Hãy đặt lịch ở mục Điểm danh & lịch học.", "error"); return; }
-          const items = P.draft.items, last = items.map((i) => i.plannedDate).filter(Boolean).sort().pop();
-          let d = new Date(((last ? ymdNext(last) : ((c.schedule && c.schedule.startDate) || today()))) + "T00:00:00"), n = 0;
-          items.forEach((it) => { if (it.plannedDate) return; let g = 0; while (!days.includes(String(d.getDay())) && g++ < 14) d.setDate(d.getDate() + 1); it.plannedDate = ymd(d); d.setDate(d.getDate() + 1); n++; });
-          P.dirty = true; render(); showToast(n ? `Đã gán ngày cho ${n} bài.` : "Mọi bài đều đã có ngày dự kiến.");
         }
         else if (a === "save") save();
         else if (a === "create") {
@@ -6453,7 +6441,6 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           catch (e) { console.warn(e); showToast("Chưa xóa được kế hoạch.", "error"); }
         }
       });
-      function ymdNext(s) { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + 1); return ymd(d); }
       document.addEventListener("input", (ev) => {
         const el = ev.target; if (!el.closest || !el.closest("#planRoot") || !P.draft) return;
         if (el.id === "plTitle") { P.draft.title = el.value; P.dirty = true; return; }
@@ -6669,7 +6656,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const dn = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][dow(date)];
           if (!rec) return `<tr class="lg-miss"><td><b>${dmy(date)}</b><div class="att-sub" style="margin:0">${dn}</div></td><td colspan="8" style="color:#B45309">Buổi học theo lịch nhưng <b>chưa điểm danh</b> <button type="button" class="att-btn" data-att-goto="${date}" style="margin-left:8px;padding:5px 10px">Điểm danh ngay</button></td></tr>`;
           const v = LG.vals[date] || {}, k = countsOf(rec);
-          const sel = pitems.length ? `<select data-lg-plan="${date}"><option value="">— Chọn bài từ KHDH —</option>${pitems.map((i) => `<option value="${esc(i.id)}" ${v.planItemId === i.id ? "selected" : ""}>${i.no}. ${esc(i.title)}${i.status === "taught" && v.planItemId !== i.id ? " ✓" : ""}</option>`).join("")}</select>` : "";
+          const sel = pitems.length ? `<select data-lg-plan="${date}"><option value="">— Chọn bài từ KHDH —</option>${pitems.map((i) => `<option value="${esc(i.id)}" ${v.planItemId === i.id ? "selected" : ""}>${i.no}. ${i.week ? "[T" + esc(i.week) + "] " : ""}${esc(i.title)}${i.status === "taught" && v.planItemId !== i.id ? " ✓" : ""}</option>`).join("")}</select>` : "";
           return `<tr data-lg-row="${date}"><td><b>${dmy(date)}</b><div class="att-sub" style="margin:0">${dn}</div></td>
             <td><input type="text" data-lg="${date}|period" value="${esc(v.period || "")}" placeholder="Ca/giờ" maxlength="30" style="width:96px"></td>
             <td><input type="text" data-lg="${date}|lessonNo" value="${esc(v.lessonNo || "")}" placeholder="Tiết" maxlength="10" style="width:56px"></td>
@@ -6734,7 +6721,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (el.dataset.lg && el.dataset.lg.endsWith("|rating")) { LG.dirty = true; return; }
         if (el.dataset.lgPlan != null && el.dataset.lgPlan !== "") {
           const d = el.dataset.lgPlan, v = (LG.vals[d] = LG.vals[d] || {}), it = ((window.planApi && window.planApi.items(S.classId)) || []).find((i) => i.id === el.value);
-          v.planItemId = el.value; if (it) { v.topic = it.title; v.lessonNo = String(it.no); if (!v.content && it.content) v.content = it.content; } LG.dirty = true; render();
+          v.planItemId = el.value; if (it) { v.topic = it.title; v.lessonNo = it.periods || String(it.no); if (!v.content && (it.objectives || it.content)) v.content = it.objectives || it.content; } LG.dirty = true; render();
         }
       });
 
