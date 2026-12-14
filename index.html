@@ -1825,6 +1825,81 @@
       #bldPicker .bld-pk .tx b{font-size:13px;color:#0B3C66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       #bldPicker .bld-pk .tx span{font-size:11px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     </style>
+    <style id="builderV2Styles">
+      #teacherTabCreateExam > div{max-width:1180px;background:transparent;border:0;box-shadow:none;padding:0}
+      #teacherTabCreateExam > div > div:first-child{border:0;padding-bottom:0}
+      #teacherTabCreateExam > div > div:first-child p{display:none}
+      #examBuilderModeBadge{background:#E2E8F0 !important;color:#475569 !important}
+      #examBuilderHeading{font-size:26px !important;letter-spacing:-.01em}
+      form.bld2{display:flex;flex-direction:column;gap:16px}
+      form.bld2 > *{margin:0 !important}
+      #bldHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .bld-seg{display:inline-flex !important;gap:0 !important;background:#E2E8F0;border-radius:12px;padding:3px}
+      .bld-seg .bld-chip{border:0 !important;background:transparent !important;border-radius:9px !important;padding:8px 16px !important;font-weight:700 !important;color:#475569 !important;font-size:13px}
+      .bld-seg .bld-chip.on{background:#fff !important;color:#0B3C66 !important;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+      #bldToolsWrap{position:relative}
+      .bld-ghost{padding:9px 14px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:#334155;font-weight:700;font-size:13px;cursor:pointer}.bld-ghost:hover{border-color:#0B3C66;color:#0B3C66}
+      #bldMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:260px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:6px}
+      #bldMenu[hidden]{display:none}
+      #bldMenu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:transparent;border-radius:8px;font-size:13px;font-weight:600;color:#334155;cursor:pointer}
+      #bldMenu button:hover{background:#F1F5F9}#bldMenu .warn{color:#B91C1C}
+      .bld-word{background:#F8FAFC !important;border:1px solid #E2E8F0 !important;border-radius:14px !important}
+      .bld-word p{display:none}
+      .bld2 .bld-step{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:18px 20px}
+      .bld-sh,.bld-det > summary{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+      .bld-det > summary{margin:0;cursor:pointer;list-style:none}.bld-det > summary::-webkit-details-marker{display:none}
+      .bld-det:not([open]) > summary{margin:0}
+      .bld-det[open] > summary{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #E2E8F0}
+      .bld-det{padding:14px 20px !important}
+      .bld-sh b,.bld-det > summary b{font-size:16px;font-weight:800;color:#0F172A}
+      .bld-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:#0B3C66;color:#fff;font-size:13px;font-weight:800;flex:0 0 auto}
+      .bld-hint{font-size:12px;color:#64748B;font-weight:600}
+      .bld-opt{font-size:11px;color:#64748B;background:#F1F5F9;border-radius:999px;padding:2px 9px;font-weight:700}
+      #bldCount{font-size:13px;color:#0B3C66;background:#E0F2FE;border-radius:999px;padding:2px 10px;font-weight:800}
+      .bld-link{background:none;border:0;color:#0B6FB0;font-weight:700;font-size:13px;cursor:pointer;padding:10px 0 0}.bld-link:hover{text-decoration:underline}
+      #bldMeta .bld-row4{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,.8fr)}
+      @media(max-width:1000px){#bldMeta .bld-row4{grid-template-columns:1fr 1fr}}
+      @media(max-width:640px){#bldMeta .bld-row4{grid-template-columns:minmax(0,1fr)}}
+      #bldMeta .bld-row2[hidden]{display:none}
+      #bldMeta label{font-weight:700 !important;color:#334155 !important}
+      #bldContent #builderSectionSelectorBox{padding:0 !important;border:0 !important;background:transparent !important}
+      #bldContent #builderSectionSelectorBox > div:first-child > span{display:none}
+      #bldContent #builderSectionSelectorBox > div:first-child{justify-content:flex-end;position:relative}
+      #builderSectionSelectorBox{display:flex !important;flex-direction:column-reverse}
+      #builderSectionTabs{margin:0;padding-bottom:10px;border-bottom:1px solid #E2E8F0;margin-bottom:12px}
+      #builderSectionTabs button{border-radius:999px !important;padding:7px 14px !important;border:1px solid #CBD5E1 !important;background:#fff !important;color:#334155 !important;font-weight:700 !important}
+      #builderSectionTabs button[class*="text-white"]{background:#0B3C66 !important;border-color:#0B3C66 !important;color:#fff !important}
+      #addBuilderSectionBtn{background:#fff !important;color:#0B6FB0 !important;border:1px dashed #0B6FB0 !important;border-radius:999px !important}
+      #removeBuilderSectionBtn{background:transparent !important;border:0 !important;color:#B91C1C !important}
+      #bldContent #builderSectionSelectorBox > div:first-child{position:absolute;right:20px;top:14px}
+      #bldContent{position:relative}
+      #bldPickerD{border:1px solid #E2E8F0;border-radius:12px;margin:0 0 14px;background:#F8FAFC}
+      #bldPickerD > summary{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;font-size:13px;font-weight:700;color:#334155;list-style:none}
+      #bldPickerD > summary::-webkit-details-marker{display:none}
+      #bldPickerD > summary em{font-style:normal;color:#0B3C66;background:#E0F2FE;border-radius:999px;padding:2px 10px;font-size:12px}
+      #bldPickerD > *:not(summary){margin:0 14px}
+      #bldPickerD[open]{padding-bottom:14px}
+      #bldPickerD .bld-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+      #bldContent > div.space-y-3{margin-bottom:14px}
+      #bldContent label.block{font-weight:700;color:#334155}
+      #bldAudioD{border:1px dashed #CBD5E1;border-radius:12px;margin-bottom:12px}
+      #bldAudioD > summary{padding:10px 14px;font-size:13px;font-weight:700;color:#475569;cursor:pointer}
+      #bldAudioD > summary em{font-style:normal;font-weight:500;color:#94A3B8}
+      .bld-audio-inner{background:transparent !important;border:0 !important;margin:0 !important}
+      #builderSplit .builder-pane{border:1px solid #E2E8F0 !important;border-radius:14px !important}
+      #builderSplit .builder-pane > div:first-child{background:#F8FAFC !important;border-color:#E2E8F0 !important}
+      #builderSplit .builder-pane > div:first-child span,#builderSplit .builder-pane > div:first-child h4{color:#0B3C66 !important;text-transform:none !important;font-size:13px !important;letter-spacing:0 !important}
+      #builderSplit .builder-pane > div:first-child span.hidden{display:none !important}
+      #builderSplit .builder-pane label + div span.hidden,#builderSplit .builder-pane .sm\:inline{display:none !important}
+      #builderMatchDetails{background:#F8FAFC !important;border-color:#E2E8F0 !important}
+      #builderMatchDetails > summary{color:#334155 !important}
+      #addBuilderQuestionBtn{background:#0B3C66 !important}
+      .bld2 .bld-bar{position:sticky;bottom:0;margin:0 !important;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 -6px 20px rgba(15,23,42,.08)}
+      .bld2 .bld-bar #resetBuilderBtn{display:none}
+      .bld2 .bld-bar [data-bld-action=check]{border-color:transparent;color:#0B6FB0;background:transparent}
+      .bld2 .bld-bar [data-bld-action=check]:hover{background:#E0F2FE}
+      #bldPickerD:not([open]) > *:not(summary){display:none}
+    </style>
     <div id="teacherTabCreateExam" class="hidden space-y-6">
       <div class="max-w-[1600px] mx-auto bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
@@ -12440,6 +12515,97 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const b = e.target.closest("[data-bt]"); if (!b) return;
         if (b.dataset.bt === "word") builderExportWord(); else openCopySectionModal();
       });
+    })();
+
+
+    // ===== GIAO DIỆN TẠO ĐỀ V2: 3 bước rõ ràng, phần phụ thu gọn (chỉ sắp xếp lại, không đổi logic) =====
+    (function polishBuilderV2() {
+      const form = document.getElementById("createNewExamForm");
+      const $ = (id) => document.getElementById(id);
+      if (!form || form.dataset.polished || !$("bldMeta") || !$("bldPicker") || !$("bldModes")) return;
+      form.dataset.polished = "1";
+      form.classList.add("bld2");
+      const head = (n, title, hint, extra) => { const h = document.createElement("div"); h.className = "bld-sh"; h.innerHTML = `<span class="bld-num">${n}</span><b>${title}</b>${hint ? `<span class="bld-hint">${hint}</span>` : ""}${extra || ""}`; return h; };
+
+      // --- Thanh trên cùng: chế độ soạn + menu công cụ ---
+      const chips = $("bldModes"), oldTools = $("bldTools");
+      chips.classList.add("bld-seg");
+      const top = document.createElement("div"); top.id = "bldHead";
+      const tw = document.createElement("div"); tw.id = "bldToolsWrap";
+      tw.innerHTML = '<button type="button" id="bldToolsBtn" class="bld-ghost" aria-haspopup="true" aria-expanded="false">⋯ Công cụ</button><div id="bldMenu" hidden><button type="button" data-m="copy">📋 Chép phần từ đề khác</button><button type="button" data-m="word">⬇ Tải Word (đề + đáp án)</button><button type="button" data-m="reset" class="warn">↺ Làm mới (xóa hết, soạn đề mới)</button></div>';
+      top.append(chips, tw);
+      form.insertBefore(top, form.firstChild);
+      if (oldTools) oldTools.style.display = "none";
+      const menu = $("bldMenu"), mbtn = $("bldToolsBtn");
+      const closeMenu = () => { menu.hidden = true; mbtn.setAttribute("aria-expanded", "false"); };
+      mbtn.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; mbtn.setAttribute("aria-expanded", String(!menu.hidden)); });
+      document.addEventListener("click", (e) => { if (!tw.contains(e.target)) closeMenu(); });
+      menu.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-m]"); if (!b) return; closeMenu();
+        if (b.dataset.m === "reset") { const r = $("resetBuilderBtn"); if (r) r.click(); }
+        else { const t = oldTools && oldTools.querySelector(`[data-bt="${b.dataset.m}"]`); if (t) t.click(); }
+      });
+      const wordBox = $("downloadWordTemplateBtn").closest(".rounded-2xl"); if (wordBox) { wordBox.classList.add("bld-word"); top.insertAdjacentElement("afterend", wordBox); }
+
+      // --- Bước 1: thông tin đề (4 ô chính, phần còn lại thu gọn) ---
+      const meta = $("bldMeta"); meta.classList.add("bld-step");
+      const r4 = meta.querySelector(".bld-row4"), r2 = meta.querySelector(".bld-row2");
+      const fTitle = $("newExamTitle").parentElement, fTarget = $("newExamTargetClass").parentElement, fDur = $("newExamDuration").parentElement, fPurpose = $("newExamPurpose").parentElement, fSub = $("newExamSubtitle").parentElement, fFolder = $("newExamFolder").closest(".bld-folder").parentElement;
+      r4.append(fTitle, fTarget, fPurpose, fDur);
+      r2.id = "bldMore"; r2.hidden = true; r2.append(fSub, fFolder);
+      const more = document.createElement("button"); more.type = "button"; more.id = "bldMoreBtn"; more.className = "bld-link"; more.textContent = "＋ Mô tả ngắn, thư mục";
+      more.addEventListener("click", () => { r2.hidden = !r2.hidden; more.textContent = r2.hidden ? "＋ Mô tả ngắn, thư mục" : "− Ẩn mô tả, thư mục"; });
+      const fr = $("builderNewFolderRow"); if (fr) { r2.after(fr); }
+      meta.insertBefore(head(1, "Thông tin đề", "Các ô có dấu * là bắt buộc"), meta.firstChild);
+      meta.append(more);
+      if ($("newExamTitle").value || $("newExamSubtitle").value) { r2.hidden = !$("newExamSubtitle").value; }
+
+      // --- Bước 2: nội dung đề ---
+      const content = document.createElement("div"); content.id = "bldContent"; content.className = "bld-step";
+      const secBox = $("builderSectionSelectorBox"), picker = $("bldPicker");
+      const params = $("newExamSectionTopic").closest(".space-y-3"), split = $("builderSplit");
+      meta.after(content);
+      content.append(head(2, "Nội dung đề", '<span id="bldCount"></span>'), secBox);
+      // dạng bài: chỉ mở khi phần đang soạn còn trống
+      const pd = document.createElement("details"); pd.id = "bldPickerD";
+      const ps = document.createElement("summary"); ps.innerHTML = '<span>Dạng bài chuẩn</span><em id="bldPickCur">chưa chọn</em><span class="bld-link" style="margin-left:auto">Chọn / đổi</span>';
+      pd.append(ps);
+      while (picker.firstChild) pd.append(picker.firstChild);
+      picker.remove();
+      const pt = pd.querySelector(".text-sm.font-extrabold"); if (pt && pt.parentElement) pt.parentElement.style.display = "none";
+      content.append(pd, params, split);
+      const sel = $("builderSectionPreset");
+      const updPick = () => { const o = sel && sel.selectedOptions && sel.selectedOptions[0]; $("bldPickCur").textContent = o && o.value ? o.textContent : "chưa chọn"; };
+      sel && sel.addEventListener("change", updPick);
+      const ql = $("builderQuestionsList");
+      const qc = $("builderQuestionCount");
+      const autoPick = () => { updPick(); pd.open = !qc || Number(qc.textContent) === 0; };
+      if (qc) new MutationObserver(autoPick).observe(qc, { childList: true, characterData: true, subtree: true });
+      autoPick();
+      const lbl = [...form.querySelectorAll("label")].find((l) => /Khung bên trái/.test(l.textContent)); if (lbl) lbl.textContent = "Nội dung đề bài / ngữ liệu đọc";
+      const msum = $("builderMatchDetails") && $("builderMatchDetails").querySelector("summary"); if (msum) msum.textContent = "Danh sách lựa chọn cho câu dạng Ghép (Matching)";
+      // tổng số câu trên tiêu đề bước 2
+      const tot = $("builderTotalCount"), cnt = $("bldCount");
+      const updCount = () => { cnt.textContent = (tot ? tot.textContent : "0") + " câu"; };
+      if (tot) new MutationObserver(updCount).observe(tot, { childList: true, characterData: true, subtree: true }); updCount();
+      // file nghe: thu gọn
+      const au = $("builderSectionAudio") && $("builderSectionAudio").closest("div.rounded-xl");
+      if (au) {
+        au.classList.add("bld-audio-inner");
+        const ad = document.createElement("details"); ad.id = "bldAudioD";
+        ad.innerHTML = '<summary>🎧 File nghe cho phần này <em>(Listening – không bắt buộc)</em></summary>';
+        au.parentElement.insertBefore(ad, au); ad.append(au);
+        const upd = () => { if ($("builderSectionAudio").value.trim()) ad.open = true; };
+        $("builderSectionAudio").addEventListener("input", upd); new MutationObserver(upd).observe($("builderSectionAudio"), { attributes: true }); setInterval(upd, 1500);
+      }
+
+      // --- Bước 3: giao đề & cài đặt (không bắt buộc) ---
+      const det = $("builderInfoDetails"), sum = det.querySelector("summary");
+      sum.innerHTML = '<span class="bld-num">3</span><b>Giao đề &amp; cài đặt</b><span class="bld-opt">Không bắt buộc</span><span id="bldAssignSummary" class="bld-hint"></span>';
+      sum.className = "";
+      det.classList.add("bld-step", "bld-det");
+      content.after(det);
+      const w = form.querySelector(".bld-bar"); if (w) form.append(w);
     })();
 
     function builderExportWord() {
