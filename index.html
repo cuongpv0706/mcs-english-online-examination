@@ -4942,6 +4942,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
     function isExamAssignedToClassId(ex, classId) {
       if (ex && ex.isDraft) return false; // bản nháp: học viên chưa thấy
+      // Đề mẫu có sẵn của hệ thống: chỉ hiện khi GV/Quản trị đã giao về lớp
+      if (ex && ex.isBuiltIn && !(Array.isArray(ex.assignedClassIds) && ex.assignedClassIds.length)) return false;
       if (!Array.isArray(ex.assignedClassIds)) return true; // đề cũ: chưa cấu hình giao lớp
       return !!classId && ex.assignedClassIds.includes(classId);
     }
@@ -5636,6 +5638,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const grade = (className.match(/^\d+/) || [""])[0];
       return getAllAvailableExams().filter(ex => {
         if (Array.isArray(ex.assignedClassIds)) return ex.assignedClassIds.includes(cls.id);
+        if (ex.isBuiltIn) return false; // đề mẫu chưa giao thì không tính vào lớp nào
         const t = String(ex.targetClass || "").trim().toUpperCase().replace(/^LỚP\s*/, "");
         return t === grade || t === className;
       });
@@ -13765,7 +13768,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             <div class="ex-assign">
               <span class="font-bold">Giao về:</span> ${Array.isArray(ex.assignedClassIds)
                 ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
-                : "Tất cả học viên (chưa cấu hình)"}
+                : (ex.isBuiltIn ? "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào (đề mẫu, học viên chưa thấy)</span>" : "Tất cả học viên (chưa cấu hình)")}
               <br><span class="font-bold">Số lần làm:</span> ${examMaxAttempts(ex) ? "tối đa " + examMaxAttempts(ex) + " lần/học viên" : "không giới hạn"}
               ${(ex.openAtMs || ex.closeAtMs) ? `<br><span class="font-bold">Thời gian:</span> ${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}` : ""}
             </div>
@@ -13801,7 +13804,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const assignText = (ex) => {
         let t = Array.isArray(ex.assignedClassIds)
           ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "Chưa giao")
-          : "Tất cả HV";
+          : (ex.isBuiltIn ? "Chưa giao" : "Tất cả HV");
         return t;
       };
       const timeText = (ex) => (ex.openAtMs || ex.closeAtMs) ? `${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → đóng " + fmtAssignTime(ex.closeAtMs) : ""}` : "Không giới hạn";
