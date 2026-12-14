@@ -1,0 +1,155 @@
+rules_version = '2';
+
+// Quy tắc bảo mật Firestore cho MCS English Center (phiên bản đăng nhập an toàn).
+// CHỈ publish sau khi đã bấm "Nâng cấp tài khoản" ở Tổng quan Quản trị và thử đăng nhập một học viên.
+// Dán toàn bộ nội dung này vào: Firebase Console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Quản trị = đăng nhập Google bằng đúng email dưới đây (thêm email khác vào danh sách nếu cần)
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['phamvietcuongpvc070699@gmail.com'];
+    }
+
+    // Học viên / giáo viên đăng nhập bằng Firebase Authentication; accounts/{uid} (chỉ Quản trị ghi) cho biết họ là ai
+    function hasAcc() {
+      return signedIn() && exists(/databases/$(database)/documents/accounts/$(request.auth.uid));
+    }
+    function acc() {
+      return get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data;
+    }
+    function isTeacher() { return hasAcc() && acc().role == 'teacher'; }
+    function isStudent() { return hasAcc() && acc().role == 'student'; }
+    function isStaff()   { return isAdmin() || isTeacher(); }
+    function isMember()  { return isAdmin() || hasAcc(); }
+    // Là chính tài khoản có id này (học viên hoặc giáo viên)
+    function isSelf(id)  { return hasAcc() && acc().refId == id; }
+
+    // Người dùng thường chỉ được cập nhật thời điểm đăng nhập gần nhất
+    function onlyLastLogin() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']);
+    }
+
+    // Học viên / giáo viên tự sửa hồ sơ liên hệ và ảnh đại diện (không đụng tới họ tên, lớp, mật khẩu)
+    function onlyProfile() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['avatar', 'phone', 'email', 'address', 'schoolClass', 'parentPhone', 'profileUpdatedAt'])
+        && (!('avatar' in d) || (d.avatar is string && d.avatar.size() <= 40000))
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 20))
+        && (!('parentPhone' in d) || (d.parentPhone is string && d.parentPhone.size() <= 20))
+        && (!('email' in d) || (d.email is string && d.email.size() <= 80))
+        && (!('address' in d) || (d.address is string && d.address.size() <= 120))
+        && (!('schoolClass' in d) || (d.schoolClass is string && d.schoolClass.size() <= 40));
+    }
+
+    function validRegistration() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['parentName', 'phone', 'studentName', 'grade', 'course', 'campus', 'note', 'createdAt', 'status'])
+        && d.parentName is string && d.parentName.size() > 0 && d.parentName.size() <= 80
+        && d.phone is string && d.phone.size() >= 9 && d.phone.size() <= 20
+        && (!('note' in d) || (d.note is string && d.note.size() <= 500))
+        && d.status == 'new';
+    }
+
+    // Liên kết tài khoản đăng nhập ↔ học viên/giáo viên: chỉ Quản trị ghi; mỗi người chỉ đọc được của mình
+    match /accounts/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // Học viên: Quản trị toàn quyền; giáo viên xem được học viên; học viên chỉ xem và sửa hồ sơ của chính mình
+    match /students/{id} {
+      allow read: if isAdmin() || isTeacher() || isSelf(id);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isSelf(id) && (onlyLastLogin() || onlyProfile()));
+    }
+    // Giáo viên: chỉ Quản trị và chính giáo viên đó xem được
+    match /teachers/{id} {
+      allow read: if isAdmin() || isSelf(id);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isSelf(id) && (onlyLastLogin() || onlyProfile()));
+    }
+
+    // Mật khẩu dạng chữ (để Quản trị xem và gửi lại cho học viên): chỉ Quản trị
+    match /credentials/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Đăng ký tư vấn của phụ huynh: ai cũng gửi được, chỉ Quản trị xem / sửa / xóa
+    match /registrations/{id} {
+      allow create: if signedIn() && validRegistration();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Lớp, đề thi, thư mục đề, flashcard: tài khoản đăng nhập xem được; giáo viên / Quản trị chỉnh sửa
+    match /classes/{id} {
+      allow read: if isMember();
+      allow write: if isStaff();
+    }
+    match /exams/{id} {
+      allow read: if isMember();
+      allow write: if isStaff();
+    }
+    // Nội dung đề (câu hỏi, bài đọc, ảnh) tách riêng khỏi danh mục đề
+    match /exam_contents/{id} {
+      allow read: if isMember();
+      allow write: if isStaff();
+    }
+    match /exam_folders/{id} {
+      allow read: if isMember();
+      allow write: if isStaff();
+    }
+    match /flashcards/{id} {
+      allow read: if isMember();
+      allow write: if isStaff();
+    }
+
+    // Điểm danh: id = lớp_ngày; chỉ giáo viên / Quản trị
+    match /attendance/{id} {
+      allow read, delete: if isStaff();
+      allow create, update: if isStaff() && request.resource.data.classId is string && id == request.resource.data.classId + "_" + request.resource.data.date;
+    }
+    // Thông báo & bài tập của lớp: học viên xem; giáo viên / Quản trị đăng
+    match /posts/{id} {
+      allow read: if isMember();
+      allow delete: if isStaff();
+      allow create, update: if isStaff() && request.resource.data.classIds is list && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120 && (!('body' in request.resource.data) || request.resource.data.body.size() <= 3000);
+    }
+    // Học viên đánh dấu đã làm bài tập: id = mã bài_mã học viên
+    match /hw_done/{id} {
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == acc().refId);
+      allow delete: if isStaff();
+      allow create: if request.resource.data.hwId is string && request.resource.data.studentId is string
+        && id == request.resource.data.hwId + "_" + request.resource.data.studentId
+        && (isStaff() || (isStudent() && request.resource.data.studentId == acc().refId));
+    }
+    // Sổ điểm & nhận xét theo lớp: giáo viên / Quản trị
+    match /gradebook/{id} {
+      allow read, delete: if isStaff();
+      allow create, update: if isStaff() && request.resource.data.classId is string;
+    }
+    // Báo cáo gửi phụ huynh: phụ huynh mở được khi biết đúng đường dẫn (mã ngẫu nhiên dài), không liệt kê được
+    match /parent_reports/{token} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create, update, delete: if isStaff() && token.size() >= 16;
+    }
+
+    // Bài nộp: học viên chỉ thấy / ghi bài của chính mình; id trong dữ liệu phải trùng id tài liệu
+    match /exam_submissions/{id} {
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == acc().refId);
+      allow delete: if isStaff();
+      allow create: if request.resource.data.id == id
+        && (isStaff() || (isStudent() && request.resource.data.studentId == acc().refId));
+      allow update: if request.resource.data.id == id
+        && (isStaff() || (isStudent() && resource.data.studentId == acc().refId && request.resource.data.studentId == acc().refId));
+    }
+  }
+}

@@ -115,6 +115,15 @@ service cloud.firestore {
       allow read, delete: if isStaff();
       allow create, update: if isStaff() && request.resource.data.classId is string && id == request.resource.data.classId + "_" + request.resource.data.date;
     }
+    // Kế hoạch dạy học: chỉ Quản trị và các giáo viên được Quản trị phân quyền (nằm trong danh sách editors) mới xem / sửa được
+    match /teaching_plans/{id} {
+      allow read: if isAdmin() || (isTeacher() && (acc().refId in resource.data.editors));
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isTeacher() && (acc().refId in resource.data.editors)
+            && request.resource.data.editors == resource.data.editors
+            && request.resource.data.classId == resource.data.classId);
+    }
     // Thông báo & bài tập của lớp: học viên xem; giáo viên / Quản trị đăng
     match /posts/{id} {
       allow read: if isMember();
