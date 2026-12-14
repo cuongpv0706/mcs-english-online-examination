@@ -12550,6 +12550,104 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
 
     // ===== GIAO DIỆN TẠO ĐỀ V2: 3 bước rõ ràng, phần phụ thu gọn (chỉ sắp xếp lại, không đổi logic) =====
+    // ===== MÀN HÌNH BẮT ĐẦU "TẠO ĐỀ": chọn cách tạo trước, form soạn chỉ hiện khi cần =====
+    (function builderStartScreen() {
+      const tab = document.getElementById("teacherTabCreateExam");
+      const form = document.getElementById("createNewExamForm");
+      if (!tab || !form || document.getElementById("bldStart")) return;
+      const st = document.createElement("style");
+      st.textContent = `
+        #teacherTabCreateExam.bst-on #createNewExamForm, #teacherTabCreateExam.bst-on .bld-word, #teacherTabCreateExam.bst-on #bldModes { display: none !important; }
+        #bldStart { display: none; }
+        #teacherTabCreateExam.bst-on #bldStart { display: block; }
+        .bst-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        @media (max-width: 820px) { .bst-grid { grid-template-columns: 1fr; } }
+        .bst-card { text-align: left; border: 1px solid #E2E8F0; border-radius: 16px; background: #fff; padding: 20px; cursor: pointer; transition: border-color .15s, box-shadow .15s; font: inherit; display: flex; flex-direction: column; gap: 6px; }
+        .bst-card:hover { border-color: #0089CF; box-shadow: 0 4px 18px rgba(0,137,207,.12); }
+        .bst-card.main { border-color: #0089CF; background: #F4FAFE; }
+        .bst-card b { font-size: 15px; color: #0F172A; font-weight: 800; }
+        .bst-card span { font-size: 12.5px; color: #64748B; line-height: 1.55; }
+        .bst-card i { font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #0089CF; }
+        .bst-card svg { width: 26px; height: 26px; color: #0089CF; margin-bottom: 4px; }
+        .bst-note { margin-top: 14px; font-size: 12px; color: #64748B; }
+        .bst-note button { color: #0089CF; font-weight: 700; background: none; border: 0; cursor: pointer; padding: 0; font: inherit; font-weight: 700; text-decoration: underline; }
+        #bstBack { font-size: 12px; font-weight: 700; color: #475569; background: #fff; border: 1px solid #CBD5E1; border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+        #bstBack:hover { background: #F1F5F9; }
+        #bstPasteBox { position: fixed; inset: 0; z-index: 320; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        #bstPasteBox > div { background: #fff; border-radius: 18px; width: 100%; max-width: 760px; padding: 20px; }
+        #bstPasteBox textarea { width: 100%; height: 360px; border: 1px solid #CBD5E1; border-radius: 12px; padding: 12px; font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+      `;
+      document.head.appendChild(st);
+      const ic = {
+        word: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>',
+        paste: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4h6v3H9zM8 5.5H6a1 1 0 00-1 1V20a1 1 0 001 1h12a1 1 0 001-1V6.5a1 1 0 00-1-1h-2M9 12h6M9 16h4"/></svg>',
+        edit: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>'
+      };
+      const box = document.createElement("div");
+      box.id = "bldStart";
+      box.innerHTML = `
+        <div class="bst-grid">
+          <button type="button" class="bst-card main" id="bstWord">${ic.word}<i>Nhanh nhất</i><b>Nạp đề từ file Word</b><span>Chọn file .docx đã soạn sẵn. Web tự tách phần, bài đọc, câu hỏi và đáp án, sau đó bạn kiểm tra lại.</span></button>
+          <button type="button" class="bst-card" id="bstPaste">${ic.paste}<i>Có sẵn nội dung</i><b>Dán nội dung đề</b><span>Dán cả đề đã copy từ Word, PDF hoặc trang web vào một ô, web sẽ tách câu hỏi giống như file Word.</span></button>
+          <button type="button" class="bst-card" id="bstManual">${ic.edit}<i>Từng câu</i><b>Soạn trực tiếp trên web</b><span>Tự chọn dạng bài và nhập từng câu hỏi cho các dạng phổ thông và IELTS.</span></button>
+        </div>
+        <p class="bst-note">Chưa biết soạn file Word thế nào? <button type="button" id="bstTpl">Tải file Word mẫu</button> (có đủ các dạng câu hỏi, đánh dấu đáp án bằng tô vàng hoặc bảng ĐÁP ÁN cuối đề).</p>`;
+      form.parentNode.insertBefore(box, form);
+
+      let started = false;
+      const editing = () => { try { return !!editingCustomExamId; } catch (_) { return false; } };
+      const sync = () => {
+        const on = !started && !editing();
+        tab.classList.toggle("bst-on", on);
+        const back = document.getElementById("bstBack"); if (back) back.style.display = on || editing() ? "none" : "";
+      };
+      window.__bldLeaveStart = () => { started = true; sync(); };
+
+      // nút "Chọn lại cách tạo" cạnh nút Hủy chỉnh sửa
+      const cancel = document.getElementById("cancelEditExamBtn");
+      if (cancel && cancel.parentNode) {
+        const back = document.createElement("button"); back.type = "button"; back.id = "bstBack"; back.textContent = "Chọn lại cách tạo đề";
+        cancel.parentNode.insertBefore(back, cancel);
+        back.addEventListener("click", () => {
+          let n = 0; try { n = editingMultiSections.reduce((a, s) => a + (s.questions || []).length, 0); } catch (_) {}
+          if (n > 0 && !confirm("Đề đang soạn sẽ bị xóa. Bạn muốn chọn lại cách tạo đề?")) return;
+          resetExamBuilderForm();
+        });
+      }
+
+      document.getElementById("bstWord").addEventListener("click", () => document.getElementById("wordExamFileInput").click());
+      document.getElementById("bstManual").addEventListener("click", () => { started = true; sync(); if (window.__bldMode) window.__bldMode("build"); });
+      document.getElementById("bstTpl").addEventListener("click", () => document.getElementById("downloadWordTemplateBtn").click());
+      document.getElementById("bstPaste").addEventListener("click", () => {
+        document.getElementById("bstPasteBox")?.remove();
+        const m = document.createElement("div"); m.id = "bstPasteBox";
+        m.innerHTML = `<div><h3 style="margin:0 0 4px;font-weight:800;font-size:17px;color:#0F172A">Dán nội dung đề</h3>
+          <p style="margin:0 0 10px;font-size:12.5px;color:#64748B;line-height:1.55">Dán toàn bộ đề (bài đọc, câu hỏi 1., 2.…, phương án A. B. C. D., bảng ĐÁP ÁN ở cuối nếu có). Đáp án có thể ghi dạng "Đáp án: B" dưới mỗi câu hoặc gom ở cuối đề.</p>
+          <textarea id="bstPasteTa" placeholder="Dán nội dung đề vào đây"></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" id="bstPasteCancel" class="bld-btn">Hủy</button><button type="button" id="bstPasteGo" class="bld-btn navy">Tách đề</button></div></div>`;
+        document.body.appendChild(m);
+        m.addEventListener("click", (e) => { if (e.target === m) m.remove(); });
+        document.getElementById("bstPasteCancel").onclick = () => m.remove();
+        document.getElementById("bstPasteGo").onclick = () => {
+          const t = document.getElementById("bstPasteTa").value;
+          if (!t.trim()) { showToast("Hãy dán nội dung đề vào ô trước."); return; }
+          let parsed = null; try { parsed = parsePlainTextFallback(t); } catch (e) { console.error(e); }
+          if (!parsed || !parsed.sections || !parsed.totalQuestions) { showToast("Không tìm thấy câu hỏi nào. Mỗi câu cần bắt đầu bằng số (1., 2.…) hoặc \"Question 1.\", kèm các phương án A. B. C. D."); return; }
+          m.remove();
+          applyImportedExam(parsed, "Đề dán từ văn bản", null);
+        };
+        setTimeout(() => document.getElementById("bstPasteTa")?.focus(), 30);
+      });
+
+      // đồng bộ với các thao tác Làm mới / Sửa đề có sẵn
+      const _reset = window.resetExamBuilderForm || resetExamBuilderForm;
+      resetExamBuilderForm = function () { const r = _reset.apply(this, arguments); started = false; sync(); return r; };
+      const _mode = setExamBuilderEditingMode;
+      setExamBuilderEditingMode = function (id) { const r = _mode.apply(this, arguments); if (id) started = true; sync(); return r; };
+      new MutationObserver(sync).observe(tab, { attributes: true, attributeFilter: ["class"] });
+      sync();
+    })();
+
     (function polishBuilderV2() {
       const form = document.getElementById("createNewExamForm");
       const $ = (id) => document.getElementById(id);
@@ -13443,6 +13541,30 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       box.addEventListener("click", (ev) => { if (ev.target === box) box.remove(); });
       document.body.appendChild(box);
     }
+    function applyImportedExam(parsed, srcName, labelEl) {
+        const cleanBaseName = srcName.replace(/\.[^/.]+$/, "");
+        document.getElementById("newExamTitle").value = parsed.title || cleanBaseName;
+        document.getElementById("newExamDuration").value = parsed.duration || 50;
+        document.getElementById("newExamSubtitle").value =
+          parsed.subtitle || `Nhập từ file ${srcName} (${parsed.totalQuestions} câu • ${parsed.sections.length} phần)`;
+
+        ensureBuilderStaticControls();
+        editingMultiSections = parsed.sections;
+        editingActiveSecIdx = 0;
+        loadSectionIntoBuilder(0);
+
+        if (window.__bldMode) window.__bldMode("build");
+        try { window.__bldLeaveStart && window.__bldLeaveStart(); } catch (_) {}
+        try { showImportSummary(parsed, srcName); } catch (_) {}
+        if (labelEl) {
+          labelEl.textContent = `✓ Đã nhập: ${srcName} (${parsed.totalQuestions} câu • ${parsed.sections.length} phần)`;
+        }
+        if (parsed.missingAnswers > 0) {
+          showToast(`Đã nhập ${parsed.totalQuestions} câu (${parsed.sections.length} phần). Có ${parsed.missingAnswers} câu CHƯA có đáp án (file chưa bôi vàng): hãy chọn đáp án đúng cho từng câu trước khi Lưu & Xuất bản.`);
+        } else showToast(
+          `Đã nhập thành công ${parsed.totalQuestions} câu hỏi (${parsed.sections.length} phần) từ "${srcName}"! Hãy kiểm tra và nhấn Lưu & Xuất bản.`
+        );
+    }
     document.getElementById("wordExamFileInput").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -13487,27 +13609,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           return;
         }
 
-        const cleanBaseName = file.name.replace(/\.[^/.]+$/, "");
-        document.getElementById("newExamTitle").value = parsed.title || cleanBaseName;
-        document.getElementById("newExamDuration").value = parsed.duration || 50;
-        document.getElementById("newExamSubtitle").value =
-          parsed.subtitle || `Nhập từ file ${file.name} (${parsed.totalQuestions} câu • ${parsed.sections.length} phần)`;
-
-        ensureBuilderStaticControls();
-        editingMultiSections = parsed.sections;
-        editingActiveSecIdx = 0;
-        loadSectionIntoBuilder(0);
-
-        if (window.__bldMode) window.__bldMode("build");
-        try { showImportSummary(parsed, file.name); } catch (_) {}
-        if (labelEl) {
-          labelEl.textContent = `✓ Đã nhập: ${file.name} (${parsed.totalQuestions} câu • ${parsed.sections.length} phần)`;
-        }
-        if (parsed.missingAnswers > 0) {
-          showToast(`Đã nhập ${parsed.totalQuestions} câu (${parsed.sections.length} phần). Có ${parsed.missingAnswers} câu CHƯA có đáp án (file chưa bôi vàng): hãy chọn đáp án đúng cho từng câu trước khi Lưu & Xuất bản.`);
-        } else showToast(
-          `Đã nhập thành công ${parsed.totalQuestions} câu hỏi (${parsed.sections.length} phần) từ "${file.name}"! Hãy kiểm tra và nhấn Lưu & Xuất bản.`
-        );
+        applyImportedExam(parsed, file.name, labelEl);
       } catch (err) {
         console.error("Lỗi đọc file Word:", err);
         showToast("Không thể đọc tệp này. Vui lòng đảm bảo tệp có định dạng .docx hợp lệ.");
