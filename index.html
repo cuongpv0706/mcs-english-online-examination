@@ -586,7 +586,7 @@
                 <a class="hm-cta blue" href="https://zalo.me/0985913365" target="_blank" rel="noopener" style="text-decoration:none">Chat Zalo</a>
               </div>
             </form>
-            <div id="regDone" style="display:none;text-align:center;padding:18px"><div style="font-size:34px">✅</div><h3 class="hm-h2">Đã gửi đăng ký!</h3><p class="hm-sub">Cảm ơn Quý Phụ huynh. Trung tâm sẽ liên hệ trong thời gian sớm nhất.</p><button type="button" class="hm-cta blue" id="regAgainBtn">Gửi đăng ký khác</button></div>
+            <div id="regDone" style="display:none;text-align:center;padding:18px"><div style="margin-bottom:6px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></div><h3 class="hm-h2">Đã gửi đăng ký!</h3><p class="hm-sub">Cảm ơn Quý Phụ huynh. Trung tâm sẽ liên hệ trong thời gian sớm nhất.</p><button type="button" class="hm-cta blue" id="regAgainBtn">Gửi đăng ký khác</button></div>
           </div>
         </div>
       </div>
@@ -870,7 +870,7 @@
               </button>
               <button type="button" onclick="revealAllTeachAnswers()" title="Hiện đáp án và lời giải của tất cả các câu trong phần này" class="px-3 py-1.5 rounded-lg bg-white border-2 border-[#0B3C66] text-[#0B3C66] hover:bg-[#0B3C66] hover:text-white text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer">Hiện tất cả đáp án</button>
               <button id="teachWhiteboardBtn" type="button" title="Bật/tắt bảng trắng để ghi chú, giảng bài" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer">
-                🖍 Bảng trắng
+                Bảng trắng
               </button>
             </div>
             <button id="clearQuestionHighlightsBtn" type="button" title="Xóa các từ đã Highlight và Note ở phần câu hỏi" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 whitespace-nowrap transition cursor-pointer">
@@ -1952,7 +1952,7 @@
           <form id="createNewExamForm" class="space-y-4">
             <!-- THÔNG TIN CHUNG CỦA ĐỀ (có thể thu gọn) -->
             <details id="builderInfoDetails" open class="rounded-2xl border border-slate-200 bg-white">
-              <summary class="px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 cursor-pointer select-none">📋 Thông tin chung của đề (tên đề, lớp, thư mục, giao đề, số lần làm) <span class="font-medium normal-case text-slate-500 hidden sm:inline">— bấm để thu gọn / mở rộng</span></summary>
+              <summary class="px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 cursor-pointer select-none">Thông tin chung của đề (tên đề, lớp, thư mục, giao đề, số lần làm) <span class="font-medium normal-case text-slate-500 hidden sm:inline">— bấm để thu gọn / mở rộng</span></summary>
               <div id="builderInfoGrid" class="p-4 pt-1">
                 <div class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1998,7 +1998,7 @@
               <label class="block text-xs font-extrabold text-amber-900 uppercase">Thêm vào</label>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="newExamFolder" class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-xs sm:text-sm font-bold text-slate-800"></select>
-                <button type="button" id="builderNewFolderBtn" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer whitespace-nowrap">📁 Thư mục mới</button>
+                <button type="button" id="builderNewFolderBtn" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer whitespace-nowrap">Thư mục mới</button>
               </div>
               <div id="builderNewFolderRow" class="hidden flex items-center gap-2">
                 <input type="text" id="builderNewFolderName" maxlength="60" placeholder="Tên thư mục mới (vd: Ôn thi vào 10)" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm">
@@ -2050,7 +2050,7 @@
                 <span class="text-[11px] font-extrabold text-[#0089CF] uppercase">Các phần của đề thi (tổng <span id="builderTotalCount">0</span> câu) — mỗi phần là 1 bài đọc / 1 nhóm câu hỏi</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" id="addBuilderSectionBtn" class="px-3 py-1.5 rounded-xl bg-[#0089CF] hover:bg-[#006EAB] text-white font-bold text-xs cursor-pointer">+ Thêm phần</button>
-                  <button type="button" id="removeBuilderSectionBtn" class="hidden px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#F0424C] font-bold text-xs cursor-pointer">🗑 Xóa phần này</button>
+                  <button type="button" id="removeBuilderSectionBtn" class="hidden px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#F0424C] font-bold text-xs cursor-pointer">Xóa phần này</button>
                 </div>
               </div>
               <div id="builderSectionTabs" class="flex flex-wrap gap-1.5"></div>
@@ -2072,7 +2072,7 @@
             </div>
 
             <div>
-              <div class="flex items-center justify-between gap-2 mb-1"><label class="block text-xs font-bold text-slate-700">Yêu cầu đề bài (Instruction)</label><button type="button" id="builderInstrRefreshBtn" class="text-[11px] font-bold text-[#0089CF] hover:underline" title="Sửa “from X to Y” cho đúng số thứ tự câu của phần này">↻ Cập nhật số câu</button></div>
+              <div class="flex items-center justify-between gap-2 mb-1"><label class="block text-xs font-bold text-slate-700">Yêu cầu đề bài (Instruction)</label><button type="button" id="builderInstrRefreshBtn" class="text-[11px] font-bold text-[#0089CF] hover:underline" title="Sửa “from X to Y” cho đúng số thứ tự câu của phần này">Cập nhật số câu</button></div>
               <input type="text" id="newExamInstruction" value="Read the following passage and mark the letter A, B, C or D on your answer sheet to indicate the correct answer to each of the questions." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-xs sm:text-sm italic">
             </div>
             </div>
@@ -2081,12 +2081,12 @@
             <div id="builderSplit" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
               <section class="builder-pane rounded-2xl border-2 border-blue-200 bg-white overflow-hidden">
                 <div class="px-4 py-2.5 bg-blue-50 border-b border-blue-200 flex items-center justify-between gap-2">
-                  <span class="text-xs font-extrabold uppercase tracking-wide text-[#0089CF]">📖 Đề bài / Ngữ liệu đọc</span>
+                  <span class="text-xs font-extrabold uppercase tracking-wide text-[#0089CF]">Đề bài / Ngữ liệu đọc</span>
                   <span class="text-[11px] font-semibold text-slate-500 hidden sm:inline">Khung bên trái — học viên đọc ở đây</span>
                 </div>
                 <div class="builder-pane-body p-4 space-y-3">
                   <div class="p-3 rounded-xl bg-violet-50 border border-violet-200 space-y-1.5" style="background:#F5F3FF;border-color:#DDD6FE">
-                    <label for="builderSectionAudio" class="block text-xs font-extrabold" style="color:#5B21B6">🎧 File nghe của phần này (Listening – không bắt buộc)</label>
+                    <label for="builderSectionAudio" class="block text-xs font-extrabold" style="color:#5B21B6">File nghe của phần này (Listening – không bắt buộc)</label>
                     <input type="text" id="builderSectionAudio" placeholder="Dán link Google Drive hoặc link file .mp3 (vd: audio/unit1.mp3)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm">
                     <p class="text-[11px] text-slate-600 leading-relaxed"><b>Google Drive:</b> chia sẻ "Bất kỳ ai có đường liên kết" rồi dán link. <b>File MP3:</b> tải lên thư mục <code>audio</code> của kho GitHub rồi gõ <code>audio/tên-file.mp3</code> — dạng này giới hạn được số lần nghe khi Thi thật.</p>
                     <div id="builderAudioPreview"></div>
@@ -2113,7 +2113,7 @@
 
               <section class="builder-pane rounded-2xl border-2 border-emerald-200 bg-white overflow-hidden">
                 <div class="px-4 py-2.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2">
-                  <h4 class="text-xs font-extrabold uppercase tracking-wide text-emerald-800">✍ Câu hỏi của phần này (<span id="builderQuestionCount">0</span> câu)</h4>
+                  <h4 class="text-xs font-extrabold uppercase tracking-wide text-emerald-800">Câu hỏi của phần này (<span id="builderQuestionCount">0</span> câu)</h4>
                   <div class="flex items-center gap-1.5">
                     <select id="addQuestionTypeSelect" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer"></select>
                     <button type="button" id="addBuilderQuestionBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer">+ Thêm câu hỏi</button>
@@ -2147,7 +2147,7 @@
               <span class="st" id="bldStatus">Soạn xong bấm Kiểm tra lỗi trước khi xuất bản.</span>
               <button type="button" id="resetBuilderBtn" class="bld-btn">Làm mới</button>
               <button type="button" class="bld-btn" data-bld-action="check">Kiểm tra lỗi</button>
-              <button type="button" class="bld-btn" data-bld-action="preview">👁 Xem trước</button>
+              <button type="button" class="bld-btn" data-bld-action="preview">Xem trước</button>
               <button type="button" class="bld-btn navy" data-bld-action="draft">Lưu nháp</button>
               <button type="submit" id="saveExamSubmitBtn" class="bld-btn red">Xuất bản</button>
             </div>
@@ -2198,7 +2198,7 @@
       <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
         <div class="pb-3 border-b border-slate-200">
           <h3 class="font-extrabold text-base text-slate-900">Flashcard từ vựng</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Các từ/cụm từ thêm bằng nút <b>＋ Thêm vào Flashcard</b> khi bôi chữ trong chế độ <b>Giảng dạy</b>. Chọn các từ cần giao về nhà rồi bấm <b>Xuất Excel</b>. Bạn có thể sửa trực tiếp phiên âm, từ loại và nghĩa trong bảng, hoặc bấm <b>🎴 Học thẻ</b> để ôn từ bằng thẻ lật có phát âm.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Các từ/cụm từ thêm bằng nút <b>＋ Thêm vào Flashcard</b> khi bôi chữ trong chế độ <b>Giảng dạy</b>. Chọn các từ cần giao về nhà rồi bấm <b>Xuất Excel</b>. Bạn có thể sửa trực tiếp phiên âm, từ loại và nghĩa trong bảng, hoặc bấm <b>Học thẻ</b> để ôn từ bằng thẻ lật có phát âm.</p>
         </div>
         <style>
           .fc-scene{perspective:1200px}
@@ -2213,8 +2213,8 @@
         </style>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
-            <button type="button" id="fcViewListBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">📋 Danh sách</button>
-            <button type="button" id="fcViewStudyBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">🎴 Học thẻ</button>
+            <button type="button" id="fcViewListBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">Danh sách</button>
+            <button type="button" id="fcViewStudyBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">Học thẻ</button>
           </div>
           <select id="fcExamFilter" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer max-w-full"></select>
         </div>
@@ -2243,8 +2243,8 @@
             <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
               <button type="button" id="fcDirBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer"></button>
               <label class="flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="fcAutoSpeak" class="w-4 h-4 cursor-pointer"> Tự đọc</label>
-              <button type="button" id="fcShuffleBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">🔀 Xáo trộn</button>
-              <button type="button" id="fcRestartBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">↺ Học lại từ đầu</button>
+              <button type="button" id="fcShuffleBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">Xáo trộn</button>
+              <button type="button" id="fcRestartBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">Học lại từ đầu</button>
             </div>
           </div>
           <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div id="fcProgressBar" class="h-full bg-[#0089CF] transition-all" style="width:0%"></div></div>
@@ -2442,7 +2442,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px">
           <h3 style="font-size:20px;color:#0B3C66;margin:0">Hạn mức miễn phí của hệ thống</h3>
           <span id="qtBadge" class="qt-badge ok">Chưa cập nhật</span>
-          <button type="button" id="stgCalcBtn" class="stg-btn" style="margin-left:auto">↻ Cập nhật</button>
+          <button type="button" id="stgCalcBtn" class="stg-btn" style="margin-left:auto">Cập nhật</button>
         </div>
         <p class="sub" style="margin:10px 0 6px">Số liệu đếm trực tiếp từ dữ liệu Firebase (gói Spark miễn phí). Hạn mức đọc/ghi làm mới lúc <b>15:00</b> hằng ngày (giờ Việt Nam; mùa hè ở Mỹ là 14:00). Vượt hạn mức thì đăng nhập, mở đề, nộp bài sẽ lỗi tới lần làm mới tiếp theo.</p>
         <div id="qtRows">
@@ -2487,7 +2487,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               <option value="">Tất cả trạng thái</option><option value="due">Cần gọi lại</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="trial">Hẹn test / học thử</option><option value="enrolled">Đã xếp lớp</option><option value="closed">Không tiếp tục</option>
             </select>
             <input id="regSearch" type="search" placeholder="Tìm tên / SĐT..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-            <button type="button" id="regExportBtn" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white cursor-pointer">⬇ Xuất Excel</button>
+            <button type="button" id="regExportBtn" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white cursor-pointer">Xuất Excel</button>
             <button type="button" id="regAddBtn" class="px-3 py-2 rounded-xl bg-[#0B3C66] text-white text-xs font-bold cursor-pointer">+ Thêm liên hệ</button>
           </div>
         </div>
@@ -2633,7 +2633,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu</label>
           <div class="flex gap-2">
             <input type="text" id="editAccountPasswordInput" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-mono">
-            <button type="button" id="regenEditPasswordBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] whitespace-nowrap cursor-pointer" title="Tạo lại mật khẩu tự động theo họ tên &amp; ngày sinh hiện tại">↻ Tạo lại</button>
+            <button type="button" id="regenEditPasswordBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] whitespace-nowrap cursor-pointer" title="Tạo lại mật khẩu tự động theo họ tên &amp; ngày sinh hiện tại">Tạo lại</button>
           </div>
         </div>
         <div id="editAccountClassesBox" class="hidden">
@@ -2978,7 +2978,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // Pages...). Vào https://console.firebase.google.com -> tạo project -> Build >
     // Firestore Database (tạo ở chế độ production) -> Project settings > General >
     // "Your apps" > Web app, rồi dán object cấu hình vào bên dưới.
-    // ⚠️ Đừng quên vào Firestore > Rules để giới hạn quyền đọc/ghi phù hợp (xem gợi ý
+    // Đừng quên vào Firestore > Rules để giới hạn quyền đọc/ghi phù hợp (xem gợi ý
     // ở cuối tin nhắn bàn giao), vì mặc định ai có link cũng gọi được các hàm này.
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN_l-DrhVxNrBsCpGKnTvoyLNQAIfIegg",
@@ -3814,17 +3814,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const btn = '<button type="button" onclick="window.retrySubmitNow()" style="margin-left:8px;margin-top:4px;padding:4px 12px;border-radius:8px;background:#fff;color:#F0424C;font-weight:800;font-size:12px;cursor:pointer;border:0;">Gửi lại ngay</button>';
       if (state === "sending") {
         box.style.background = "rgba(255,255,255,0.18)"; box.style.border = "1px solid rgba(255,255,255,0.35)";
-        box.innerHTML = "⏳ Đang gửi bài làm lên hệ thống…";
+        box.innerHTML = "Đang gửi bài làm lên hệ thống…";
       } else if (state === "ok") {
         box.style.background = "#059669"; box.style.border = "1px solid #6ee7b7";
         box.innerHTML = "✓ Đã lưu bài làm lên hệ thống. Giáo viên đã nhận được kết quả.";
       } else if (state === "pending") {
         box.style.background = "#F0424C"; box.style.border = "1px solid #fca5a5";
-        box.innerHTML = "⚠ Chưa gửi được bài lên hệ thống (" + reason + "). Bài làm đã được <b>lưu tạm trên máy này</b> và sẽ tự động gửi lại khi kết nối được. "
+        box.innerHTML = "Chưa gửi được bài lên hệ thống (" + reason + "). Bài làm đã được <b>lưu tạm trên máy này</b> và sẽ tự động gửi lại khi kết nối được. "
           + "Em đừng xóa dữ liệu trình duyệt, hãy báo giáo viên và mở lại trang này trên chính máy này sau." + btn;
       } else {
         box.style.background = "#F0424C"; box.style.border = "1px solid #fca5a5";
-        box.innerHTML = "⚠ Không gửi được bài (" + reason + ") và không lưu tạm được trên máy này. "
+        box.innerHTML = "Không gửi được bài (" + reason + ") và không lưu tạm được trên máy này. "
           + "Em hãy <b>chụp màn hình phiếu điểm này</b> và báo giáo viên ngay." + btn;
       }
     }
@@ -4794,7 +4794,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     // Nhãn dùng trong màn hình quản lý đề: thêm dấu hiệu đề do Quản lý ra
     function manageExamBadge(ex) {
-      return formatExamPurposeBadge(ex) + (ex && ex.authorRole === "admin" ? " • 🛡 Đề của Quản trị" : "") + (ex && ex.isDraft ? " • 📝 BẢN NHÁP – học viên chưa thấy" : "");
+      return formatExamPurposeBadge(ex) + (ex && ex.authorRole === "admin" ? " • Đề của Quản trị" : "") + (ex && ex.isDraft ? " • BẢN NHÁP – học viên chưa thấy" : "");
     }
     function canModifyExam(ex) {
       return !(ex && ex.authorRole === "admin") || isAdminLoggedIn();
@@ -5472,7 +5472,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
     function acctPwCell(pw) {
       if (!pw) return `<span class="acct-muted">—</span>`;
-      return `<div class="acct-pw"><code data-pw="${escHtml(pw)}" data-shown="0">••••••••</code><button type="button" class="acct-eye" onclick="toggleAcctPw(this)" title="Hiện / ẩn mật khẩu" aria-label="Hiện / ẩn mật khẩu">👁</button></div>`;
+      return `<div class="acct-pw"><code data-pw="${escHtml(pw)}" data-shown="0">••••••••</code><button type="button" class="acct-eye" onclick="toggleAcctPw(this)" title="Hiện / ẩn mật khẩu" aria-label="Hiện / ẩn mật khẩu">Hiện</button></div>`;
     }
     window.toggleAcctPw = function(btn) {
       const code = btn.previousElementSibling;
@@ -5480,7 +5480,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const shown = code.dataset.shown === "1";
       code.textContent = shown ? "••••••••" : code.dataset.pw;
       code.dataset.shown = shown ? "0" : "1";
-      btn.textContent = shown ? "👁" : "🙈";
+      btn.textContent = shown ? "Hiện" : "Ẩn";
     };
     const ACCT_SVG_EDIT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
     const ACCT_SVG_COPY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -5602,7 +5602,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             <span class="acct-chev">▼</span>
           </button>
           <div class="acct-body">
-            ${cls._none ? `<div class="acct-muted" style="padding:8px 12px">Bấm biểu tượng ✎ ở từng em để chọn lớp và ngày bắt đầu học.</div>` : ""}
+            ${cls._none ? `<div class="acct-muted" style="padding:8px 12px">Bấm nút chỉnh sửa (hình cây bút) ở từng em để chọn lớp và ngày bắt đầu học.</div>` : ""}
             ${students.length === 0
               ? `<div class="acct-empty">Không có học viên nào phù hợp trong lớp này.</div>`
               : cls._none && false ? ""
@@ -6007,7 +6007,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (btn) { btn.disabled = true; btn.textContent = "Đang cập nhật…"; }
       const ready = await waitFirebaseReady(8000);
       if (!ready || typeof window.collectStorageStats !== "function") {
-        if (btn) { btn.disabled = false; btn.textContent = "↻ Cập nhật"; }
+        if (btn) { btn.disabled = false; btn.textContent = "Cập nhật"; }
         if (force) showToast("Chưa kết nối được hệ thống dữ liệu.", "error");
         return;
       }
@@ -6017,7 +6017,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         try { sessionStorage.setItem(QT_KEY, JSON.stringify({ st, at })); } catch (e) {}
         qtPaint(st, at);
       } catch (err) { console.warn(err); showToast("Không cập nhật được số liệu.", "error"); }
-      finally { if (btn) { btn.disabled = false; btn.textContent = "↻ Cập nhật"; } }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "Cập nhật"; } }
     }
     document.getElementById("stgCalcBtn")?.addEventListener("click", () => qtRefresh(true));
 
@@ -6448,12 +6448,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           ${edit ? `<div class="att-actions" style="justify-content:flex-start;flex-wrap:wrap;margin:12px 0">
             <button type="button" class="att-btn" data-pl-act="add">+ Thêm bài</button>
             <button type="button" class="att-btn" data-pl-act="bulk">${P.bulk ? "Ẩn ô nhập nhiều bài" : "Dán nhiều bài (từ Excel/Word)"}</button>
-            <label class="att-btn" style="cursor:pointer">⬆ Nhập từ Excel<input type="file" id="plImportFile" accept=".xlsx,.xls,.csv" hidden></label>
-            <button type="button" class="att-btn" data-pl-act="export">⬇ Xuất Excel (để in, ký)</button>
+            <label class="att-btn" style="cursor:pointer">Nhập từ Excel<input type="file" id="plImportFile" accept=".xlsx,.xls,.csv" hidden></label>
+            <button type="button" class="att-btn" data-pl-act="export">Xuất Excel (để in, ký)</button>
             <button type="button" class="att-btn" data-pl-act="template">Tải file mẫu</button>
             <button type="button" class="att-btn pri" data-pl-act="save" ${P.busy ? "disabled" : ""}>${P.busy ? "Đang lưu…" : P.dirty ? "Lưu kế hoạch ●" : "Lưu kế hoạch"}</button></div>
             ${P.bulk ? `<div class="att-card" style="margin-bottom:12px"><textarea id="plBulk" rows="6" style="width:100%" placeholder="Mỗi dòng một bài. Dán từ Excel theo thứ tự cột: Tuần, Tên chủ đề, Tên bài dạy, Tiết, Yêu cầu cần đạt, Đồ dùng dạy học, Ghi chú. Nếu chỉ gõ tên bài thì mỗi dòng là một bài."></textarea><div class="att-actions"><button type="button" class="att-btn pri" data-pl-act="bulkAdd">Thêm vào kế hoạch</button></div></div>` : ""}`
-            : `<div class="att-actions" style="justify-content:flex-start;margin:10px 0"><span class="att-sub" style="margin:0;align-self:center">Bạn chỉ được xem kế hoạch này.</span><button type="button" class="att-btn" data-pl-act="export">⬇ Xuất Excel (để in, ký)</button></div>`}
+            : `<div class="att-actions" style="justify-content:flex-start;margin:10px 0"><span class="att-sub" style="margin:0;align-self:center">Bạn chỉ được xem kế hoạch này.</span><button type="button" class="att-btn" data-pl-act="export">Xuất Excel (để in, ký)</button></div>`}
           ${items.length ? `<div class="pl-scroll"><table class="pl-table pl-edit"><thead><tr><th>STT</th><th>Tuần</th><th>Tên chủ đề</th><th>Tên bài dạy</th><th>Tiết</th><th>Yêu cầu cần đạt</th><th>Đồ dùng dạy học</th><th>Ghi chú</th><th>Trạng thái</th><th></th></tr></thead><tbody>${items.map((it, k) => itemRow(it, k, edit, items.length)).join("")}</tbody></table></div>` : `<div class="att-empty">Chưa có bài dạy nào trong kế hoạch.</div>`}
           ${admin ? `<div class="att-actions" style="justify-content:flex-start;margin-top:18px"><button type="button" class="att-btn" data-pl-act="delete" style="color:#B91C1C">Xóa kế hoạch của lớp này</button></div>` : ""}`;
       }
@@ -6702,9 +6702,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       function viewReport() {
         const ss = monthSessions(), list = reportList(ss);
         const head = `<div class="att-actions" style="margin:0 0 12px;justify-content:flex-start;flex-wrap:wrap">
-          <button type="button" class="att-btn" data-att-act="export">⬇ Xuất Excel</button>
-          <button type="button" class="att-btn" data-att-act="template">⬇ Tải mẫu Excel</button>
-          <label class="att-btn" style="cursor:pointer">⬆ Nhập từ Excel<input type="file" id="attImportFile" accept=".xlsx,.xls,.csv" hidden></label>
+          <button type="button" class="att-btn" data-att-act="export">Xuất Excel</button>
+          <button type="button" class="att-btn" data-att-act="template">Tải mẫu Excel</button>
+          <label class="att-btn" style="cursor:pointer">Nhập từ Excel<input type="file" id="attImportFile" accept=".xlsx,.xls,.csv" hidden></label>
           <span class="att-sub" style="margin-left:4px">Ký hiệu trong Excel: C = có mặt, M = muộn, P = có phép, V = vắng.</span></div>`;
         if (!list.length) return head + `<div class="att-empty">Lớp này chưa có học viên.</div>`;
         if (!ss.length) return head + `<div class="att-empty">Tháng ${S.month.slice(5)}/${S.month.slice(0, 4)} chưa có buổi nào được điểm danh. Chọn tab “Điểm danh” để bắt đầu, hoặc nhập từ Excel.</div>`;
@@ -6752,9 +6752,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (has && !S.schedEdit) {
           const fd = (v) => (v ? dmy(v) : "—");
           return `<div class="att-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h4 style="margin:0 0 8px">Lịch học – Lớp ${escHtml(c.className)}</h4>
-            ${slotsOf(c).map((x) => `<div style="font-size:13px;color:#334155;margin:3px 0">🕒 <b>${escHtml(slotText(x))}</b></div>`).join("")}
+            ${slotsOf(c).map((x) => `<div style="font-size:13px;color:#334155;margin:3px 0"><b>${escHtml(slotText(x))}</b></div>`).join("")}
             <div class="att-sub" style="margin:8px 0 0">Khai giảng: <b>${fd(sc.startDate)}</b> · Kết thúc: <b>${fd(sc.endDate)}</b> · Giáo viên: <b>${escHtml(sc.teacher || c.ownerTeacherName || "—")}</b></div></div>
-            <button type="button" class="att-btn" data-att-act="editSched">✎ Chỉnh sửa lịch học</button></div></div>${week}`;
+            <button type="button" class="att-btn" data-att-act="editSched">Chỉnh sửa lịch học</button></div></div>${week}`;
         }
         return `<div class="att-card"><h4>Lịch học – Lớp ${escHtml(c.className)}</h4>
           <div id="attSlots">${slotHtml}</div>
@@ -6809,7 +6809,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const marked = rows.filter((r) => r.rec).length;
         return `<div class="att-card" style="background:#fff"><p class="att-sub" style="margin:0 0 10px">Mỗi buổi đã điểm danh là một dòng của sổ. <b>Sĩ số, vắng có phép, vắng không phép</b> tự lấy từ điểm danh; thầy cô chỉ cần ghi tiết học, tên bài và nhận xét.${plan ? "" : " Lớp này chưa có Kế hoạch dạy học nên tên bài nhập tay."}${plan && !can ? " Bạn chỉ xem được KHDH, không được cập nhật tiến độ." : ""}</p>
           ${rows.length ? `<div class="pl-scroll"><table class="pl-table lg-table"><thead><tr><th>Ngày</th><th>Ca / giờ</th><th>Tiết PPCT</th><th>Tên bài &amp; nội dung</th><th>Sĩ số</th><th title="Có phép / Không phép / Muộn">Vắng CP / KP / Muộn</th><th>Xếp loại</th><th>Nhận xét</th></tr></thead><tbody>${body}</tbody></table></div>` : `<div class="att-empty">Tháng ${S.month.slice(5)}/${S.month.slice(0, 4)} chưa có buổi học nào${slotsOf(c).length ? "" : " (lớp chưa đặt lịch học)"}.</div>`}
-          <div class="att-actions"><span class="att-sub" style="margin:0;align-self:center">${marked} buổi đã điểm danh</span><button type="button" class="att-btn" data-att-act="logPrint" ${marked ? "" : "disabled"}>🖨 In sổ đầu bài tháng</button><button type="button" class="att-btn pri" data-att-act="logSave" ${marked && !S.busy ? "" : "disabled"}>Lưu sổ đầu bài${LG.dirty ? " ●" : ""}</button></div></div>`;
+          <div class="att-actions"><span class="att-sub" style="margin:0;align-self:center">${marked} buổi đã điểm danh</span><button type="button" class="att-btn" data-att-act="logPrint" ${marked ? "" : "disabled"}>In sổ đầu bài tháng</button><button type="button" class="att-btn pri" data-att-act="logSave" ${marked && !S.busy ? "" : "disabled"}>Lưu sổ đầu bài${LG.dirty ? " ●" : ""}</button></div></div>`;
       }
       const esc = escHtml;
       async function saveLog() {
@@ -6841,7 +6841,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }).join("");
         let ov = document.getElementById("sdbPrint"); if (ov) ov.remove();
         ov = document.createElement("div"); ov.id = "sdbPrint";
-        ov.innerHTML = `<div class="sdb-bar"><button type="button" class="att-btn pri" data-sdb="print">🖨 In / Lưu PDF</button><button type="button" class="att-btn" data-sdb="close">Đóng</button><span>Khổ A4 ngang. Trong hộp thoại in, tắt “Đầu trang và chân trang” cho đẹp hơn.</span></div>
+        ov.innerHTML = `<div class="sdb-bar"><button type="button" class="att-btn pri" data-sdb="print">In / Lưu PDF</button><button type="button" class="att-btn" data-sdb="close">Đóng</button><span>Khổ A4 ngang. Trong hộp thoại in, tắt “Đầu trang và chân trang” cho đẹp hơn.</span></div>
           <div class="sdb-sheet"><div class="sdb-h"><div><b>TRUNG TÂM TIẾNG ANH MCE</b><br>Trường THCS &amp; THPT Marie Curie Hải Dương</div><div style="text-align:center"><b style="font-size:20px">SỔ ĐẦU BÀI</b><br>Tháng ${m}/${y}</div><div style="text-align:right">Lớp: <b>${esc(c ? c.className : "")}</b><br>Giáo viên: <b>${esc(teacher)}</b></div></div>
           <table class="sdb-t"><thead><tr><th rowspan="2">STT</th><th rowspan="2">Ngày</th><th rowspan="2">Thứ</th><th rowspan="2">Ca / giờ</th><th rowspan="2">Tiết PPCT</th><th rowspan="2" style="width:30%">Tên bài dạy &amp; nội dung</th><th rowspan="2">Sĩ số</th><th colspan="2">Vắng</th><th rowspan="2">Học viên vắng (P: có phép, K: không phép)</th><th rowspan="2">Nhận xét – xếp loại tiết học</th><th rowspan="2">GV ký</th></tr><tr><th>CP</th><th>KP</th></tr></thead>
           <tbody>${body}</tbody><tfoot><tr><td colspan="6" style="text-align:right"><b>Tổng ${rows.length} buổi</b></td><td><b>${rows.length ? Math.round(T.n / rows.length) : 0}</b><div style="font-size:9px">(TB)</div></td><td><b>${T.E}</b></td><td><b>${T.A}</b></td><td colspan="3"></td></tr></tfoot></table>
@@ -7070,11 +7070,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <label class="att-f"><span>Ngày</span><input type="date" id="gColDate" value="${todayStr()}"></label>
           <label class="att-f"><span>Thang điểm</span><select id="gColMax"><option>10</option><option>100</option><option>20</option><option>5</option></select></label>
           <button type="button" class="att-btn pri" data-g-act="addCol">+ Thêm cột</button></div>`;
-        const tools = `<div class="att-actions" style="justify-content:flex-start;margin:0 0 10px"><button type="button" class="att-btn" data-g-act="export">⬇ Xuất Excel</button>
-          <label class="att-btn" style="cursor:pointer">⬆ Nhập từ Excel<input type="file" id="gImport" accept=".xlsx,.xls,.csv" hidden></label>
+        const tools = `<div class="att-actions" style="justify-content:flex-start;margin:0 0 10px"><button type="button" class="att-btn" data-g-act="export">Xuất Excel</button>
+          <label class="att-btn" style="cursor:pointer">Nhập từ Excel<input type="file" id="gImport" accept=".xlsx,.xls,.csv" hidden></label>
           <span class="att-sub" style="align-self:center">Excel: cột “Họ và tên” và mỗi cột điểm là một đầu điểm.</span></div>`;
         if (!list.length) return add + `<div class="att-empty">Lớp này chưa có học viên.</div>`;
-        const th = cols.map((c) => `<th><div class="g-th"><b>${escHtml(c.title)}</b><span>${dmy(c.date)} · /${c.max}</span><div><button type="button" class="g-mini" data-g-edit="${c.id}" title="Đổi tên">✎</button><button type="button" class="g-mini x" data-g-del="${c.id}" title="Xóa cột">×</button></div></div></th>`).join("");
+        const th = cols.map((c) => `<th><div class="g-th"><b>${escHtml(c.title)}</b><span>${dmy(c.date)} · /${c.max}</span><div><button type="button" class="g-mini" data-g-edit="${c.id}" title="Đổi tên">Sửa</button><button type="button" class="g-mini x" data-g-del="${c.id}" title="Xóa cột">×</button></div></div></th>`).join("");
         const rows = list.map((s, i) => {
           const sc = G.book.scores[s.id] || {};
           const cells = cols.map((c) => `<td><input class="g-in" inputmode="decimal" data-g-score="${s.id}|${c.id}" value="${typeof sc[c.id] === "number" ? String(sc[c.id]).replace(".", ",") : ""}"></td>`).join("");
@@ -7520,7 +7520,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }).join("") : `<div class="att-sub" style="padding:6px 2px">Hôm nay không có lớp nào theo lịch. Hãy đặt lịch học ở tab “Điểm danh &amp; lịch học” nếu chưa có.</div>`;
         // Cảnh báo
         const alHtml = !D.loaded ? `<div class="att-sub">Đang tải…</div>` : al.length ? al.slice(0, 15).map((a) => `<div class="d-row"><div><b><button type="button" class="sp-link" onclick="openStudentProfile('${a.s.id}')" style="border:0;background:none;padding:0;font:inherit;font-weight:700;cursor:pointer">${escHtml(a.s.name)}</button></b> <span class="att-sub">Lớp ${escHtml(a.c.className)}${a.s.parentPhone ? " • PH: " + escHtml(a.s.parentPhone) : " • chưa có SĐT phụ huynh"}</span><div class="d-reason">${a.reasons.map(escHtml).join(" • ")}</div></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="att-btn" data-d-copy="${a.s.id}">Sao chép tin nhắn</button>${a.s.parentPhone ? `<a class="att-btn" target="_blank" rel="noopener" href="https://zalo.me/${escHtml(String(a.s.parentPhone).replace(/[^0-9]/g, "").replace(/^84/, "0"))}">Zalo</a>` : ""}</div></div>`).join("") + (al.length > 15 ? `<div class="att-sub">Và ${al.length - 15} học viên khác.</div>` : "") : `<div class="att-sub" style="padding:6px 2px">Không có học viên nào vắng liên tiếp hoặc chuyên cần dưới 80% trong tháng này. 👍</div>`;
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="att-btn" data-d-copy="${a.s.id}">Sao chép tin nhắn</button>${a.s.parentPhone ? `<a class="att-btn" target="_blank" rel="noopener" href="https://zalo.me/${escHtml(String(a.s.parentPhone).replace(/[^0-9]/g, "").replace(/^84/, "0"))}">Zalo</a>` : ""}</div></div>`).join("") + (al.length > 15 ? `<div class="att-sub">Và ${al.length - 15} học viên khác.</div>` : "") : `<div class="att-sub" style="padding:6px 2px">Không có học viên nào vắng liên tiếp hoặc chuyên cần dưới 80% trong tháng này. </div>`;
         // Gọi lại
         const dueHtml = due.length ? due.slice(0, 8).map((r) => `<div class="d-row"><div><b>${escHtml(r.parentName || "")}</b> <span class="att-sub">${escHtml(r.phone || "")}${r.studentName ? " • HV: " + escHtml(r.studentName) : ""}</span><div class="d-reason">Hẹn gọi ${dmy(r.followUp)}</div></div><a class="att-btn" href="tel:${escHtml(String(r.phone || "").replace(/[^0-9+]/g, ""))}">Gọi</a></div>`).join("") : "";
         // Bài tập
@@ -7540,7 +7540,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           if (R) mg = `<div class="d-backup" style="background:${R.fail.length ? "#FEF2F2" : "#ECFDF5"};border-color:${R.fail.length ? "#FECACA" : "#A7F3D0"};color:${R.fail.length ? "#991B1B" : "#065F46"}"><div><b>Nâng cấp đăng nhập: thành công ${R.ok}/${R.total} tài khoản.</b>${R.fail.length ? `<div class="att-sub" style="color:inherit">Chưa xong: ${R.fail.slice(0, 8).map((f) => escHtml(f.name || "?") + " (" + escHtml(f.reason) + ")").join("; ")}${R.fail.length > 8 ? "…" : ""}</div>` : `<div class="att-sub" style="color:inherit">Đã xong. Bước tiếp theo: kiểm tra đăng nhập thử rồi publish quy tắc bảo mật mới.</div>`}</div><button type="button" class="att-btn" data-d-mgclose>Đóng</button></div>`;
           else if (cu && cu.total > 0) mg = `<div class="d-backup" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A"><div><b>Nâng cấp bảo mật đăng nhập: còn ${cu.total}/${cu.all} tài khoản chưa chuyển sang đăng nhập an toàn.</b><div class="att-sub" style="color:inherit">Bấm nâng cấp một lần (mất khoảng ${Math.max(1, Math.ceil(cu.total * 0.6))} giây). Mật khẩu của học viên và giáo viên giữ nguyên.</div></div><button type="button" class="att-btn pri" data-d-migrate>Nâng cấp tài khoản</button></div>`;
         } catch (e) { console.warn(e); }
-        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tổng quan</h3><p class="att-sub">${DAY_LONG[dow]}, ${dmy(today)} — việc cần làm hôm nay.</p></div><button type="button" class="att-btn" data-d-refresh>↻ Làm mới</button></div>
+        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tổng quan</h3><p class="att-sub">${DAY_LONG[dow]}, ${dmy(today)} — việc cần làm hôm nay.</p></div><button type="button" class="att-btn" data-d-refresh>Làm mới</button></div>
           ${mg}${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 70% (không tính buổi nghỉ có phép; cần ít nhất 4 buổi).</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}${hwHtml ? sec("Bài tập đến hạn", hwHtml) : ""}</div>`;
         window.__dashAlerts = al;
       }
@@ -9110,7 +9110,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             const purposeBadgeText = formatExamPurposeBadge(ex);
             const blockMsg = isTeacher ? "" : studentExamBlockReason(ex);
             const winText = (ex.openAtMs || ex.closeAtMs)
-              ? `<p class="text-[11px] font-bold ${blockMsg ? "text-amber-700" : "text-emerald-700"} mt-1">⏰ ${ex.openAtMs ? "Mở từ " + fmtAssignTime(ex.openAtMs) : "Mở ngay"}${ex.closeAtMs ? " • Kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}</p>`
+              ? `<p class="text-[11px] font-bold ${blockMsg ? "text-amber-700" : "text-emerald-700"} mt-1">${ex.openAtMs ? "Mở từ " + fmtAssignTime(ex.openAtMs) : "Mở ngay"}${ex.closeAtMs ? " • Kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}</p>`
               : "";
             let attemptText = "";
             if (!isTeacher) {
@@ -9118,7 +9118,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               const done = getStudentAttempts(ex.id, loggedAccount && loggedAccount.studentId);
               const best = bestAttemptOf(done);
               if (maxA || done.length) {
-                attemptText = `<p class="text-[11px] font-bold text-slate-700 mt-1">🔁 ${maxA ? `Đã làm ${done.length}/${maxA} lần` : (done.length ? `Đã làm ${done.length} lần (không giới hạn)` : "Không giới hạn số lần")}${best ? ` • Điểm cao nhất: <span class="text-[#006EAB]">${Number(best.score).toFixed(2)}</span>` : ""}</p>`;
+                attemptText = `<p class="text-[11px] font-bold text-slate-700 mt-1">${maxA ? `Đã làm ${done.length}/${maxA} lần` : (done.length ? `Đã làm ${done.length} lần (không giới hạn)` : "Không giới hạn số lần")}${best ? ` • Điểm cao nhất: <span class="text-[#006EAB]">${Number(best.score).toFixed(2)}</span>` : ""}</p>`;
               }
             }
             return `
@@ -9503,7 +9503,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const out = limited && used >= max && examAudio.paused;
       const btn = document.getElementById("auPlayBtn");
       if (btn) {
-        btn.textContent = examAudio.paused ? (out ? "Hết lượt nghe" : "▶ Nghe") : "❚❚ Tạm dừng";
+        btn.textContent = examAudio.paused ? (out ? "Hết lượt nghe" : "Nghe") : "Tạm dừng";
         btn.disabled = out;
         btn.style.opacity = out ? ".5" : "1";
       }
@@ -9557,13 +9557,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const wrap = (inner) => `<div style="background:#F5F3FF;border-bottom:1px solid #DDD6FE;padding:8px 16px"><div class="max-w-[1600px] mx-auto" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">${inner}</div></div>`;
       if (kind === "drive") {
         examAudio.removeAttribute("src");
-        bar.innerHTML = wrap(`<span style="font-weight:800;color:#5B21B6;font-size:13px;white-space:nowrap">🎧 File nghe</span><iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveFileId(url))}/preview" allow="autoplay" style="flex:1;min-width:240px;height:62px;border:0;border-radius:10px;background:#fff"></iframe>`);
+        bar.innerHTML = wrap(`<span style="font-weight:800;color:#5B21B6;font-size:13px;white-space:nowrap">File nghe</span><iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveFileId(url))}/preview" allow="autoplay" style="flex:1;min-width:240px;height:62px;border:0;border-radius:10px;background:#fff"></iframe>`);
         return;
       }
       examAudio.src = url;
       examAudio.playbackRate = 1;
       bar.innerHTML = wrap(`
-        <span style="font-weight:800;color:#5B21B6;font-size:13px;white-space:nowrap">🎧 File nghe</span>
+        <span style="font-weight:800;color:#5B21B6;font-size:13px;white-space:nowrap">File nghe</span>
         <button type="button" id="auPlayBtn" onclick="toggleExamAudio()" style="min-height:38px;padding:0 16px;border:0;border-radius:10px;background:#5B21B6;color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">▶ Nghe</button>
         <div id="auTrack" onclick="seekExamAudio(event)" style="flex:1;min-width:140px;height:8px;border-radius:99px;background:#DDD6FE;position:relative;overflow:hidden"><div id="auFill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#7C3AED;border-radius:99px"></div></div>
         <span id="auTime" style="font-size:12px;font-weight:700;color:#4C1D95;white-space:nowrap">0:00 / --:--</span>
@@ -9942,7 +9942,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const dis = (state.isReviewMode && (!state.isTeachingMode || teachRevealed)) || isLocked ? "disabled" : "";
       return `
         <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg border border-slate-300 bg-slate-100 text-slate-600 flex items-center justify-center text-sm shrink-0">✎</span>
+          <span class="w-7 h-7 rounded-lg border border-slate-300 bg-slate-100 text-slate-600 flex items-center justify-center text-sm shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>
           <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${escAttrVal(userAns || "")}" ${dis}
             placeholder="${state.isTeachingMode ? "Nhập đáp án rồi nhấn Enter để kiểm tra..." : "Nhập đáp án của bạn..."}" ${handler}
             onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" ${isInstantCheckMode() ? "" : `onkeyup="event.stopPropagation()"`}
@@ -10197,19 +10197,19 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       <div id="wbResizeHandle" title="Kéo để đổi chiều cao bảng" class="h-3 bg-slate-100 hover:bg-emerald-100 cursor-ns-resize flex items-center justify-center shrink-0" style="touch-action:none"><span class="w-12 h-1 rounded-full bg-slate-400"></span></div>
       <div class="flex flex-wrap items-center gap-1.5 px-3 py-1.5 bg-slate-50 border-b border-slate-200 shrink-0">
         <span class="text-xs font-extrabold text-emerald-700 mr-1">Bảng trắng</span>
-        ${wbBtn("wbToolPen", "✎ Bút", "Bút viết")}
-        ${wbBtn("wbToolEraser", "⌫ Tẩy", "Cục tẩy")}
-        ${wbBtn("wbToolSelect", "⬚ Chọn", "Bấm vào chữ/nét vẽ để chọn, kéo để di chuyển, nhấp đúp vào chữ để sửa")}
-        ${wbBtn("wbDeleteSel", "✂ Xóa mục chọn", "Xóa chữ/nét đang chọn (hoặc nhấn phím Delete)")}
+        ${wbBtn("wbToolPen", "Bút", "Bút viết")}
+        ${wbBtn("wbToolEraser", "Tẩy", "Cục tẩy")}
+        ${wbBtn("wbToolSelect", "Chọn", "Bấm vào chữ/nét vẽ để chọn, kéo để di chuyển, nhấp đúp vào chữ để sửa")}
+        ${wbBtn("wbDeleteSel", "Xóa mục chọn", "Xóa chữ/nét đang chọn (hoặc nhấn phím Delete)")}
         ${wbBtn("wbToolText", "Aa Gõ chữ", "Bấm vào bảng rồi gõ chữ (Esc hoặc bấm ra ngoài để chốt)")}
-        ${wbBtn("wbToolPan", "✋ Di chuyển", "Kéo để di chuyển bảng khi đã phóng to")}
+        ${wbBtn("wbToolPan", "Di chuyển", "Kéo để di chuyển bảng khi đã phóng to")}
         <span class="w-px h-5 bg-slate-300"></span>
         ${["#111827", "#dc2626", "#2563eb", "#16a34a"].map(c => `<button type="button" class="wb-color w-6 h-6 rounded-full border-2 border-white ring-1 ring-slate-300 cursor-pointer" data-color="${c}" style="background:${c}" title="Màu bút"></button>`).join("")}
         <span class="w-px h-5 bg-slate-300"></span>
         ${wbBtn("wbSizeS", "Mảnh", "Nét mảnh")}${wbBtn("wbSizeM", "Vừa", "Nét vừa")}${wbBtn("wbSizeL", "Dày", "Nét dày")}
         <span class="w-px h-5 bg-slate-300"></span>
-        ${wbBtn("wbUndo", "↶ Hoàn tác", "Hoàn tác nét vừa vẽ")}
-        ${wbBtn("wbClear", "🗑 Xóa hết", "Xóa toàn bộ bảng")}
+        ${wbBtn("wbUndo", "Hoàn tác", "Hoàn tác nét vừa vẽ")}
+        ${wbBtn("wbClear", "Xóa hết", "Xóa toàn bộ bảng")}
         <span class="w-px h-5 bg-slate-300"></span>
         ${wbBtn("wbZoomOut", "－", "Thu nhỏ")}
         <span id="wbZoomLabel" class="text-xs font-bold text-slate-600 w-12 text-center">100%</span>
@@ -11214,7 +11214,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (bar) bar.style.width = "100%";
         body.innerHTML = `
           <div class="rounded-3xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8 text-center space-y-4">
-            <div class="text-4xl">🎉</div>
+            
             <h4 class="font-extrabold text-lg text-slate-900">Hoàn thành bộ thẻ!</h4>
             <p class="text-sm text-slate-700">Đã thuộc <b class="text-emerald-700">${k}</b> · Chưa thuộc <b class="text-[#F0424C]">${u}</b> · Bỏ qua <b>${n - k - u}</b></p>
             <div class="flex flex-wrap justify-center gap-2">
@@ -12142,11 +12142,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         btn.dataset.armed = "1";
         btn.textContent = "Bấm lần nữa để xóa phần";
         clearTimeout(removeSecArmedTimer);
-        removeSecArmedTimer = setTimeout(() => { delete btn.dataset.armed; btn.textContent = "🗑 Xóa phần này"; }, 3000);
+        removeSecArmedTimer = setTimeout(() => { delete btn.dataset.armed; btn.textContent = "Xóa phần này"; }, 3000);
         return;
       }
       clearTimeout(removeSecArmedTimer);
-      delete btn.dataset.armed; btn.textContent = "🗑 Xóa phần này";
+      delete btn.dataset.armed; btn.textContent = "Xóa phần này";
       if (editingMultiSections.length <= 1) return;
       editingMultiSections.splice(editingActiveSecIdx, 1);
       loadSectionIntoBuilder(Math.max(0, editingActiveSecIdx - 1));
@@ -12231,7 +12231,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       // --- Chuyển chế độ: Soạn trên web / Tải file Word lên ---
       const wordBox = $("downloadWordTemplateBtn").closest(".rounded-2xl");
       const chips = document.createElement("div"); chips.className = "bld-chips"; chips.id = "bldModes";
-      chips.innerHTML = '<button type="button" class="bld-chip on" data-bm="build">✍️ Soạn trên web</button><button type="button" class="bld-chip" data-bm="upload">📤 Tải file Word lên</button>';
+      chips.innerHTML = '<button type="button" class="bld-chip on" data-bm="build">Soạn trên web</button><button type="button" class="bld-chip" data-bm="upload">Tải file Word lên</button>';
       wordBox.classList.add("hidden");
       window.__bldMode = function (m) {
         chips.querySelectorAll(".bld-chip").forEach((c) => c.classList.toggle("on", c.dataset.bm === m));
@@ -12243,7 +12243,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const det = $("builderInfoDetails");
       det.removeAttribute("open");
       const sum = det.querySelector("summary");
-      sum.innerHTML = '📤 Giao đề về lớp, thời hạn, số lần làm <span id="bldAssignSummary" class="font-semibold normal-case text-slate-500"></span>';
+      sum.innerHTML = 'Giao đề về lớp, thời hạn, số lần làm <span id="bldAssignSummary" class="font-semibold normal-case text-slate-500"></span>';
       sum.className = "px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 cursor-pointer select-none";
       const gridEmpty = det.querySelector("#builderInfoGrid > div:first-child");
       if (gridEmpty && !gridEmpty.children.length) gridEmpty.remove();
@@ -12509,7 +12509,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const chips = document.getElementById("bldModes");
       if (!chips || document.getElementById("bldTools")) return;
       const bar = document.createElement("div"); bar.id = "bldTools"; bar.className = "bld-chips";
-      bar.innerHTML = '<button type="button" class="bld-chip" data-bt="copy">📋 Chép phần từ đề khác</button><button type="button" class="bld-chip" data-bt="word">⬇ Tải Word (đề + đáp án)</button>';
+      bar.innerHTML = '<button type="button" class="bld-chip" data-bt="copy">Chép phần từ đề khác</button><button type="button" class="bld-chip" data-bt="word">Tải Word (đề + đáp án)</button>';
       chips.insertAdjacentElement("afterend", bar);
       bar.addEventListener("click", (e) => {
         const b = e.target.closest("[data-bt]"); if (!b) return;
@@ -12532,7 +12532,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       chips.classList.add("bld-seg");
       const top = document.createElement("div"); top.id = "bldHead";
       const tw = document.createElement("div"); tw.id = "bldToolsWrap";
-      tw.innerHTML = '<button type="button" id="bldToolsBtn" class="bld-ghost" aria-haspopup="true" aria-expanded="false">⋯ Công cụ</button><div id="bldMenu" hidden><button type="button" data-m="copy">📋 Chép phần từ đề khác</button><button type="button" data-m="word">⬇ Tải Word (đề + đáp án)</button><button type="button" data-m="reset" class="warn">↺ Làm mới (xóa hết, soạn đề mới)</button></div>';
+      tw.innerHTML = '<button type="button" id="bldToolsBtn" class="bld-ghost" aria-haspopup="true" aria-expanded="false">⋯ Công cụ</button><div id="bldMenu" hidden><button type="button" data-m="copy">Chép phần từ đề khác</button><button type="button" data-m="word">Tải Word (đề + đáp án)</button><button type="button" data-m="reset" class="warn">Làm mới (xóa hết, soạn đề mới)</button></div>';
       top.append(chips, tw);
       form.insertBefore(top, form.firstChild);
       if (oldTools) oldTools.style.display = "none";
@@ -12593,7 +12593,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (au) {
         au.classList.add("bld-audio-inner");
         const ad = document.createElement("details"); ad.id = "bldAudioD";
-        ad.innerHTML = '<summary>🎧 File nghe cho phần này <em>(Listening – không bắt buộc)</em></summary>';
+        ad.innerHTML = '<summary>File nghe cho phần này <em>(Listening – không bắt buộc)</em></summary>';
         au.parentElement.insertBefore(ad, au); ad.append(au);
         const upd = () => { if ($("builderSectionAudio").value.trim()) ad.open = true; };
         $("builderSectionAudio").addEventListener("input", upd); new MutationObserver(upd).observe($("builderSectionAudio"), { attributes: true }); setInterval(upd, 1500);
@@ -13404,7 +13404,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       box.innerHTML = `<div><h3 style="color:#0B3C66">Đã nhận diện ${parsed.totalQuestions} câu • ${parsed.sections.length} phần</h3>
         <p style="margin:0 0 10px;color:#475569;font-size:13px">Từ file <b>${escHtml(fileName)}</b>${parsed.keyApplied ? ` • đã lấy ${parsed.keyApplied} đáp án từ bảng đáp án cuối đề` : ""}. Hãy xem lại từng phần trước khi xuất bản.</p>
         <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px"><tbody>${rows}</tbody></table>
-        ${parsed.missingAnswers ? `<p style="margin:0 0 12px;color:#B45309;font-size:13px">⚠ ${parsed.missingAnswers} câu chưa có đáp án — chọn đáp án đúng cho từng câu (đề chưa bôi vàng / chưa có bảng đáp án).</p>` : ""}
+        ${parsed.missingAnswers ? `<p style="margin:0 0 12px;color:#B45309;font-size:13px">${parsed.missingAnswers} câu chưa có đáp án — chọn đáp án đúng cho từng câu (đề chưa bôi vàng / chưa có bảng đáp án).</p>` : ""}
         <div style="display:flex;justify-content:flex-end"><button type="button" class="bld-btn navy" onclick="document.getElementById('bldCheckModal').remove()">Xem & chỉnh đề</button></div></div>`;
       box.addEventListener("click", (ev) => { if (ev.target === box) box.remove(); });
       document.body.appendChild(box);
@@ -13779,7 +13779,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const actionBtns = (ex) => `
         <button type="button" onclick="event.stopPropagation(); editCustomExam('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold cursor-pointer">Chỉnh sửa</button>
         <button type="button" onclick="event.stopPropagation(); previewExamAsTeacher('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0089CF] border border-blue-200 text-[11px] font-bold cursor-pointer">Xem đề</button>
-        <button type="button" onclick="event.stopPropagation(); teachExamAsTeacher('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">📽 Giảng dạy</button>
+        <button type="button" onclick="event.stopPropagation(); teachExamAsTeacher('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">Giảng dạy</button>
         ${!ex.isBuiltIn ? `<button type="button" onclick="event.stopPropagation(); deleteCustomExam('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#F0424C] border border-red-200 text-[11px] font-bold cursor-pointer">Xóa đề</button>` : ""}`;
 
       // --- thanh đường dẫn + thao tác thư mục ---
@@ -13911,8 +13911,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const keep = selectedId !== undefined ? selectedId : sel.value;
       const mine = getMyFolders();
       let html = `<option value="">Không chọn – tự thêm vào “Chưa phân loại” (Quản lý đề thi)</option>` +
-        mine.map(f => `<option value="${f.id}">📁 ${escHtmlText(f.name)}</option>`).join("");
-      if (keep && !mine.some(f => f.id === keep)) html += `<option value="${keep}">📁 Thư mục của giáo viên khác (giữ nguyên)</option>`;
+        mine.map(f => `<option value="${f.id}">${escHtmlText(f.name)}</option>`).join("");
+      if (keep && !mine.some(f => f.id === keep)) html += `<option value="${keep}">Thư mục của giáo viên khác (giữ nguyên)</option>`;
       sel.innerHTML = html;
       sel.value = keep || "";
     }
@@ -13991,7 +13991,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       updateNoteBadge();
 
       document.getElementById("headerStudentName").textContent = state.studentName;
-      document.getElementById("headerStudentClass").textContent = "📽 Chế độ Giảng dạy (chiếu màn hình/TV)";
+      document.getElementById("headerStudentClass").textContent = "Chế độ Giảng dạy (chiếu màn hình/TV)";
       document.getElementById("headerStartTime").textContent = "Không tính giờ";
 
       document.getElementById("tabLeaveBadge")?.classList.add("hidden");
