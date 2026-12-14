@@ -6523,7 +6523,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const dmy = (s) => { const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; };
       const dow = (s) => new Date(s + "T00:00:00").getDay();
       const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
-      const S = { view: "mark", classId: "", date: today(), month: today().slice(0, 7), cache: {}, draft: {}, notes: {}, topic: "", dirty: false, savedAt: "", busy: false };
+      const S = { schedEdit: false, view: "mark", classId: "", date: today(), month: today().slice(0, 7), cache: {}, draft: {}, notes: {}, topic: "", dirty: false, savedAt: "", busy: false };
 
       function myClasses() {
         const allowed = getAllowedClassIdsForCurrentUser();
@@ -6663,8 +6663,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const items = [];
           all.forEach((cl) => slotsOf(cl).forEach((x) => { if (x.days.includes(d[0])) items.push({ cl, x }); }));
           items.sort((a, b) => String(a.x.from || "").localeCompare(String(b.x.from || "")));
-          return `<div class="att-col"><div class="att-colh">${DAY_LONG[d[0]]}</div>${items.length ? items.map(({ cl, x }) => `<div class="att-ev"><b>Lớp ${escHtml(cl.className)}</b><span>${escHtml(x.from || "")}${x.to ? "–" + escHtml(x.to) : ""}</span>${x.room ? `<span>${escHtml(x.room)}</span>` : ""}</div>`).join("") : `<div class="att-none">—</div>`}</div>`;
+          return `<div class="att-col"><div class="att-colh">${DAY_LONG[d[0]]}</div>${items.length ? items.map(({ cl, x }) => `<div class="att-ev"${cl.id === S.classId ? ' style="background:#E0F2FE;box-shadow:inset 3px 0 0 #0B6FB0"' : ""}><b>Lớp ${escHtml(cl.className)}</b><span>${escHtml(x.from || "")}${x.to ? "–" + escHtml(x.to) : ""}</span>${x.room ? `<span>${escHtml(x.room)}</span>` : ""}</div>`).join("") : `<div class="att-none">—</div>`}</div>`;
         }).join("");
+        const has = slotsOf(c).length > 0, week = `<h4 class="att-h2">Thời khóa biểu tuần</h4><div class="att-week">${grid}</div>`;
+        if (has && !S.schedEdit) {
+          const fd = (v) => (v ? dmy(v) : "—");
+          return `<div class="att-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h4 style="margin:0 0 8px">Lịch học – Lớp ${escHtml(c.className)}</h4>
+            ${slotsOf(c).map((x) => `<div style="font-size:13px;color:#334155;margin:3px 0">🕒 <b>${escHtml(slotText(x))}</b></div>`).join("")}
+            <div class="att-sub" style="margin:8px 0 0">Khai giảng: <b>${fd(sc.startDate)}</b> · Kết thúc: <b>${fd(sc.endDate)}</b> · Giáo viên: <b>${escHtml(sc.teacher || c.ownerTeacherName || "—")}</b></div></div>
+            <button type="button" class="att-btn" data-att-act="editSched">✎ Chỉnh sửa lịch học</button></div></div>${week}`;
+        }
         return `<div class="att-card"><h4>Lịch học – Lớp ${escHtml(c.className)}</h4>
           <div id="attSlots">${slotHtml}</div>
           <button type="button" class="att-btn" data-att-act="addSlot" style="margin-top:10px">+ Thêm khung giờ khác</button>
@@ -6673,8 +6681,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             <label class="att-f"><span>Ngày kết thúc</span><input type="date" id="scEnd" value="${escHtml(sc.endDate || "")}"></label>
             <label class="att-f"><span>Giáo viên phụ trách</span><input type="text" id="scTeacher" value="${escHtml(sc.teacher || c.ownerTeacherName || "")}" maxlength="60"></label>
           </div>
-          <div class="att-actions"><button type="button" class="att-btn pri" data-att-act="saveSched">Lưu lịch học</button></div></div>
-          <h4 class="att-h2">Thời khóa biểu tuần</h4><div class="att-week">${grid}</div>`;
+          <div class="att-actions">${has ? `<button type="button" class="att-btn" data-att-act="cancelSched">Hủy</button>` : ""}<button type="button" class="att-btn pri" data-att-act="saveSched">Lưu lịch học</button></div></div>
+          ${week}`;
       }
 
       // ===== SỔ ĐẦU BÀI (kết hợp điểm danh) =====
@@ -6876,7 +6884,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.addEventListener("click", async (ev) => {
         const root = document.getElementById("attRoot"); if (!root || !root.contains(ev.target)) return;
         const t = ev.target.closest("button"); if (!t) return;
-        if (t.dataset.attView) { S.view = t.dataset.attView; await ensureLoaded(S.classId); if (S.view === "log" && window.planApi) { try { await window.planApi.ensure(); } catch (e) {} } render(); return; }
+        if (t.dataset.attView) { S.view = t.dataset.attView; S.schedEdit = false; slotDraft = null; await ensureLoaded(S.classId); if (S.view === "log" && window.planApi) { try { await window.planApi.ensure(); } catch (e) {} } render(); return; }
         if (t.dataset.attSet) { const [id, k] = t.dataset.attSet.split("|"); S.draft[id] = S.draft[id] === k ? "" : k; S.dirty = true; render(); return; }
         if (t.dataset.attDay != null) { const n = +t.dataset.attDay; const d = new Date(S.date + "T00:00:00"); if (n === 0) S.date = today(); else { d.setDate(d.getDate() + n); S.date = ymd(d); } pullDraft(); render(); return; }
         if (t.dataset.attGoto) { S.date = t.dataset.attGoto; S.view = "mark"; pullDraft(); render(); return; }
@@ -6887,6 +6895,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         else if (a === "addSlot") { readSlotInputs(); draftSlots().push({ days: [], from: "", to: "", room: "" }); render(); }
         else if (a === "clear") { S.draft = {}; S.dirty = true; render(); }
         else if (a === "save") saveMark();
+        else if (a === "editSched") { S.schedEdit = true; slotDraft = null; render(); }
+        else if (a === "cancelSched") { S.schedEdit = false; slotDraft = null; render(); }
         else if (a === "logSave") saveLog();
         else if (a === "logPrint") printLog();
         else if (a === "export") exportXlsx(false);
@@ -6899,13 +6909,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           if (slots.some((x) => x.from && x.to && x.to <= x.from)) { showToast("Giờ kết thúc phải sau giờ bắt đầu.", "error"); return; }
           const first = slots[0];
           const schedule = { slots, days: [...new Set(slots.flatMap((x) => x.days))], from: first.from, to: first.to, room: first.room, startDate: v("scStart"), endDate: v("scEnd"), teacher: v("scTeacher").trim() };
-          try { await window.updateClassRecord(S.classId, { schedule }); const c = getClass(S.classId); if (c) c.schedule = schedule; slotDraft = null; showToast("Đã lưu lịch học."); render(); }
+          try { await window.updateClassRecord(S.classId, { schedule }); const c = getClass(S.classId); if (c) c.schedule = schedule; slotDraft = null; S.schedEdit = false; showToast("Đã lưu lịch học."); render(); }
           catch (e) { console.warn(e); showToast("Chưa lưu được lịch học.", "error"); }
         }
       });
       document.addEventListener("change", async (ev) => {
         const el = ev.target; if (!el.closest || !el.closest("#attRoot")) return;
-        if (el.id === "attClass") { S.classId = el.value; await ensureLoaded(S.classId); pullDraft(); render(); }
+        if (el.id === "attClass") { S.classId = el.value; S.schedEdit = false; slotDraft = null; await ensureLoaded(S.classId); pullDraft(); render(); }
         else if (el.id === "attDate") { if (el.value) { S.date = el.value; pullDraft(); render(); } }
         else if (el.id === "attMonth") { if (el.value) { S.month = el.value; render(); } }
         else if (el.id === "attImportFile") { const f = el.files && el.files[0]; el.value = ""; if (f) importXlsx(f); }
