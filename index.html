@@ -2485,6 +2485,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <label style="font-size:13px;font-weight:700;color:#334155">Bài nộp trước ngày <input type="date" id="cleanupBefore" style="margin-left:6px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;font:inherit"></label>
           <button type="button" id="cleanupExportBtn" class="stg-btn">1. Xuất Excel</button>
           <button type="button" id="cleanupDeleteBtn" class="stg-btn red">2. Xóa các bài nộp này</button>
+          <span style="flex:1"></span>
+          <button type="button" id="cleanupAllBtn" class="stg-btn red" title="Dùng khi muốn xóa sạch bài làm thử, không cần xuất Excel">Xóa toàn bộ bài nộp (làm thử)</button>
         </div>
         <p id="cleanupInfo" class="sub" style="margin-top:12px"></p>
       </div>
@@ -6100,6 +6102,17 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const ok = typeof window.deleteSubmissionsBulk === "function" ? await window.deleteSubmissionsBulk(t.map(r => r.id)) : 0;
         showToast(`Đã xóa ${ok} bài nộp.`);
       } finally { btn.disabled = false; btn.textContent = "2. Xóa các bài nộp này"; setTimeout(renderCleanupPreview, 800); }
+    });
+    document.getElementById("cleanupAllBtn")?.addEventListener("click", async (e) => {
+      const all = (window.allSubmissionsList || []).slice();
+      if (!all.length) { showToast("Hệ thống chưa có bài nộp nào."); return; }
+      if (!confirm(`Xóa vĩnh viễn TOÀN BỘ ${all.length} bài nộp của học viên (không xuất Excel)?\nĐề thi, lớp và tài khoản không bị ảnh hưởng. Không thể hoàn tác.`)) return;
+      const btn = e.currentTarget, label = btn.textContent; btn.disabled = true; btn.textContent = "Đang xóa…";
+      try {
+        const ok = typeof window.deleteSubmissionsBulk === "function" ? await window.deleteSubmissionsBulk(all.map((r) => r.id)) : 0;
+        showToast(`Đã xóa ${ok}/${all.length} bài nộp.`);
+      } catch (err) { console.warn(err); showToast("Chưa xóa được. Hãy thử lại.", "error"); }
+      finally { btn.disabled = false; btn.textContent = label; setTimeout(renderCleanupPreview, 800); try { window.refreshTeacherDashboard && window.refreshTeacherDashboard(); } catch (x) {} }
     });
     window.setRegStatus = async function (id, status) {
       try { await window.updateRegistration(id, { status, updatedAt: Date.now() }); showToast("Đã cập nhật trạng thái."); }
