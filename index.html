@@ -9469,6 +9469,31 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }, 1000);
     }
 
+    // Học viên THỰC SỰ nhận được đề (đúng điều kiện mà máy chủ dùng): lớp hiện tại của học viên nằm trong danh sách lớp được giao
+    function examRecipients(ex) {
+      if (!ex || ex.isDraft) return [];
+      const all = window.allStudentsList || [];
+      if (!Array.isArray(ex.assignedClassIds)) return ex.isBuiltIn ? [] : all;
+      return all.filter(st => st.classId && ex.assignedClassIds.includes(st.classId));
+    }
+    function showExamRecipients(examId) {
+      const ex = getAllAvailableExams().find(e => e.id === examId); if (!ex) return;
+      const list = examRecipients(ex);
+      const clsName = (id) => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? c.className : "(không rõ lớp)"; };
+      const noClass = (window.allStudentsList || []).filter(st => !st.classId);
+      document.getElementById("bldCheckModal")?.remove();
+      const box = document.createElement("div"); box.id = "bldCheckModal";
+      box.innerHTML = `<div><h3 style="color:#0B3C66">Học viên nhận được đề "${escHtml(ex.title)}"</h3>
+        ${ex.isDraft ? `<p style="margin:0 0 10px;color:#B45309;font-size:13px">Đề đang ở dạng bản nháp nên học viên chưa thấy. Hãy chỉnh sửa và bấm Xuất bản.</p>` : ""}
+        <p style="margin:0 0 8px;color:#475569;font-size:13px">${list.length} học viên. Học viên không có tên trong danh sách này sẽ không thấy đề.</p>
+        <div style="max-height:300px;overflow:auto;border:1px solid #E2E8F0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>${list.map(st => `<tr><td style="padding:6px 10px;font-weight:700">${escHtml(st.name || "")}</td><td style="padding:6px 10px;color:#64748B">${escHtml(st.username || "")}</td><td style="padding:6px 10px;text-align:right">Lớp ${escHtml(clsName(st.classId))}</td></tr>`).join("") || '<tr><td style="padding:12px;color:#B45309">Chưa có học viên nào trong các lớp được giao.</td></tr>'}</tbody></table></div>
+        ${noClass.length ? `<p style="margin:10px 0 0;color:#B45309;font-size:12.5px">Lưu ý: ${noClass.length} học viên chưa được xếp vào lớp nào (${noClass.slice(0, 6).map(x => escHtml(x.name || "")).join(", ")}${noClass.length > 6 ? "…" : ""}), nên không thấy đề nào được giao theo lớp.</p>` : ""}
+        <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="bld-btn navy" onclick="document.getElementById('bldCheckModal').remove()">Đóng</button></div></div>`;
+      box.addEventListener("click", (ev) => { if (ev.target === box) box.remove(); });
+      document.body.appendChild(box);
+    }
+    window.showExamRecipients = showExamRecipients;
+
     function durLabel(ex) { return Number(ex && ex.durationMinutes) === 0 ? "Không giới hạn" : `${ex.durationMinutes} phút`; }
 
     function updateTimerDisplay() {
@@ -13879,6 +13904,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               <span class="font-bold">Giao về:</span> ${Array.isArray(ex.assignedClassIds)
                 ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
                 : (ex.isBuiltIn ? "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào (đề mẫu, học viên chưa thấy)</span>" : "Tất cả học viên (chưa cấu hình)")}
+              <br><span class="font-bold">Học viên nhận đề:</span> <button type="button" onclick="showExamRecipients('${ex.id}')" class="font-bold text-[#0089CF] underline cursor-pointer">${examRecipients(ex).length} học viên (xem danh sách)</button>
               <br><span class="font-bold">Số lần làm:</span> ${examMaxAttempts(ex) ? "tối đa " + examMaxAttempts(ex) + " lần/học viên" : "không giới hạn"}
               ${(ex.openAtMs || ex.closeAtMs) ? `<br><span class="font-bold">Thời gian:</span> ${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}` : ""}
             </div>
