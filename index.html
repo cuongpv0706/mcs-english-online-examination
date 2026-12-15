@@ -1976,8 +1976,8 @@
                 <input type="text" id="newExamTitle" required="" placeholder="Ví dụ: Đề luyện tập Unit 3 – Green Living" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-semibold">
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian (phút) <span class="text-[#F0424C]">*</span></label>
-                <input type="number" id="newExamDuration" required="" min="5" max="180" value="30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-bold">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian (phút) <span class="font-medium text-slate-400 normal-case">0 = không giới hạn</span></label>
+                <input type="number" id="newExamDuration" min="0" max="180" value="30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0089CF] outline-none text-sm font-bold">
               </div>
             </div>
 
@@ -9161,7 +9161,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                         ${purposeBadgeText}
                       </span>
                       <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${totalQ} câu</span>
-                      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${ex.durationMinutes} phút</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${durLabel(ex)}</span>
                     </div>
                     <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">${ex.title}</h3>
                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">${ex.subtitle || "Đề luyện tập trắc nghiệm trực tuyến chuẩn cấu trúc."}</p>
@@ -9220,8 +9220,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       state.examMode = "timed";
 
       document.getElementById("modeModalExamTitle").textContent = targetExam.title;
-      document.getElementById("modeModalExamMeta").textContent = `${totalQ} câu hỏi • Thời gian quy định: ${targetExam.durationMinutes} phút`;
-      document.getElementById("modeModalTimedLabel").textContent = `Thi thật · ${targetExam.durationMinutes} phút`;
+      document.getElementById("modeModalExamMeta").textContent = `${totalQ} câu hỏi • Thời gian quy định: ${durLabel(targetExam)}`;
+      document.getElementById("modeModalTimedLabel").textContent = (Number(targetExam.durationMinutes) === 0 ? "Thi thật · không giới hạn thời gian" : `Thi thật · ${targetExam.durationMinutes} phút`);
 
       const timedRadio = document.querySelector('input[name="modalExamMode"][value="timed"]');
       if (timedRadio) timedRadio.checked = true;
@@ -9434,7 +9434,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return;
       }
 
-      if (state.examMode === "practice") {
+      if (state.examMode === "practice" || Number(ACTIVE_EXAM.durationMinutes) === 0) {
         timerDisplay.textContent = "Tự do";
         state.timerInterval = setInterval(() => {
           if (!state.isSubmitted) state.elapsedSeconds++;
@@ -9442,7 +9442,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return;
       }
 
-      const durationMins = ACTIVE_EXAM.durationMinutes || 50;
+      const durationMins = Number(ACTIVE_EXAM.durationMinutes) || 50;
       state.remainingSeconds = durationMins * 60;
       state.elapsedSeconds = 0;
       updateTimerDisplay();
@@ -9468,6 +9468,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
       }, 1000);
     }
+
+    function durLabel(ex) { return Number(ex && ex.durationMinutes) === 0 ? "Không giới hạn" : `${ex.durationMinutes} phút`; }
 
     function updateTimerDisplay() {
       const mins = Math.floor(Math.max(0, state.remainingSeconds) / 60);
@@ -12828,7 +12830,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       setTeacherActiveTab("create_exam");
 
       document.getElementById("newExamTitle").value = targetExam.title || "";
-      document.getElementById("newExamDuration").value = targetExam.durationMinutes || 30;
+      document.getElementById("newExamDuration").value = (targetExam.durationMinutes === 0 ? 0 : (targetExam.durationMinutes || 30));
       document.getElementById("newExamSubtitle").value = targetExam.subtitle || "";
       const purposeEl = document.getElementById("newExamPurpose");
       if (purposeEl) purposeEl.value = targetExam.purpose || "Kiểm tra giữa học kì I";
@@ -13648,11 +13650,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const preIssues = [];
 
       const title = document.getElementById("newExamTitle").value.trim();
-      const duration = parseInt(document.getElementById("newExamDuration").value, 10) || 30;
-      if (duration < 5 || duration > 180) {
+      const durRaw = parseInt(document.getElementById("newExamDuration").value, 10);
+      const duration = Number.isNaN(durRaw) ? 30 : durRaw;
+      if (duration !== 0 && (duration < 5 || duration > 180)) {
         const dEl = document.getElementById("newExamDuration");
-        if (action === "check" || action === "preview") preIssues.push("Thời gian làm bài phải từ 5 đến 180 phút (hiện là " + duration + ")");
-        else { showToast("Thời gian làm bài phải từ 5 đến 180 phút. Hãy sửa ô Thời gian (phút)."); try { dEl.scrollIntoView({ block: "center" }); dEl.focus(); } catch (_) {} return; }
+        if (action === "check" || action === "preview") preIssues.push("Thời gian làm bài phải từ 5 đến 180 phút, hoặc 0 nếu không giới hạn (hiện là " + duration + ")");
+        else { showToast("Thời gian làm bài phải từ 5 đến 180 phút, hoặc nhập 0 nếu không giới hạn."); try { dEl.scrollIntoView({ block: "center" }); dEl.focus(); } catch (_) {} return; }
       }
       const purpose = document.getElementById("newExamPurpose")?.value || "";
       const targetClass = document.getElementById("newExamTargetClass")?.value || "";
@@ -13867,7 +13870,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               <div style="min-width:0">
                 <div class="ex-badges">
                   <span class="ex-tag">${purposeBadgeText}</span>
-                  <span class="ex-chip">${totalQ} câu</span><span class="ex-chip">${ex.durationMinutes} phút</span>
+                  <span class="ex-chip">${totalQ} câu</span><span class="ex-chip">${durLabel(ex)}</span>
                 </div>
                 <h4 class="ex-title">${ex.title}</h4>
               </div>
@@ -13906,7 +13909,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const countIn = (f) => allExams.filter(e => e.folderId === f.id).length;
       const examMeta = (ex) => {
         const q = examQuestionCount(ex);
-        return `${q} câu • ${ex.durationMinutes} phút`;
+        return `${q} câu • ${durLabel(ex)}`;
       };
       const assignText = (ex) => {
         let t = Array.isArray(ex.assignedClassIds)
