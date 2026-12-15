@@ -1964,7 +1964,7 @@
 
           </div>
 
-          <form id="createNewExamForm" class="space-y-4">
+          <form id="createNewExamForm" class="space-y-4" novalidate>
             <!-- THÔNG TIN CHUNG CỦA ĐỀ (có thể thu gọn) -->
             <details id="builderInfoDetails" open class="rounded-2xl border border-slate-200 bg-white">
               <summary class="px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 cursor-pointer select-none">Thông tin chung của đề (tên đề, lớp, thư mục, giao đề, số lần làm) <span class="font-medium normal-case text-slate-500 hidden sm:inline">— bấm để thu gọn / mở rộng</span></summary>
@@ -13649,6 +13649,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       const title = document.getElementById("newExamTitle").value.trim();
       const duration = parseInt(document.getElementById("newExamDuration").value, 10) || 30;
+      if (duration < 5 || duration > 180) {
+        const dEl = document.getElementById("newExamDuration");
+        if (action === "check" || action === "preview") preIssues.push("Thời gian làm bài phải từ 5 đến 180 phút (hiện là " + duration + ")");
+        else { showToast("Thời gian làm bài phải từ 5 đến 180 phút. Hãy sửa ô Thời gian (phút)."); try { dEl.scrollIntoView({ block: "center" }); dEl.focus(); } catch (_) {} return; }
+      }
       const purpose = document.getElementById("newExamPurpose")?.value || "";
       const targetClass = document.getElementById("newExamTargetClass")?.value || "";
       const subtitle = document.getElementById("newExamSubtitle").value.trim();
