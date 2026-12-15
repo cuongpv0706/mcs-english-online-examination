@@ -2032,6 +2032,10 @@
                   <button type="button" id="assignClearBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer">Bỏ chọn</button>
                 </div>
               </div>
+              <label class="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-slate-300 cursor-pointer">
+                <input type="checkbox" id="newExamPublic" class="mt-0.5 accent-emerald-600">
+                <span class="text-xs leading-relaxed text-slate-700"><b class="text-slate-900">Công khai cho tất cả học viên</b><br>Mọi học viên, kể cả lớp khác, đều thấy và làm được đề này. Nếu không tích, chỉ các lớp được chọn bên dưới mới thấy.</span>
+              </label>
               <div id="assignClassList" class="flex flex-wrap gap-2"></div>
               <p id="assignClassHint" class="text-[11px] text-slate-600 leading-relaxed">Chỉ học viên thuộc các lớp được chọn mới thấy đề và được làm bài. Chưa chọn lớp nào thì đề chưa giao cho học viên.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3115,7 +3119,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     const splittingIds = new Set();
     async function migrateExamFlags(docs) {
       for (const d of docs) {
-        const want = !Array.isArray(d.assignedClassIds);
+        const want = d.isPublic === true;
         if (Array.isArray(d.sections) && d.sections.length && !splittingIds.has(d.id)) {
           // Đề cũ còn nội dung trong "exams" → chuyển nội dung sang "exam_contents" (chỉ bỏ khỏi exams khi đã chép xong)
           splittingIds.add(d.id);
@@ -3427,7 +3431,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const clean = JSON.parse(JSON.stringify(exam));
           const metaOnly = !!clean._metaOnly || !Array.isArray(clean.sections) || !clean.sections.length;
           delete clean._metaOnly;
-          clean.openToAll = !Array.isArray(clean.assignedClassIds);
+          clean.openToAll = clean.isPublic === true;
           if (metaOnly) {
             // Chỉ đổi thông tin chung (thư mục, giao lớp...) của đề chưa tải nội dung: KHÔNG đụng tới nội dung
             delete clean.sections;
@@ -4953,9 +4957,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
     function isExamAssignedToClassId(ex, classId) {
       if (ex && ex.isDraft) return false; // bản nháp: học viên chưa thấy
-      // Đề mẫu có sẵn của hệ thống: chỉ hiện khi GV/Quản trị đã giao về lớp
-      if (ex && ex.isBuiltIn && !(Array.isArray(ex.assignedClassIds) && ex.assignedClassIds.length)) return false;
-      if (!Array.isArray(ex.assignedClassIds)) return true; // đề cũ: chưa cấu hình giao lớp
+      if (ex && ex.isPublic === true) return true;            // đề CÔNG KHAI: mọi học viên đều thấy
+      if (!ex || !Array.isArray(ex.assignedClassIds)) return false;   // mặc định: chỉ lớp được giao mới thấy
       return !!classId && ex.assignedClassIds.includes(classId);
     }
     // 'open' | 'upcoming' | 'closed'
@@ -5650,10 +5653,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const className = String(cls.className || "").trim().toUpperCase();
       const grade = (className.match(/^\d+/) || [""])[0];
       return getAllAvailableExams().filter(ex => {
-        if (Array.isArray(ex.assignedClassIds)) return ex.assignedClassIds.includes(cls.id);
-        if (ex.isBuiltIn) return false; // đề mẫu chưa giao thì không tính vào lớp nào
-        const t = String(ex.targetClass || "").trim().toUpperCase().replace(/^LỚP\s*/, "");
-        return t === grade || t === className;
+        if (ex.isPublic === true) return true;
+        return Array.isArray(ex.assignedClassIds) && ex.assignedClassIds.includes(cls.id);
       });
     }
 
@@ -9582,7 +9583,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function examRecipients(ex) {
       if (!ex || ex.isDraft) return [];
       const all = window.allStudentsList || [];
-      if (!Array.isArray(ex.assignedClassIds)) return ex.isBuiltIn ? [] : all;
+      if (ex.isPublic === true) return all;
+      if (!Array.isArray(ex.assignedClassIds)) return [];
       return all.filter(st => st.classId && ex.assignedClassIds.includes(st.classId));
     }
     function showExamRecipients(examId) {
@@ -12254,7 +12256,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function setAssignFormFromExam(ex) {
       const allowed = getAllowedClassIdsForCurrentUser();
       const ids = (ex && Array.isArray(ex.assignedClassIds)) ? ex.assignedClassIds : [];
-      builderAssignLegacy = !!ex && !Array.isArray(ex.assignedClassIds);
+      builderAssignLegacy = false;
+      { const pc = document.getElementById("newExamPublic"); if (pc) pc.checked = !!(ex && ex.isPublic === true); }
       builderAssignPrevIds = allowed === null ? [] : ids.filter(id => !allowed.includes(id));
       renderAssignClassList(ids);
       document.getElementById("newExamOpenAt").value = toLocalInputValue(ex && ex.openAtMs);
@@ -12263,15 +12266,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       { const ap = document.getElementById("newExamAudioMaxPlays"); if (ap) ap.value = (ex && typeof ex.audioMaxPlays === "number") ? ex.audioMaxPlays : 2; }
       { const so = document.getElementById("newExamShuffleOpts"); if (so) so.checked = !!(ex && ex.shuffleOptions); const sq = document.getElementById("newExamShuffleQs"); if (sq) sq.checked = !!(ex && ex.shuffleQuestions); }
       const hint = document.getElementById("assignClassHint");
-      if (hint) hint.textContent = builderAssignLegacy
-        ? "Đề này đang mở cho mọi học viên (chưa cấu hình giao lớp). Chọn lớp để chỉ giao cho các lớp đó."
-        : "Chỉ học viên thuộc các lớp được chọn mới thấy đề và được làm bài. Chưa chọn lớp nào thì đề chưa giao cho học viên.";
+      if (hint) hint.textContent = "Chỉ học viên thuộc các lớp được chọn mới thấy đề và được làm bài, trừ khi bạn tích Công khai. Chưa chọn lớp nào và không công khai thì đề chưa giao cho học viên.";
     }
     function readAssignForm() {
       const checked = getCheckedAssignClassIds();
       const ids = Array.from(new Set([...checked, ...builderAssignPrevIds]));
       const parseMs = (id) => { const v = document.getElementById(id).value; if (!v) return null; const t = new Date(v).getTime(); return isNaN(t) ? null : t; };
-      return { ids, keepLegacy: builderAssignLegacy && ids.length === 0, openAtMs: parseMs("newExamOpenAt"), closeAtMs: parseMs("newExamCloseAt") };
+      return { ids, keepLegacy: false, isPublic: !!document.getElementById("newExamPublic")?.checked, openAtMs: parseMs("newExamOpenAt"), closeAtMs: parseMs("newExamCloseAt") };
     }
     document.getElementById("assignSelectAllBtn").addEventListener("click", () => {
       const allowed = getAllowedClassIdsForCurrentUser();
@@ -12433,9 +12434,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const updAssign = () => {
         const el = $("bldAssignSummary"); if (!el) return;
         const n = document.querySelectorAll("#assignClassList input:checked").length;
-        el.textContent = n ? `— đã chọn ${n} lớp` : "— chưa chọn lớp nào";
+        el.textContent = document.getElementById("newExamPublic")?.checked ? "— công khai cho tất cả" : (n ? `— đã chọn ${n} lớp` : "— chưa chọn lớp nào");
       };
       $("assignClassList")?.addEventListener("change", updAssign);
+      $("newExamPublic")?.addEventListener("change", updAssign);
       new MutationObserver(() => setTimeout(updAssign, 120)).observe($("assignClassList"), { childList: true, subtree: true });
       ["assignSelectAllBtn", "assignClearBtn"].forEach((id) => $(id)?.addEventListener("click", () => setTimeout(updAssign, 50)));
       updAssign();
@@ -13900,7 +13902,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       { const apEl = document.getElementById("newExamAudioMaxPlays"); const ap = parseInt(apEl ? apEl.value : "0", 10); assignFields.audioMaxPlays = (ap > 0 ? Math.min(ap, 9) : 0); }
       assignFields.shuffleOptions = !!document.getElementById("newExamShuffleOpts")?.checked;
       assignFields.shuffleQuestions = !!document.getElementById("newExamShuffleQs")?.checked;
-      if (!assign.keepLegacy) assignFields.assignedClassIds = assign.ids;
+      assignFields.assignedClassIds = assign.ids;
+      assignFields.isPublic = !!assign.isPublic;
       assignFields.folderId = document.getElementById("newExamFolder")?.value || null;
 
       if (isEditingBuiltIn) {
@@ -13993,7 +13996,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       showToast(
         isEditing
           ? `Đã cập nhật và xuất bản "${title}"!`
-          : `Đã tạo đề thi "${title}" thành công!${assign.keepLegacy || assign.ids.length ? "" : " Đề chưa được giao cho lớp nào – hãy bấm Chỉnh sửa để chọn lớp."}`
+          : `Đã tạo đề thi "${title}" thành công!${assign.isPublic || assign.ids.length ? "" : " Đề chưa được giao cho lớp nào – hãy bấm Chỉnh sửa để chọn lớp."}`
       );
       setTeacherActiveTab("manage_exams");
     });
@@ -14026,9 +14029,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               </div>
             </div>
             <div class="ex-assign">
-              <span class="font-bold">Giao về:</span> ${Array.isArray(ex.assignedClassIds)
+              <span class="font-bold">Giao về:</span> ${ex.isPublic === true ? "<span class=\"text-emerald-700 font-bold\">Công khai cho tất cả học viên</span>" : Array.isArray(ex.assignedClassIds)
                 ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
-                : (ex.isBuiltIn ? "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào (đề mẫu, học viên chưa thấy)</span>" : "Tất cả học viên (chưa cấu hình)")}
+                : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào (học viên chưa thấy)</span>"}
               <br><span class="font-bold">Học viên nhận đề:</span> <button type="button" onclick="showExamRecipients('${ex.id}')" class="font-bold text-[#0089CF] underline cursor-pointer">${examRecipients(ex).length} học viên (xem danh sách)</button>
               <br><span class="font-bold">Số lần làm:</span> ${examMaxAttempts(ex) ? "tối đa " + examMaxAttempts(ex) + " lần/học viên" : "không giới hạn"}
               ${(ex.openAtMs || ex.closeAtMs) ? `<br><span class="font-bold">Thời gian:</span> ${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}` : ""}
@@ -14063,9 +14066,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return `${q} câu • ${durLabel(ex)}`;
       };
       const assignText = (ex) => {
-        let t = Array.isArray(ex.assignedClassIds)
+        let t = ex.isPublic === true ? "Công khai" : Array.isArray(ex.assignedClassIds)
           ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "Chưa giao")
-          : (ex.isBuiltIn ? "Chưa giao" : "Tất cả HV");
+          : "Chưa giao";
         return t;
       };
       const timeText = (ex) => (ex.openAtMs || ex.closeAtMs) ? `${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → đóng " + fmtAssignTime(ex.closeAtMs) : ""}` : "Không giới hạn";
