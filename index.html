@@ -2051,12 +2051,12 @@
               <p class="text-[11px] text-slate-500">Để trống “mở từ” = mở ngay khi giao; để trống “kết thúc” = không giới hạn thời hạn.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Số lần được làm <span class="font-medium text-slate-500 whitespace-nowrap">(0 = tự do)</span></label>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Số lần được thi thật <span class="font-medium text-slate-500 whitespace-nowrap">(0 = tự do)</span></label>
                   <input type="number" id="newExamMaxAttempts" min="0" max="99" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm font-semibold">
                   <label class="block text-xs font-bold text-slate-700 mb-1 mt-3">Số lần nghe khi thi <span class="font-medium text-slate-500 whitespace-nowrap">(0 = tự do, chỉ MP3)</span></label>
                   <input type="number" id="newExamAudioMaxPlays" min="0" max="9" step="1" value="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#0089CF] outline-none text-sm font-semibold">
                 </div>
-                <p class="text-[11px] text-slate-500 leading-relaxed sm:pt-5">Nhập <b>0</b>: học viên làm không giới hạn số lần. Nhập số (ví dụ <b>2</b>): mỗi học viên chỉ làm tối đa số lần đó. Điểm hiển thị cho giáo viên là <b>điểm cao nhất</b>, kèm điểm từng lần.</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed sm:pt-5">Giới hạn này chỉ áp dụng cho <b>Thi thật</b>; <b>Luyện tập</b> luôn không giới hạn số lần. Nhập <b>0</b>: thi thật không giới hạn. Nhập số (ví dụ <b>2</b>): mỗi học viên chỉ thi thật tối đa số lần đó. Điểm hiển thị cho giáo viên là <b>điểm cao nhất</b>, kèm điểm từng lần.</p>
               </div>
             </div>
                 </div>
@@ -4987,22 +4987,28 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function bestAttemptOf(list) {
       return (list || []).reduce((b, r) => (!b || (Number(r.score) || 0) > (Number(b.score) || 0)) ? r : b, null);
     }
-    function studentExamBlockReason(ex) {
+    // Giới hạn số lần chỉ áp dụng cho THI THẬT. Luyện tập luôn không giới hạn.
+    function studentExamAttemptReason(ex) {
+      const maxA = examMaxAttempts(ex);
+      if (!maxA) return "";
+      const done = getStudentAttempts(ex.id, loggedAccount && loggedAccount.studentId);
+      if (done.length < maxA) return "";
+      const b = bestAttemptOf(done);
+      return `Bạn đã dùng hết ${maxA}/${maxA} lần thi thật đề này${b ? ". Điểm cao nhất của bạn: " + Number(b.score).toFixed(2) : ""}. Bạn vẫn có thể luyện tập không giới hạn.`;
+    }
+    function studentExamAccessReason(ex) {
       if (!ex) return "Không tìm thấy đề thi.";
       const cid = (loggedAccount && loggedAccount.role === "student") ? loggedAccount.classId : null;
       if (!isExamAssignedToClassId(ex, cid)) return "Đề thi này chưa được giao cho lớp của bạn.";
       const st = examWindowState(ex);
       if (st === "upcoming") return `Đề thi chưa mở. Mở lúc ${fmtAssignTime(ex.openAtMs)}.`;
       if (st === "closed") return `Đề thi đã kết thúc lúc ${fmtAssignTime(ex.closeAtMs)}, bạn không thể làm bài nữa.`;
-      const maxA = examMaxAttempts(ex);
-      if (maxA) {
-        const done = getStudentAttempts(ex.id, loggedAccount && loggedAccount.studentId);
-        if (done.length >= maxA) {
-          const b = bestAttemptOf(done);
-          return `Bạn đã dùng hết ${maxA}/${maxA} lần làm đề này. Điểm cao nhất của bạn: ${Number(b.score).toFixed(2)}.`;
-        }
-      }
       return "";
+    }
+    function studentExamBlockReason(ex, mode) {
+      const a = studentExamAccessReason(ex);
+      if (a || mode === "practice") return a;
+      return studentExamAttemptReason(ex);
     }
 
     // ===== NỘI DUNG ĐỀ: tải khi cần, nhớ tạm trong phiên =====
@@ -7463,20 +7469,20 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       window.refreshHubBadge = async function () { if (!me()) return; try { if (typeof waitFirebaseReady === "function") await waitFirebaseReady(6000); } catch (e) {} await loadHub(); setBadge(); };
       // Đề thi được giao cho lớp của học viên
       function myExams() { try { return getExamsVisibleToCurrentUser().filter((e) => !e.isDraft); } catch (e) { return []; } }
-      function examsOpenCount() { try { return myExams().filter((e) => !studentExamBlockReason(e)).length; } catch (e) { return 0; } }
+      function examsOpenCount() { try { return myExams().filter((e) => !studentExamAccessReason(e)).length; } catch (e) { return 0; } }
       function examsBody() {
         const a = me(), list = myExams();
         if (!list.length) return `<div class="att-empty">Lớp chưa được giao đề thi nào.</div>`;
         return list.map((ex) => {
-          const why = studentExamBlockReason(ex), st = examWindowState(ex);
+          const why = studentExamAccessReason(ex), st = examWindowState(ex), full = !!studentExamAttemptReason(ex);
           const done = getStudentAttempts(ex.id, a.studentId), best = bestAttemptOf(done), maxA = examMaxAttempts(ex);
-          const stTxt = st === "upcoming" ? "Chưa mở" : st === "closed" ? "Đã kết thúc" : why ? "Hết lượt làm" : "Đang mở";
+          const stTxt = st === "upcoming" ? "Chưa mở" : st === "closed" ? "Đã kết thúc" : why ? "Chưa giao" : full ? "Hết lượt thi thật" : "Đang mở";
           const stCol = why ? "#B45309" : "#047857";
           const win = (ex.openAtMs || ex.closeAtMs) ? `<div class="att-sub">${ex.openAtMs ? "Mở từ " + fmtAssignTime(ex.openAtMs) : "Mở ngay"}${ex.closeAtMs ? " • Kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}</div>` : "";
           return `<div class="p-card"><div class="p-top"><span class="p-b" style="background:#E0F2FE;color:#0B3C66">Đề thi</span><b>${escHtml(ex.title)}</b></div>
             <div class="att-sub">${examQuestionCount(ex)} câu • ${durLabel(ex)} • <b style="color:${stCol}">${stTxt}</b></div>${win}
-            <div class="att-sub">${maxA ? `Đã làm ${done.length}/${maxA} lần` : (done.length ? `Đã làm ${done.length} lần` : "Chưa làm")}${best ? ` • Điểm cao nhất: <b>${Number(best.score).toFixed(2)}</b>` : ""}</div>
-            <div class="att-actions" style="justify-content:flex-start"><button type="button" class="att-btn ${why ? "" : "pri"}" data-h-exam="${ex.id}" ${why ? "disabled" : ""}>${done.length ? "Làm lại" : "Làm bài"}</button></div></div>`;
+            <div class="att-sub">${maxA ? `Thi thật: ${done.length}/${maxA} lần` : (done.length ? `Thi thật: ${done.length} lần` : "Chưa thi thật")} • Luyện tập không giới hạn${best ? ` • Điểm cao nhất: <b>${Number(best.score).toFixed(2)}</b>` : ""}</div>
+            <div class="att-actions" style="justify-content:flex-start"><button type="button" class="att-btn ${why ? "" : "pri"}" data-h-exam="${ex.id}" ${why ? "disabled" : ""}>${done.length ? "Làm lại / Luyện tập" : "Làm bài"}</button></div></div>`;
         }).join("");
       }
       function hubBody() {
@@ -9173,7 +9179,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           ${exams.map((ex) => {
             const totalQ = examQuestionCount(ex);
             const purposeBadgeText = formatExamPurposeBadge(ex);
-            const blockMsg = isTeacher ? "" : studentExamBlockReason(ex);
+            const blockMsg = isTeacher ? "" : studentExamAccessReason(ex);
             const winText = (ex.openAtMs || ex.closeAtMs)
               ? `<p class="text-[11px] font-bold ${blockMsg ? "text-amber-700" : "text-emerald-700"} mt-1">${ex.openAtMs ? "Mở từ " + fmtAssignTime(ex.openAtMs) : "Mở ngay"}${ex.closeAtMs ? " • Kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}</p>`
               : "";
@@ -9183,7 +9189,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               const done = getStudentAttempts(ex.id, loggedAccount && loggedAccount.studentId);
               const best = bestAttemptOf(done);
               if (maxA || done.length) {
-                attemptText = `<p class="text-[11px] font-bold text-slate-700 mt-1">${maxA ? `Đã làm ${done.length}/${maxA} lần` : (done.length ? `Đã làm ${done.length} lần (không giới hạn)` : "Không giới hạn số lần")}${best ? ` • Điểm cao nhất: <span class="text-[#006EAB]">${Number(best.score).toFixed(2)}</span>` : ""}</p>`;
+                attemptText = `<p class="text-[11px] font-bold text-slate-700 mt-1">${maxA ? `Thi thật: đã làm ${done.length}/${maxA} lần${done.length >= maxA ? " (hết lượt)" : ""}` : (done.length ? `Thi thật: đã làm ${done.length} lần (không giới hạn)` : "Thi thật không giới hạn số lần")}. Luyện tập không giới hạn.${best ? ` • Điểm cao nhất: <span class="text-[#006EAB]">${Number(best.score).toFixed(2)}</span>` : ""}</p>`;
               }
             }
             return `
@@ -9245,7 +9251,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       const targetExam = getAllAvailableExams().find(ex => ex.id === examId) || getResolvedBuiltInExam();
       if (!isTeacher) {
-        const why = studentExamBlockReason(targetExam);
+        const why = studentExamAccessReason(targetExam);
         if (why) { showToast(why, "error"); renderHomeExamCatalog(); return; }
       }
       const totalQ = examQuestionCount(targetExam);
@@ -9265,6 +9271,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const goBtn = document.querySelector('#practiceModeModal [data-start-mode="practice"]');
         if (goBtn) goBtn.textContent = ok ? `Tiếp tục luyện tập (đã làm ${Object.keys(pr.answers || {}).length}/${totalQ} câu)` : "Vào luyện tập";
         document.getElementById("practiceRestartBtn")?.classList.toggle("hidden", !ok);
+      }
+      {
+        const tb = document.querySelector('#practiceModeModal [data-start-mode="timed"]');
+        const ar = isTeacher ? "" : studentExamAttemptReason(targetExam);
+        if (tb) { tb.disabled = !!ar; tb.title = ar; tb.classList.toggle("opacity-50", !!ar); tb.classList.toggle("cursor-not-allowed", !!ar); }
+        let note = document.getElementById("modeAttemptNote");
+        if (!note) { note = document.createElement("p"); note.id = "modeAttemptNote"; note.className = "text-xs font-bold text-amber-700 mt-2"; const meta = document.getElementById("modeModalExamMeta"); meta && meta.insertAdjacentElement("afterend", note); }
+        note.textContent = ar; note.classList.toggle("hidden", !ar);
+        if (ar) { const pr2 = document.querySelector('input[name="modalExamMode"][value="practice"]'); if (pr2) pr2.checked = true; }
       }
       document.getElementById("practiceModeModal").classList.remove("hidden");
       ensureExamContent(targetExam.id); // tải sẵn nội dung đề trong lúc học viên chọn chế độ
@@ -9433,7 +9448,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         state.studentName = (loggedAccount && loggedAccount.name) || "Giáo viên Quản lý";
         state.studentClass = "Ban Chuyên môn";
       } else if (isStudentLogged) {
-        const whyBlocked = studentExamBlockReason(getAllAvailableExams().find(ex => ex.id === state.selectedExamId));
+        const whyBlocked = studentExamBlockReason(getAllAvailableExams().find(ex => ex.id === state.selectedExamId), state.examMode);
         if (whyBlocked) { showToast(whyBlocked, "error"); renderHomeExamCatalog(); return; }
         state.studentName = loggedAccount.name;
         state.studentClass = loggedAccount.className;
@@ -14033,7 +14048,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                 ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
                 : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào (học viên chưa thấy)</span>"}
               <br><span class="font-bold">Học viên nhận đề:</span> <button type="button" onclick="showExamRecipients('${ex.id}')" class="font-bold text-[#0089CF] underline cursor-pointer">${examRecipients(ex).length} học viên (xem danh sách)</button>
-              <br><span class="font-bold">Số lần làm:</span> ${examMaxAttempts(ex) ? "tối đa " + examMaxAttempts(ex) + " lần/học viên" : "không giới hạn"}
+              <br><span class="font-bold">Số lần thi thật:</span> ${examMaxAttempts(ex) ? "tối đa " + examMaxAttempts(ex) + " lần/học viên" : "không giới hạn"} (luyện tập không giới hạn)
               ${(ex.openAtMs || ex.closeAtMs) ? `<br><span class="font-bold">Thời gian:</span> ${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}` : ""}
             </div>
             <div class="ex-actions">
