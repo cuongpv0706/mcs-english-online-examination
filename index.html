@@ -7438,7 +7438,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const b = e.target.closest && e.target.closest("#stuHome [data-sh]"); if (!b) return;
         const k = b.dataset.sh;
         if (k === "practice") { const l = document.getElementById("snPracticeLink") || document.getElementById("snPracticeLinkM"); if (l) l.click(); return; }
-        if (["sched", "homework", "notice"].includes(k)) H.want = k;
+        if (["sched", "homework", "notice", "exams"].includes(k)) H.want = k;
         const l = document.getElementById("snHubLink"); if (l) l.click();
       });
       function setBadge() {
@@ -7447,6 +7447,24 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         ["snHubLink", "snHubLinkM"].forEach((id) => { const b = document.getElementById(id); if (!b) return; b.innerHTML = `Lớp của tôi${n ? ` <span class="hub-dot">${n}</span>` : ""}`; });
       }
       window.refreshHubBadge = async function () { if (!me()) return; try { if (typeof waitFirebaseReady === "function") await waitFirebaseReady(6000); } catch (e) {} await loadHub(); setBadge(); };
+      // Đề thi được giao cho lớp của học viên
+      function myExams() { try { return getExamsVisibleToCurrentUser().filter((e) => !e.isDraft); } catch (e) { return []; } }
+      function examsOpenCount() { try { return myExams().filter((e) => !studentExamBlockReason(e)).length; } catch (e) { return 0; } }
+      function examsBody() {
+        const a = me(), list = myExams();
+        if (!list.length) return `<div class="att-empty">Lớp chưa được giao đề thi nào.</div>`;
+        return list.map((ex) => {
+          const why = studentExamBlockReason(ex), st = examWindowState(ex);
+          const done = getStudentAttempts(ex.id, a.studentId), best = bestAttemptOf(done), maxA = examMaxAttempts(ex);
+          const stTxt = st === "upcoming" ? "Chưa mở" : st === "closed" ? "Đã kết thúc" : why ? "Hết lượt làm" : "Đang mở";
+          const stCol = why ? "#B45309" : "#047857";
+          const win = (ex.openAtMs || ex.closeAtMs) ? `<div class="att-sub">${ex.openAtMs ? "Mở từ " + fmtAssignTime(ex.openAtMs) : "Mở ngay"}${ex.closeAtMs ? " • Kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}</div>` : "";
+          return `<div class="p-card"><div class="p-top"><span class="p-b" style="background:#E0F2FE;color:#0B3C66">Đề thi</span><b>${escHtml(ex.title)}</b></div>
+            <div class="att-sub">${examQuestionCount(ex)} câu • ${durLabel(ex)} • <b style="color:${stCol}">${stTxt}</b></div>${win}
+            <div class="att-sub">${maxA ? `Đã làm ${done.length}/${maxA} lần` : (done.length ? `Đã làm ${done.length} lần` : "Chưa làm")}${best ? ` • Điểm cao nhất: <b>${Number(best.score).toFixed(2)}</b>` : ""}</div>
+            <div class="att-actions" style="justify-content:flex-start"><button type="button" class="att-btn ${why ? "" : "pri"}" data-h-exam="${ex.id}" ${why ? "disabled" : ""}>${done.length ? "Làm lại" : "Làm bài"}</button></div></div>`;
+        }).join("");
+      }
       function hubBody() {
         const a = me(), c = getClass(a.classId);
         const notices = H.posts.filter((p) => p.type === "notice").sort((x, y) => (!!y.pinned - !!x.pinned) || ((y.createdAt || 0) - (x.createdAt || 0)));
@@ -7454,7 +7472,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const pend = hws.filter((p) => !H.done.has(p.id)).length;
         const tab = (v, t, n) => `<button type="button" data-h-tab="${v}" class="${H.tab === v ? "on" : ""}">${t}${n ? ` <span class="hub-dot">${n}</span>` : ""}</button>`;
         let body = "";
-        if (H.tab === "notice") body = notices.map((p) => `<div class="p-card ${p.pinned ? "pin" : ""}"><div class="p-top">${p.pinned ? `<span class="p-b pinb">Ghim</span>` : ""}<b>${escHtml(p.title)}</b></div><div class="att-sub">${when(p.createdAt)}${p.authorName ? " • " + escHtml(p.authorName) : ""}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}<div class="att-actions" style="justify-content:flex-start">${linkBtn(p.link)}</div></div>`).join("") || `<div class="att-empty">Chưa có thông báo nào.</div>`;
+        if (H.tab === "exams") body = examsBody();
+        else if (H.tab === "notice") body = notices.map((p) => `<div class="p-card ${p.pinned ? "pin" : ""}"><div class="p-top">${p.pinned ? `<span class="p-b pinb">Ghim</span>` : ""}<b>${escHtml(p.title)}</b></div><div class="att-sub">${when(p.createdAt)}${p.authorName ? " • " + escHtml(p.authorName) : ""}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}<div class="att-actions" style="justify-content:flex-start">${linkBtn(p.link)}</div></div>`).join("") || `<div class="att-empty">Chưa có thông báo nào.</div>`;
         else if (H.tab === "homework") body = hws.map((p) => { const d = H.done.has(p.id), over = !d && p.dueDate && p.dueDate < todayStr();
           return `<div class="p-card ${d ? "done" : ""}"><div class="p-top"><span class="p-b homework">Bài tập</span><b>${escHtml(p.title)}</b></div><div class="att-sub">${p.dueDate ? `Hạn nộp: <b style="color:${over ? "#B91C1C" : "#047857"}">${dmy(p.dueDate)}${over ? " (quá hạn)" : ""}</b> • ` : ""}đăng ${when(p.createdAt)}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}
           <div class="att-actions" style="justify-content:flex-start">${linkBtn(p.link)}<button type="button" class="att-btn ${d ? "" : "pri"}" data-h-done="${p.id}">${d ? "✓ Đã làm xong (bấm để bỏ)" : "Đánh dấu đã làm xong"}</button></div></div>`; }).join("") || `<div class="att-empty">Chưa có bài tập nào.</div>`;
@@ -7463,7 +7482,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         else { const sc = c && c.schedule, sl = !sc ? [] : Array.isArray(sc.slots) ? sc.slots : ((sc.days || []).length ? [{ days: sc.days, from: sc.from, to: sc.to, room: sc.room }] : []);
           body = sl.length ? `<div class="p-card">${sl.map((x) => `<div class="p-slot"><b>${DAYS.filter((d) => (x.days || []).includes(d[0])).map((d) => d[1]).join(", ")}</b> ${escHtml(x.from || "")}${x.to ? "–" + escHtml(x.to) : ""}${x.room ? " • " + escHtml(x.room) : ""}</div>`).join("")}${sc && sc.teacher ? `<div class="att-sub" style="margin-top:6px">Giáo viên: ${escHtml(sc.teacher)}</div>` : ""}${sc && sc.startDate ? `<div class="att-sub">Khai giảng: ${dmy(sc.startDate)}${sc.endDate ? " • Kết thúc: " + dmy(sc.endDate) : ""}</div>` : ""}</div>` : `<div class="att-empty">Lớp chưa có lịch học. Hãy hỏi thầy cô.</div>`; }
         return `<div class="hub-head"><div><div class="hub-t">Lớp ${escHtml(c ? c.className : a.className || "")}</div><div class="att-sub">Xin chào ${escHtml(a.name)}</div></div><button type="button" class="att-btn" data-h-close>Đóng ✕</button></div>
-          <div class="att-seg" style="margin:12px 0">${tab("notice", "Thông báo")}${tab("homework", "Bài tập", pend)}${tab("material", "Tài liệu")}${tab("sched", "Lịch học")}</div>${body}`;
+          <div class="att-seg" style="margin:12px 0">${tab("notice", "Thông báo")}${tab("exams", "Đề thi", examsOpenCount())}${tab("homework", "Bài tập", pend)}${tab("material", "Tài liệu")}${tab("sched", "Lịch học")}</div>${body}`;
       }
       async function openHub() {
         if (!me()) return;
@@ -7480,6 +7499,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const rerender = () => { s.innerHTML = `<div class="hub-wrap att">${hubBody()}</div>`; };
         if (t.hasAttribute("data-h-close")) { s.style.display = "none"; return; }
         if (t.dataset.hTab) { H.tab = t.dataset.hTab; rerender(); return; }
+        if (t.dataset.hExam) { s.style.display = "none"; try { window.scrollTo(0, 0); } catch (e) {} openPracticeModeModal(t.dataset.hExam); return; }
         if (t.dataset.hDone) {
           const id = t.dataset.hDone, a = me(), want = !H.done.has(id); t.disabled = true;
           try { await window.setHwDone(id, a.studentId, a.classId, want); want ? H.done.add(id) : H.done.delete(id); } catch (e) { console.warn(e); showToast("Chưa lưu được. Hãy thử lại.", "error"); }
