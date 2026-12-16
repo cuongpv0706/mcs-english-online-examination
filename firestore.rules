@@ -86,7 +86,7 @@ service cloud.firestore {
       allow update: if isAdmin() || (isSelf(id) && (onlyLastLogin() || onlyProfile()));
     }
 
-    // Mật khẩu dạng chữ (để Quản trị xem và gửi lại cho học viên): chỉ Quản trị
+    // Mật khẩu tài khoản (đã MÃ HÓA bằng mật khẩu chủ của Quản trị) và "_vault": chỉ Quản trị
     match /credentials/{id} {
       allow read, write: if isAdmin();
     }

@@ -3216,6 +3216,127 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     // Mật khẩu: chỉ Quản trị đọc được (bộ sưu tập credentials); tài khoản chỉ giữ bản băm
     let credMap = {}, rawStudents = [], rawTeachers = [];
+    // ===== KÉT MẬT KHẨU: mật khẩu tài khoản được MÃ HÓA (AES-GCM) bằng "mật khẩu chủ" của Quản trị trước khi lưu =====
+    // Kho dữ liệu hay file sao lưu bị lộ cũng chỉ thấy chuỗi mã hóa. Khóa chỉ nằm trong bộ nhớ trình duyệt (và phiên làm việc hiện tại).
+    let credKey = null, credRaw = [], credVault = null, credPrompted = false, credSeq = 0;
+    window.credLocked = true;
+    const VAULT_ID = "_vault", VAULT_CHECK = "MCS-VAULT-OK";
+    const b64e = (u) => { let t = ""; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return btoa(t); };
+    const b64d = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+    async function deriveVaultKey(pass, salt) {
+      const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+    }
+    async function encPw(text) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, credKey, new TextEncoder().encode(text)));
+      return "v1." + b64e(iv) + "." + b64e(ct);
+    }
+    async function decPw(str) {
+      const [, iv, ct] = String(str).split(".");
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(iv) }, credKey, b64d(ct)));
+    }
+    function setCredKey(k) { credKey = k; window.credLocked = !k; if (!k) { try { sessionStorage.removeItem("mc_cv_key"); } catch (e) {} } }
+    async function restoreCredKey() {
+      if (credKey || !credVault) return;
+      let raw = ""; try { raw = sessionStorage.getItem("mc_cv_key") || ""; } catch (e) {}
+      if (!raw) return;
+      try {
+        const k = await crypto.subtle.importKey("raw", b64d(raw), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
+        const prev = credKey; credKey = k;
+        if ((await decPw(credVault.check)) === VAULT_CHECK) { window.credLocked = false; return; }
+        credKey = prev;
+      } catch (e) { credKey = null; }
+    }
+    async function rebuildCreds() {
+      const seq = ++credSeq, m = {};
+      credVault = credRaw.find((c) => c.id === VAULT_ID) || null;
+      await restoreCredKey();
+      for (const c of credRaw) {
+        if (c.id === VAULT_ID) continue;
+        let pw = typeof c.password === "string" ? c.password : "";
+        if (!pw && c.pwEnc && credKey) { try { pw = await decPw(c.pwEnc); } catch (e) { pw = ""; } }
+        m[c.id] = { ...c, password: pw };
+      }
+      if (seq !== credSeq) return;
+      credMap = m; pushStudents(); pushTeachers();
+      if (credKey) migrateLegacyCreds();
+      else if (!credPrompted && window.__isAdminSync) { credPrompted = true; setTimeout(() => { try { window.unlockCredVault(); } catch (e) {} }, 400); }
+    }
+    let migratingCreds = false;
+    async function migrateLegacyCreds() {   // mật khẩu cũ còn ở dạng chữ thường → mã hóa rồi ghi đè (xóa bản chữ thường)
+      if (migratingCreds || !credKey) return; migratingCreds = true;
+      try {
+        for (const c of credRaw) {
+          if (c.id === VAULT_ID || typeof c.password !== "string" || !c.password) continue;
+          try { await setDoc(doc(db, "credentials", c.id), { kind: c.kind || "student", username: c.username || "", pwEnc: await encPw(c.password) }); } catch (e) { console.warn("Chưa mã hóa được mật khẩu:", c.id, e); }
+        }
+      } finally { migratingCreds = false; }
+    }
+    // Lưu mật khẩu (đã mã hóa). Trả về true nếu đã lưu; false nếu Quản trị chưa mở khóa két.
+    async function putCred(id, kind, username, pw, noPrompt) {
+      if (!credKey && !noPrompt) await window.unlockCredVault();
+      if (!credKey) return false;
+      await setDoc(doc(db, "credentials", id), { kind, username: username || "", pwEnc: await encPw(pw) });
+      credMap[id] = { ...(credMap[id] || {}), id, kind, username: username || "", password: pw, pwEnc: "1" };
+      return true;
+    }
+    window.unlockCredVault = function () {
+      if (credKey) return Promise.resolve(true);
+      if (window.__vaultModal) return window.__vaultModal;
+      window.__vaultModal = new Promise(async (resolve) => {
+        let v = credVault;
+        try { const g = await getDoc(doc(db, "credentials", VAULT_ID)); v = g.exists() ? { id: g.id, ...g.data() } : null; credVault = v; } catch (e) { console.warn(e); }
+        const creating = !v;
+        const box = document.createElement("div");
+        box.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+        box.innerHTML = `<form style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:inherit">
+          <h3 style="margin:0 0 6px;font-size:17px;font-weight:800;color:#0B3C66">${creating ? "Tạo mật khẩu chủ cho két mật khẩu" : "Mở khóa két mật khẩu"}</h3>
+          <p style="margin:0 0 12px;font-size:13px;color:#475569;line-height:1.5">${creating
+            ? "Mật khẩu của học viên và giáo viên sẽ được mã hóa bằng mật khẩu chủ này trước khi lưu. Mật khẩu chủ <b>không thể khôi phục</b>: nếu quên, thầy sẽ không xem hoặc cấp lại được mật khẩu cũ (vẫn tạo được tài khoản mới)."
+            : "Nhập mật khẩu chủ để xem mật khẩu tài khoản và cấp lại mật khẩu cho học viên, giáo viên."}</p>
+          <input type="password" id="vaultPw1" autocomplete="new-password" placeholder="Mật khẩu chủ${creating ? " (tối thiểu 8 ký tự)" : ""}" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:14px;margin-bottom:8px">
+          ${creating ? `<input type="password" id="vaultPw2" autocomplete="new-password" placeholder="Nhập lại mật khẩu chủ" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:14px;margin-bottom:8px">` : ""}
+          <div id="vaultErr" style="color:#B91C1C;font-size:12.5px;min-height:16px;margin-bottom:8px"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button type="button" id="vaultLater" style="padding:9px 14px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;font-weight:700;font-size:13px;cursor:pointer">Để sau</button>
+            <button type="submit" id="vaultOk" style="padding:9px 16px;border-radius:10px;border:0;background:#0089CF;color:#fff;font-weight:800;font-size:13px;cursor:pointer">${creating ? "Tạo két" : "Mở khóa"}</button>
+          </div></form>`;
+        document.body.appendChild(box);
+        const err = (t) => { box.querySelector("#vaultErr").textContent = t; };
+        const done = (ok) => { box.remove(); window.__vaultModal = null; resolve(ok); };
+        box.querySelector("#vaultLater").onclick = () => done(false);
+        box.querySelector("#vaultPw1").focus();
+        box.querySelector("form").onsubmit = async (ev) => {
+          ev.preventDefault();
+          const p1 = box.querySelector("#vaultPw1").value, btn = box.querySelector("#vaultOk");
+          try {
+            if (creating) {
+              if (p1.length < 8) return err("Mật khẩu chủ cần tối thiểu 8 ký tự.");
+              if (p1 !== box.querySelector("#vaultPw2").value) return err("Hai lần nhập chưa giống nhau.");
+              btn.disabled = true; btn.textContent = "Đang tạo...";
+              const salt = crypto.getRandomValues(new Uint8Array(16));
+              credKey = await deriveVaultKey(p1, salt);
+              const check = await encPw(VAULT_CHECK);
+              await setDoc(doc(db, "credentials", VAULT_ID), { vault: true, salt: b64e(salt), check, v: 1, createdAt: Date.now() });
+              credVault = { id: VAULT_ID, vault: true, salt: b64e(salt), check };
+            } else {
+              btn.disabled = true; btn.textContent = "Đang kiểm tra...";
+              const k = await deriveVaultKey(p1, b64d(v.salt));
+              const prev = credKey; credKey = k;
+              let ok = false; try { ok = (await decPw(v.check)) === VAULT_CHECK; } catch (e) {}
+              if (!ok) { credKey = prev; btn.disabled = false; btn.textContent = "Mở khóa"; return err("Mật khẩu chủ chưa đúng."); }
+            }
+            window.credLocked = false;
+            try { sessionStorage.setItem("mc_cv_key", b64e(new Uint8Array(await crypto.subtle.exportKey("raw", credKey)))); } catch (e) {}
+            await rebuildCreds();
+            if (typeof showToast === "function") showToast(creating ? "Đã tạo két mật khẩu. Mật khẩu cũ đang được mã hóa." : "Đã mở khóa két mật khẩu.");
+            done(true);
+          } catch (e) { console.warn(e); if (window.credLocked) credKey = null; btn.disabled = false; btn.textContent = creating ? "Tạo két" : "Mở khóa"; err("Có lỗi, thầy thử lại nhé."); }
+        };
+      });
+      return window.__vaultModal;
+    };
     const withCred = (list) => list.map((x) => (credMap[x.id] && credMap[x.id].password) ? { ...x, password: credMap[x.id].password } : x);
     function pushStudents() { setList("allStudentsList", withCred(rawStudents), null, "onRosterDataChanged"); }
     function pushTeachers() { setList("allTeachersList", withCred(rawTeachers), null, "onTeacherAccountsChanged"); }
@@ -3226,7 +3347,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         migratingIds.add(d.id);
         try {
           const hash = await window.hashAccountPassword(d.username || "", d.password);
-          await setDoc(doc(db, "credentials", d.id), { kind: coll === "teachers" ? "teacher" : "student", username: d.username || "", password: d.password });
+          if (!(await putCred(d.id, coll === "teachers" ? "teacher" : "student", d.username || "", d.password, true))) { migratingIds.delete(d.id); continue; }
           await updateDoc(doc(db, coll, d.id), { passwordHash: hash, password: deleteField() });
         } catch (e) { console.warn("Chưa chuyển được mật khẩu sang dạng bảo mật:", d.id, e); migratingIds.delete(d.id); }
       }
@@ -3254,7 +3375,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
 
     function resetLists() {
-      rawStudents = []; rawTeachers = []; credMap = {};
+      rawStudents = []; rawTeachers = []; credMap = {}; credRaw = [];
       window.allSubmissionsList = []; window.allClassesList = []; window.allStudentsList = [];
       window.allTeachersList = []; window.allFlashcardsList = []; window.allRegistrationsList = []; window.allDecksList = [];
     }
@@ -3267,6 +3388,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       roleKey = key; dynKey = "";
       unsubList(roleSubs); unsubList(dynSubs);
       window.__examsFullSync = ctx.role === "admin" || ctx.role === "teacher"; window.__examsSynced = 0;
+      window.__isAdminSync = ctx.role === "admin"; credPrompted = false; if (ctx.role !== "admin") { setCredKey(null); credRaw = []; credVault = null; }
       resetLists();
       ["refreshTeacherDashboard", "onRosterDataChanged", "onTeacherAccountsChanged", "onFlashcardsChanged", "onRegistrationsChanged"]
         .forEach((n) => { if (typeof window[n] === "function") { try { window[n](); } catch (e) {} } });
@@ -3274,7 +3396,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (ctx.role === "admin") {
         listenQ(collection(db, "exam_submissions"), (d) => setList("allSubmissionsList", d, SORTS.subs, "refreshTeacherDashboard"), "bài nộp");
         listenQ(collection(db, "classes"), (d) => setList("allClassesList", d, SORTS.classes, "onRosterDataChanged"), "lớp");
-        listenQ(collection(db, "credentials"), (d) => { credMap = {}; d.forEach((c) => { credMap[c.id] = c; }); pushStudents(); pushTeachers(); }, "mật khẩu");
+        listenQ(collection(db, "credentials"), (d) => { credRaw = d; rebuildCreds(); }, "mật khẩu");
         listenQ(collection(db, "students"), (d) => { rawStudents = d; pushStudents(); migrateSecrets("students", d); }, "học viên");
         listenQ(collection(db, "teachers"), (d) => { rawTeachers = d; pushTeachers(); migrateSecrets("teachers", d); }, "giáo viên");
         listenQ(collection(db, "flashcards"), (d) => setList("allFlashcardsList", d, SORTS.fc, "onFlashcardsChanged"), "flashcard");
@@ -3359,6 +3481,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     };
     // Đổi mật khẩu Firebase của 1 tài khoản (dùng mật khẩu cũ lưu ở "credentials" để đăng nhập app phụ)
     window.syncAuthPassword = async function (kind, refId, username, newPw) {
+      if (!credKey && credRaw.some((c) => c.id === refId && c.pwEnc)) await window.unlockCredVault();
       const sa = getSecAuth(), email = acctEmail(kind, username), oldPw = credMap[refId] && credMap[refId].password;
       if (oldPw) {
         try { const c = await signInWithEmailAndPassword(sa, email, oldPw); await updatePassword(c.user, newPw); try { await signOut(sa); } catch (e) {} return true; }
@@ -3370,6 +3493,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // Xóa người dùng Firebase + accounts/{uid} của 1 tài khoản (nếu có)
     window.removeAuthAccount = async function (kind, rec) {
       if (!rec) return;
+      if (!credKey && credRaw.some((c) => c.id === rec.id && c.pwEnc)) await window.unlockCredVault();
       const sa = getSecAuth(), oldPw = credMap[rec.id] && credMap[rec.id].password;
       if (rec.authUid) { try { await deleteDoc(doc(db, "accounts", rec.authUid)); } catch (e) { console.warn(e); } }
       if (rec.username && oldPw) { try { const c = await signInWithEmailAndPassword(sa, acctEmail(kind, rec.username), oldPw); await deleteUser(c.user); } catch (e) { console.warn("Không xóa được người dùng Firebase:", e && e.code); } }
@@ -3716,7 +3840,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const clean = { ...data }; const pw = clean.password; delete clean.password;
           if (pw) clean.passwordHash = await window.hashAccountPassword(clean.username || "", pw);
           const ref = doc(collection(db, "students"));
-          if (pw) await setDoc(doc(db, "credentials", ref.id), { kind: "student", username: clean.username || "", password: pw });
+          if (pw) { try { await putCred(ref.id, "student", clean.username || "", pw); } catch (e) { console.warn("Chưa lưu được mật khẩu mã hóa:", e); } }
           await setDoc(ref, clean);
           if (pw && clean.username) {
             try { await window.ensureAuthAccount("student", ref.id, clean.username, pw); }
@@ -3747,7 +3871,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const clean = { ...data }; const pw = clean.password; delete clean.password;
           if (pw) clean.passwordHash = await window.hashAccountPassword(clean.username || "", pw);
           const ref = doc(collection(db, "teachers"));
-          if (pw) await setDoc(doc(db, "credentials", ref.id), { kind: "teacher", username: clean.username || "", password: pw });
+          if (pw) { try { await putCred(ref.id, "teacher", clean.username || "", pw); } catch (e) { console.warn("Chưa lưu được mật khẩu mã hóa:", e); } }
           await setDoc(ref, clean);
           if (pw && clean.username) {
             try { await window.ensureAuthAccount("teacher", ref.id, clean.username, pw); }
@@ -3803,7 +3927,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             const uname = p.username || rec.username || "";
             let authOk = false;
             if (p.password.length >= 6) { try { authOk = await window.syncAuthPassword("student", studentId, uname, p.password); } catch (e) { console.warn("Chưa đổi được mật khẩu đăng nhập an toàn:", e); if (typeof showToast === "function") showToast("Chưa đổi được mật khẩu đăng nhập (" + ((e && e.code) || "lỗi") + ").", "error"); } }
-            await setDoc(doc(db, "credentials", studentId), { kind: "student", username: uname, password: p.password });
+            try { await putCred(studentId, "student", uname, p.password); } catch (e) { console.warn("Chưa lưu được mật khẩu mã hóa:", e); }
             if (!authOk) p.passwordHash = await window.hashAccountPassword(uname, p.password);
           }
           if ("password" in p) p.password = deleteField();
@@ -3830,7 +3954,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             const uname = p.username || rec.username || "";
             let authOk = false;
             if (p.password.length >= 6) { try { authOk = await window.syncAuthPassword("teacher", teacherId, uname, p.password); } catch (e) { console.warn("Chưa đổi được mật khẩu đăng nhập an toàn:", e); if (typeof showToast === "function") showToast("Chưa đổi được mật khẩu đăng nhập (" + ((e && e.code) || "lỗi") + ").", "error"); } }
-            await setDoc(doc(db, "credentials", teacherId), { kind: "teacher", username: uname, password: p.password });
+            try { await putCred(teacherId, "teacher", uname, p.password); } catch (e) { console.warn("Chưa lưu được mật khẩu mã hóa:", e); }
             if (!authOk) p.passwordHash = await window.hashAccountPassword(uname, p.password);
           }
           if ("password" in p) p.password = deleteField();
@@ -5651,7 +5775,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return `<span class="acct-avatar" style="background:${ACCT_COLORS[h % ACCT_COLORS.length]}">${escHtml(ch)}</span>`;
     }
     function acctPwCell(pw) {
-      if (!pw) return `<span class="acct-muted">—</span>`;
+      if (!pw) return window.credLocked ? `<button type="button" class="acct-muted" style="text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font:inherit" onclick="unlockCredVault()">Mở khóa</button>` : `<span class="acct-muted">—</span>`;
       return `<div class="acct-pw"><code data-pw="${escHtml(pw)}" data-shown="0">••••••••</code><button type="button" class="acct-eye" onclick="toggleAcctPw(this)" title="Hiện / ẩn mật khẩu" aria-label="Hiện / ẩn mật khẩu">Hiện</button></div>`;
     }
     window.toggleAcctPw = function(btn) {
