@@ -110,6 +110,19 @@ service cloud.firestore {
       allow write: if isStaff();
     }
 
+    // Bộ flashcard giáo viên giao về lớp (học viên chỉ đọc)
+    match /flashcard_decks/{id} {
+      allow read: if isMember();
+      allow write: if isStaff();
+    }
+
+    // Từ vựng cá nhân của học viên (lưu khi Luyện tập)
+    match /student_flashcards/{id} {
+      allow read, delete: if isStaff() || (isStudent() && resource.data.studentId == acc().refId);
+      allow create: if isStaff() || (isStudent() && request.resource.data.studentId == acc().refId);
+      allow update: if isStaff() || (isStudent() && resource.data.studentId == acc().refId && request.resource.data.studentId == acc().refId);
+    }
+
     // Điểm danh: id = lớp_ngày; chỉ giáo viên / Quản trị
     match /attendance/{id} {
       allow read, delete: if isStaff();

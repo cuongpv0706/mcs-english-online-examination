@@ -1183,7 +1183,7 @@
             <span>Sổ điểm &amp; nhận xét</span>
           </button>
           <button type="button" data-teacher-tab="posts" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
-            <span>Bài tập &amp; thông báo</span>
+            <span>Tài liệu lớp học</span>
           </button>
           <button type="button" data-teacher-tab="create_exam" class="teacher-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-1.5">
             <span>Tạo đề thi</span>
@@ -3091,7 +3091,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       window[key] = arr;
       const badge = document.getElementById("cloudSyncBadge");
       if (badge) badge.textContent = `● Đã đồng bộ (${(window.allSubmissionsList || []).length} bài nộp)`;
-      if (cbName && typeof window[cbName] === "function") { try { window[cbName](); } catch (e) { console.warn(e); } }
+      if (cbName) scheduleCb(cbName);
+    }
+    // Khi nhiều bộ sưu tập về cùng lúc (lúc mới đăng nhập), chỉ vẽ lại 1 lần thay vì mỗi bộ một lần
+    const cbTimers = {};
+    function scheduleCb(cbName) {
+      if (cbTimers[cbName]) return;
+      cbTimers[cbName] = setTimeout(() => {
+        cbTimers[cbName] = 0;
+        if (typeof window[cbName] === "function") { try { window[cbName](); } catch (e) { console.warn(e); } }
+      }, 80);
     }
     function emitExams(docs) {
       const first = examsFirst; examsFirst = false;
@@ -3141,7 +3150,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function resetLists() {
       rawStudents = []; rawTeachers = []; credMap = {};
       window.allSubmissionsList = []; window.allClassesList = []; window.allStudentsList = [];
-      window.allTeachersList = []; window.allFlashcardsList = []; window.allRegistrationsList = [];
+      window.allTeachersList = []; window.allFlashcardsList = []; window.allRegistrationsList = []; window.allDecksList = [];
     }
 
     window.startRoleSync = function () {
@@ -3164,6 +3173,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         listenQ(collection(db, "teachers"), (d) => { rawTeachers = d; pushTeachers(); migrateSecrets("teachers", d); }, "giáo viên");
         listenQ(collection(db, "flashcards"), (d) => setList("allFlashcardsList", d, SORTS.fc, "onFlashcardsChanged"), "flashcard");
         listenQ(collection(db, "registrations"), (d) => setList("allRegistrationsList", d, SORTS.reg, "onRegistrationsChanged"), "đăng ký");
+        listenQ(collection(db, "flashcard_decks"), (d) => setList("allDecksList", d, null, "onDecksChanged"), "bộ flashcard");
         listenQ(collection(db, "exams"), (d) => { emitExams(d); migrateExamFlags(d); }, "đề thi");
         listenQ(collection(db, "exam_folders"), emitFolders, "thư mục đề");
       } else if (ctx.role === "teacher" && ctx.id) {
@@ -3183,6 +3193,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         listenD(doc(db, "teachers", ctx.id), (t) => { tDoc = t || { id: ctx.id, classIds: [] }; rawTeachers = t ? [t] : []; pushTeachers(); recompute(); }, "tài khoản giáo viên");
         listenQ(collection(db, "classes"), (d) => { classes = d; setList("allClassesList", d, SORTS.classes, "onRosterDataChanged"); recompute(); }, "lớp");
         listenQ(collection(db, "flashcards"), (d) => setList("allFlashcardsList", d, SORTS.fc, "onFlashcardsChanged"), "flashcard");
+        listenQ(collection(db, "flashcard_decks"), (d) => setList("allDecksList", d, null, "onDecksChanged"), "bộ flashcard");
         listenQ(collection(db, "exams"), emitExams, "đề thi");
         listenQ(collection(db, "exam_folders"), emitFolders, "thư mục đề");
       } else if (ctx.role === "student" && ctx.id) {
@@ -3190,6 +3201,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         listenD(doc(db, "students", ctx.id), (st) => { rawStudents = st ? [st] : []; pushStudents(); }, "hồ sơ học viên");
         listenQ(query(collection(db, "exam_submissions"), where("studentId", "==", ctx.id)),
           (d) => { setList("allSubmissionsList", d, SORTS.subs, "refreshTeacherDashboard"); if (typeof window.renderHomeExamCatalog === "function") { try { window.renderHomeExamCatalog(); } catch (e) {} } }, "bài làm của học viên");
+        if (ctx.classId) listenQ(query(collection(db, "flashcard_decks"), where("classIds", "array-contains", ctx.classId)), (d) => setList("allDecksList", d, null, "onDecksChanged"), "bộ flashcard của lớp");
         const qs = [query(collection(db, "exams"), where("openToAll", "==", true))];
         if (ctx.classId) qs.push(query(collection(db, "exams"), where("assignedClassIds", "array-contains", ctx.classId)));
         listenMany(qs, emitExams, "đề được giao");
@@ -3331,8 +3343,21 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return { app: "MCS English Center", kind: "firestore-backup", version: 1, createdAt: new Date().toISOString(), counts, failed, data };
     };
     window.deleteSubmissionsBulk = async function (ids) {
-      let ok = 0;
-      for (const id of ids) { try { await deleteDoc(doc(db, "exam_submissions", id)); ok++; } catch (e) { console.warn(e); } }
+      let ok = 0; const gone = new Set();
+      // xóa song song theo từng nhóm 15 bài để nhanh hơn nhiều so với xóa lần lượt
+      for (let i = 0; i < ids.length; i += 15) {
+        await Promise.all(ids.slice(i, i + 15).map(async (id) => {
+          try {
+            if (typeof window.dropPendingSubmission === "function") window.dropPendingSubmission(id); // tránh bài nằm trong hàng đợi bị gửi lại
+            await deleteDoc(doc(db, "exam_submissions", id)); ok++; gone.add(id);
+          } catch (e) { console.warn(e); }
+        }));
+      }
+      // cập nhật giao diện ngay, không chờ máy chủ báo lại
+      window.allSubmissionsList = (window.allSubmissionsList || []).filter((r) => !gone.has(r.id));
+      window.allPracticeList = (window.allPracticeList || []).filter((r) => !gone.has(r.id));
+      try { window.refreshTeacherDashboard && window.refreshTeacherDashboard(); } catch (e) {}
+      try { window.onRosterDataChanged && window.onRosterDataChanged(); } catch (e) {}
       return ok;
     };
 
@@ -3421,6 +3446,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       };
       window.removeFlashcardDoc = async function(id) {
         await deleteDoc(doc(db, "flashcards", id));
+      };
+      // Bộ flashcard giáo viên giao về lớp + từ cá nhân của học viên
+      window.persistDeckDoc = async function(d) { await setDoc(doc(db, "flashcard_decks", d.id), JSON.parse(JSON.stringify(d))); return true; };
+      window.removeDeckDoc = async function(id) { await deleteDoc(doc(db, "flashcard_decks", id)); };
+      window.persistStudentCard = async function(f) { await setDoc(doc(db, "student_flashcards", f.id), JSON.parse(JSON.stringify(f))); return true; };
+      window.removeStudentCard = async function(id) { await deleteDoc(doc(db, "student_flashcards", id)); };
+      window.loadStudentCards = async function(studentId) {
+        const snap = await getDocs(query(collection(db, "student_flashcards"), where("studentId", "==", studentId)));
+        const out = []; snap.forEach((d) => out.push({ ...d.data(), id: d.id })); return out;
       };
 
       // ---- Đề thi & thư mục đề ----
@@ -6004,6 +6038,16 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     const QT_KEY = "mc_quota_cache_v1";
     function qtColor(pct) { return pct >= 90 ? "#DC2626" : pct >= 70 ? "#D97706" : "#16A34A"; }
     function qtPaint(st, at) {
+      // Số liệu đã đồng bộ trực tiếp thì dùng luôn, không để bản nhớ tạm làm hiển thị số cũ
+      try {
+        const live = { exam_submissions: (window.allSubmissionsList || []).length + (window.allPracticeList || []).length, students: (window.allStudentsList || []).length,
+          teachers: (window.allTeachersList || []).length, classes: (window.allClassesList || []).length, registrations: (window.allRegistrationsList || []).length };
+        const isAdmin = typeof loggedAccount !== "undefined" && loggedAccount && loggedAccount.role === "admin";
+        if (isAdmin) Object.keys(live).forEach((k) => {
+          const o = st[k] || { n: 0, bytes: 0 }; const avg = o.n ? o.bytes / o.n : 0;
+          st[k] = { ...o, n: live[k], bytes: Math.round(avg * live[k]) };
+        });
+      } catch (e) {}
       const total = Object.values(st).reduce((a, x) => a + x.bytes, 0);
       const docs = Object.values(st).reduce((a, x) => a + x.n, 0);
       const LIMIT = 1024 * 1048576, DOC_SOFT = 200000;
@@ -6124,7 +6168,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       try {
         const ok = typeof window.deleteSubmissionsBulk === "function" ? await window.deleteSubmissionsBulk(t.map(r => r.id)) : 0;
         showToast(`Đã xóa ${ok} bài nộp.`);
-      } finally { btn.disabled = false; btn.textContent = "2. Xóa các bài nộp này"; setTimeout(renderCleanupPreview, 800); }
+      } finally { btn.disabled = false; btn.textContent = "2. Xóa các bài nộp này"; renderCleanupPreview(); try { qtRefresh(false); } catch (x) {} }
     });
     document.getElementById("cleanupAllBtn")?.addEventListener("click", async (e) => {
       const all = (window.allSubmissionsList || []).concat(window.allPracticeList || []);
@@ -6135,7 +6179,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const ok = typeof window.deleteSubmissionsBulk === "function" ? await window.deleteSubmissionsBulk(all.map((r) => r.id)) : 0;
         showToast(`Đã xóa ${ok}/${all.length} bài nộp.`);
       } catch (err) { console.warn(err); showToast("Chưa xóa được. Hãy thử lại.", "error"); }
-      finally { btn.disabled = false; btn.textContent = label; setTimeout(renderCleanupPreview, 800); try { window.refreshTeacherDashboard && window.refreshTeacherDashboard(); } catch (x) {} }
+      finally { btn.disabled = false; btn.textContent = label; renderCleanupPreview(); try { qtRefresh(false); } catch (x) {} }
     });
     window.setRegStatus = async function (id, status) {
       try { await window.updateRegistration(id, { status, updatedAt: Date.now() }); showToast("Đã cập nhật trạng thái."); }
@@ -7330,21 +7374,20 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const linkBtn = (u) => okLink(u) ? `<a class="att-btn" href="${escHtml(u)}" target="_blank" rel="noopener">Mở liên kết ↗</a>` : "";
 
       // ---------- Phía giáo viên / quản trị ----------
-      const P = { type: "notice", posts: [], done: [], loaded: false, editId: "", sel: new Set(), form: { title: "", body: "", link: "", due: "", pinned: false } };
+      const P = { type: "material", posts: [], done: [], loaded: false, editId: "", sel: new Set(), form: { title: "", body: "", link: "", due: "", pinned: false } };
       async function loadStaff() {
         try {
           const allowed = getAllowedClassIdsForCurrentUser();
-          P.posts = await window.loadPosts(allowed === null ? null : allowed);
-          const hw = P.posts.filter((p) => p.type === "homework").map((p) => p.id);
-          P.done = hw.length ? await window.loadHwDone({ hwIds: hw }) : [];
+          P.posts = (await window.loadPosts(allowed === null ? null : allowed)).filter((p) => p.type === "material"); // đã bỏ Bài tập và Thông báo
+          P.done = [];
           P.loaded = true;
-        } catch (e) { console.warn(e); showToast("Chưa tải được thông báo / bài tập.", "error"); }
+        } catch (e) { console.warn(e); showToast("Chưa tải được tài liệu.", "error"); }
       }
       function staffView() {
         const classes = myClasses(), admin = isAdminLoggedIn(), f = P.form;
         const tab = (v, t) => `<button type="button" data-p-type="${v}" class="${P.type === v ? "on" : ""}">${t}</button>`;
         const chk = classes.map((c) => `<label class="p-chk"><input type="checkbox" data-p-cls="${c.id}" ${P.sel.has(c.id) ? "checked" : ""}> Lớp ${escHtml(c.className)}</label>`).join("");
-        const form = `<div class="att-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h4 style="margin:0">${P.editId ? "Sửa bài đăng" : "Đăng mới"}</h4><div class="att-seg">${tab("notice", "Thông báo")}${tab("homework", "Bài tập")}${tab("material", "Tài liệu")}</div></div>
+        const form = `<div class="att-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h4 style="margin:0">${P.editId ? "Sửa tài liệu" : "Đăng tài liệu mới"}</h4></div>
           <div class="att-f" style="margin-top:12px"><span>Gửi tới</span><div class="p-chks">${admin ? `<label class="p-chk"><input type="checkbox" data-p-all ${P.sel.has("ALL") ? "checked" : ""}> <b>Tất cả các lớp</b></label>` : ""}${chk || "<span class='att-sub'>Chưa có lớp nào.</span>"}</div></div>
           <label class="att-f" style="margin-top:10px"><span>Tiêu đề *</span><input type="text" id="pTitle" maxlength="120" value="${escHtml(f.title)}" style="width:100%"></label>
           <label class="att-f" style="margin-top:10px"><span>${P.type === "homework" ? "Yêu cầu / nội dung bài tập" : P.type === "material" ? "Mô tả tài liệu" : "Nội dung thông báo"}</span><textarea id="pBody" rows="4" maxlength="3000" class="g-cmt">${escHtml(f.body)}</textarea></label>
@@ -7367,11 +7410,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             ${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}${prog}
             <div class="att-actions" style="justify-content:flex-start;margin-top:8px">${linkBtn(p.link)}<button type="button" class="att-btn" data-p-edit="${p.id}">Sửa</button>${p.type === "notice" ? `<button type="button" class="att-btn" data-p-pin="${p.id}">${p.pinned ? "Bỏ ghim" : "Ghim"}</button>` : ""}<button type="button" class="att-btn" style="color:#B91C1C" data-p-del="${p.id}">Xóa</button></div></div>`;
         }).join("");
-        return `${form}<h4 class="att-h2">Đã đăng (${P.posts.length})</h4>${cards || `<div class="att-empty">Chưa có thông báo hay bài tập nào.</div>`}`;
+        return `${form}<h4 class="att-h2">Đã đăng (${P.posts.length})</h4>${cards || `<div class="att-empty">Chưa có tài liệu nào.</div>`}`;
       }
       function renderStaff() {
         const root = document.getElementById("poRoot"); if (!root) return;
-        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Bài tập &amp; thông báo</h3><p class="att-sub">Đăng thông báo, bài tập hoặc tài liệu (link Drive, YouTube…) cho từng lớp hoặc tất cả các lớp. Học viên xem ở mục “Lớp của tôi” trên website.</p></div></div><div class="att-body" style="margin-top:14px">${P.loaded ? staffView() : `<div class="att-empty">Đang tải…</div>`}</div>`;
+        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tài liệu lớp học</h3><p class="att-sub">Đăng tài liệu (link Drive, YouTube…) cho từng lớp hoặc tất cả các lớp. Học viên xem ở mục “Lớp của tôi” trên website. Đề thi giao ở tab “Tạo đề thi”.</p></div></div><div class="att-body" style="margin-top:14px">${P.loaded ? staffView() : `<div class="att-empty">Đang tải…</div>`}</div>`;
       }
       window.renderPostsTab = async function () { renderStaff(); await loadStaff(); renderStaff(); };
       function readForm() {
@@ -7408,13 +7451,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       });
 
       // ---------- Phía học viên: "Lớp của tôi" ----------
-      const H = { posts: [], done: new Set(), tab: "notice", loadedAt: 0 };
+      const H = { posts: [], done: new Set(), tab: "exams", loadedAt: 0 };
       const me = () => (loggedAccount && loggedAccount.role === "student" ? loggedAccount : null);
       const seenKey = () => "mcs_hub_seen_" + (me() ? me().studentId : "");
       async function loadHub(force) {
         const a = me(); if (!a) return;
         if (!force && Date.now() - H.loadedAt < 30000) return;
-        try { H.posts = await window.loadPosts([a.classId]); H.done = new Set((await window.loadHwDone({ studentId: a.studentId })).map((d) => d.hwId)); H.loadedAt = H.posts.length ? Date.now() : 0; }
+        try { H.posts = (await window.loadPosts([a.classId])).filter((p) => p.type === "material"); H.done = new Set(); H.loadedAt = H.posts.length ? Date.now() : 0; }
         catch (e) { console.warn(e); }
       }
       const unreadCount = () => { let seen = 0; try { seen = +localStorage.getItem(seenKey()) || 0; } catch (e) {} return H.posts.filter((p) => (p.createdAt || 0) > seen).length; };
@@ -7439,16 +7482,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const box = document.getElementById("stuHome"); if (!box) return;
         const a = me(); if (!a) { box.innerHTML = ""; return; }
         const c = getClass(a.classId), ns = nextSession(c);
-        const hws = H.posts.filter((p) => p.type === "homework" && !H.done.has(p.id)).sort((x, y) => String(x.dueDate || "9999").localeCompare(String(y.dueDate || "9999")));
-        const over = hws.filter((p) => p.dueDate && p.dueDate < todayStr()).length, nUn = unreadCount();
+        const nUn = unreadCount(); let nEx = 0; try { nEx = examsOpenCount(); } catch (e) {}
         const subs = (window.allSubmissionsList || []).filter((x) => x.studentId === a.studentId).sort((x, y) => (y.submittedAtMs || 0) - (x.submittedAtMs || 0));
         const last = subs[0], first = String(a.name || "").trim().split(/\s+/).slice(-1)[0] || "bạn";
         const tile = (k, v, n, act, cls) => `<button type="button" class="sh-t ${cls || ""}" data-sh="${act}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></button>`;
         box.innerHTML = `<div class="sh-card"><h2>Xin chào, ${escHtml(first)}!</h2><div class="sub">${c ? "Lớp " + escHtml(c.className || "") : ""}</div>
           <div class="sh-grid">
             ${tile("Buổi học tiếp theo", ns ? escHtml(ns.label) : "Chưa có lịch", ns ? escHtml([ns.time, ns.room].filter(Boolean).join(" • ")) : "Xem mục Lớp của tôi", "sched")}
-            ${tile("Bài tập chưa làm", String(hws.length), hws.length ? (over ? `${over} bài quá hạn` : hws[0].dueDate ? "Gần nhất hạn " + dmy(hws[0].dueDate) : "Chưa có hạn nộp") : "Bạn đã làm xong hết", "homework", over ? "alert" : "")}
-            ${tile("Tin mới từ lớp", String(nUn), nUn ? "Bấm để xem" : "Không có tin mới", "notice")}
+            ${tile("Đề thi đang mở", String(nEx), nEx ? "Bấm để làm bài" : "Chưa có đề nào được giao", "exams")}
+            ${tile("Tài liệu mới", String(nUn), nUn ? "Bấm để xem" : "Không có tài liệu mới", "material")}
             ${tile("Điểm làm đề gần nhất", last ? Number(last.score).toFixed(2) : "–", last ? escHtml(String(last.examTitle || "").slice(0, 32)) : "Chưa làm đề nào", "practice")}
           </div>
           <div class="sh-act"><button type="button" data-sh="hub">Mở Lớp của tôi</button><button type="button" data-sh="practice">Luyện đề ngay</button></div></div>`;
@@ -7458,7 +7500,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const b = e.target.closest && e.target.closest("#stuHome [data-sh]"); if (!b) return;
         const k = b.dataset.sh;
         if (k === "practice") { const l = document.getElementById("snPracticeLink") || document.getElementById("snPracticeLinkM"); if (l) l.click(); return; }
-        if (["sched", "homework", "notice", "exams"].includes(k)) H.want = k;
+        if (["sched", "material", "exams", "fc"].includes(k)) H.want = k;
         const l = document.getElementById("snHubLink"); if (l) l.click();
       });
       function setBadge() {
@@ -7470,6 +7512,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       // Đề thi được giao cho lớp của học viên
       function myExams() { try { return getExamsVisibleToCurrentUser().filter((e) => !e.isDraft); } catch (e) { return []; } }
       function examsOpenCount() { try { return myExams().filter((e) => !studentExamAccessReason(e)).length; } catch (e) { return 0; } }
+      function myDecksStu() { const a = me(); return (window.allDecksList || []).filter((d) => a && (d.classIds || []).includes(a.classId)).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0)); }
+      function fcBody() {
+        const decks = myDecksStu(), mine = typeof window.stuFcList === "function" ? window.stuFcList() : [];
+        const row = (title, sub, id, extra) => `<div class="p-card"><div class="p-top"><span class="p-b material">Flashcard</span><b>${escHtml(title)}</b></div><div class="att-sub">${sub}</div><div class="att-actions" style="justify-content:flex-start"><button type="button" class="att-btn pri" data-h-fc="${id}">Học thẻ</button>${extra || ""}</div></div>`;
+        const dh = decks.map((d) => row(d.title, `${(d.cards || []).length} thẻ${d.ownerName ? " • " + escHtml(d.ownerName) : ""}`, d.id)).join("");
+        const mh = row("Từ của tôi", mine.length ? `${mine.length} từ tự lưu khi luyện tập` : "Khi Luyện tập, bôi đen từ rồi bấm “Thêm vào Flashcard” để lưu ở đây.", "mine");
+        return (dh || `<div class="att-empty">Giáo viên chưa giao bộ flashcard nào cho lớp.</div>`) + mh;
+      }
+      window.__hubRefresh = () => { const s = document.getElementById("classHubScreen"); if (s && s.style.display === "block" && H.tab === "fc") s.innerHTML = `<div class="hub-wrap att">${hubBody()}</div>`; };
       function examsBody() {
         const a = me(), list = myExams();
         if (!list.length) return `<div class="att-empty">Lớp chưa được giao đề thi nào.</div>`;
@@ -7493,6 +7544,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const tab = (v, t, n) => `<button type="button" data-h-tab="${v}" class="${H.tab === v ? "on" : ""}">${t}${n ? ` <span class="hub-dot">${n}</span>` : ""}</button>`;
         let body = "";
         if (H.tab === "exams") body = examsBody();
+        else if (H.tab === "fc") body = fcBody();
         else if (H.tab === "notice") body = notices.map((p) => `<div class="p-card ${p.pinned ? "pin" : ""}"><div class="p-top">${p.pinned ? `<span class="p-b pinb">Ghim</span>` : ""}<b>${escHtml(p.title)}</b></div><div class="att-sub">${when(p.createdAt)}${p.authorName ? " • " + escHtml(p.authorName) : ""}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}<div class="att-actions" style="justify-content:flex-start">${linkBtn(p.link)}</div></div>`).join("") || `<div class="att-empty">Chưa có thông báo nào.</div>`;
         else if (H.tab === "homework") body = hws.map((p) => { const d = H.done.has(p.id), over = !d && p.dueDate && p.dueDate < todayStr();
           return `<div class="p-card ${d ? "done" : ""}"><div class="p-top"><span class="p-b homework">Bài tập</span><b>${escHtml(p.title)}</b></div><div class="att-sub">${p.dueDate ? `Hạn nộp: <b style="color:${over ? "#B91C1C" : "#047857"}">${dmy(p.dueDate)}${over ? " (quá hạn)" : ""}</b> • ` : ""}đăng ${when(p.createdAt)}</div>${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}
@@ -7502,15 +7554,15 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         else { const sc = c && c.schedule, sl = !sc ? [] : Array.isArray(sc.slots) ? sc.slots : ((sc.days || []).length ? [{ days: sc.days, from: sc.from, to: sc.to, room: sc.room }] : []);
           body = sl.length ? `<div class="p-card">${sl.map((x) => `<div class="p-slot"><b>${DAYS.filter((d) => (x.days || []).includes(d[0])).map((d) => d[1]).join(", ")}</b> ${escHtml(x.from || "")}${x.to ? "–" + escHtml(x.to) : ""}${x.room ? " • " + escHtml(x.room) : ""}</div>`).join("")}${sc && sc.teacher ? `<div class="att-sub" style="margin-top:6px">Giáo viên: ${escHtml(sc.teacher)}</div>` : ""}${sc && sc.startDate ? `<div class="att-sub">Khai giảng: ${dmy(sc.startDate)}${sc.endDate ? " • Kết thúc: " + dmy(sc.endDate) : ""}</div>` : ""}</div>` : `<div class="att-empty">Lớp chưa có lịch học. Hãy hỏi thầy cô.</div>`; }
         return `<div class="hub-head"><div><div class="hub-t">Lớp ${escHtml(c ? c.className : a.className || "")}</div><div class="att-sub">Xin chào ${escHtml(a.name)}</div></div><button type="button" class="att-btn" data-h-close>Đóng ✕</button></div>
-          <div class="att-seg" style="margin:12px 0">${tab("notice", "Thông báo")}${tab("exams", "Đề thi", examsOpenCount())}${tab("homework", "Bài tập", pend)}${tab("material", "Tài liệu")}${tab("sched", "Lịch học")}</div>${body}`;
+          <div class="att-seg" style="margin:12px 0">${tab("exams", "Đề thi", examsOpenCount())}${tab("fc", "Flashcard", myDecksStu().length)}${tab("material", "Tài liệu")}${tab("sched", "Lịch học")}</div>${body}`;
       }
       async function openHub() {
         if (!me()) return;
         let s = document.getElementById("classHubScreen");
         if (!s) { s = document.createElement("div"); s.id = "classHubScreen"; s.className = "hub-screen"; document.body.appendChild(s); }
         s.innerHTML = `<div class="hub-wrap"><div class="att-empty">Đang tải…</div></div>`; s.style.display = "block";
-        await loadHub(true); try { localStorage.setItem(seenKey(), String(Date.now())); } catch (e) {}
-        H.tab = H.want || "notice"; H.want = ""; s.innerHTML = `<div class="hub-wrap att">${hubBody()}</div>`; setBadge();
+        await loadHub(true); try { await window.stuFcSync(); } catch (e) {} try { localStorage.setItem(seenKey(), String(Date.now())); } catch (e) {}
+        H.tab = H.want || "exams"; H.want = ""; s.innerHTML = `<div class="hub-wrap att">${hubBody()}</div>`; setBadge();
       }
       document.addEventListener("click", async (ev) => {
         const hubBtn = ev.target.closest("[data-hub-open]"); if (hubBtn) { document.getElementById("siteNavMobile")?.classList.remove("open"); openHub(); return; }
@@ -7519,6 +7571,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const rerender = () => { s.innerHTML = `<div class="hub-wrap att">${hubBody()}</div>`; };
         if (t.hasAttribute("data-h-close")) { s.style.display = "none"; return; }
         if (t.dataset.hTab) { H.tab = t.dataset.hTab; rerender(); return; }
+        if (t.dataset.hFc) {
+          const id = t.dataset.hFc;
+          if (id === "mine") { const l = window.stuFcList(); window.openFlashStudy("Từ của tôi", l, { onDelete: (c) => window.stuFcRemove(c) }); }
+          else { const d = myDecksStu().find((x) => x.id === id); if (d) window.openFlashStudy(d.title, d.cards || []); }
+          return;
+        }
         if (t.dataset.hExam) { s.style.display = "none"; try { window.scrollTo(0, 0); } catch (e) {} openPracticeModeModal(t.dataset.hExam); return; }
         if (t.dataset.hDone) {
           const id = t.dataset.hDone, a = me(), want = !H.done.has(id); t.disabled = true;
@@ -7527,6 +7585,252 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
       });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const s = document.getElementById("classHubScreen"); if (s) s.style.display = "none"; } });
+    })();
+
+    // ===== FLASHCARD V2: giáo viên giao bộ thẻ về lớp; học viên học thẻ và tự lưu từ khi Luyện tập =====
+    (function flashcardV2() {
+      const css = document.createElement("style");
+      css.textContent = `
+        .fcs-ov{position:fixed;inset:0;z-index:9500;background:#0B2A47;display:flex;flex-direction:column;align-items:center;padding:14px 12px;overflow:auto}
+        .fcs-top{width:100%;max-width:640px;display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:12px}
+        .fcs-top b{font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .fcs-scene{width:100%;max-width:640px;height:min(58vh,380px);perspective:1200px;cursor:pointer}
+        .fcs-card{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+        .fcs-card.f{transform:rotateY(180deg)}
+        .fcs-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+        .fcs-back{transform:rotateY(180deg);background:#F0F9FF}
+        .fcs-term{font-size:clamp(26px,6vw,40px);font-weight:800;color:#0B3C66;word-break:break-word}
+        .fcs-ipa{margin-top:8px;color:#0089CF;font-weight:700;font-size:16px}
+        .fcs-mean{font-size:clamp(20px,4.6vw,30px);font-weight:800;color:#0F172A}
+        .fcs-pos{margin-top:8px;color:#64748B;font-weight:700;font-size:13px}
+        .fcs-hint{margin-top:14px;color:#94A3B8;font-size:12px}
+        .fcs-bar{width:100%;max-width:640px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+        .fcs-b{padding:10px 16px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:#0B3C66;font-weight:800;font-size:13px;cursor:pointer}
+        .fcs-b.pri{background:#0089CF;border-color:#0089CF;color:#fff}.fcs-b.red{color:#B91C1C}
+        .fcs-b:disabled{opacity:.45;cursor:not-allowed}
+        .fcs-spk{margin-top:12px;width:44px;height:44px;border-radius:50%;border:2px solid #BFDBF2;background:#EAF3FB;color:#0089CF;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+        .fcx-bg{position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+        .fcx-box{background:#fff;border-radius:18px;max-width:480px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+        .fcx-box h3{margin:0 0 12px;font-size:16px;font-weight:800;color:#0B3C66}
+        .fcx-f{display:block;margin-top:10px;font-size:12px;font-weight:700;color:#334155}
+        .fcx-f input{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid #CBD5E1;border-radius:10px;font-size:14px;font-weight:600;outline:none}
+        .fcx-f input:focus{border-color:#0089CF}
+        .fcx-chks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+        .fcx-chk{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #CBD5E1;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+        .fcx-act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+        .fcd-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:14px;background:#fff}
+        .fcd-row .t{flex:1;min-width:180px}.fcd-row .t b{display:block;color:#0F172A;font-size:14px}.fcd-row .t span{font-size:12px;color:#64748B;font-weight:600}
+      `;
+      document.head.appendChild(css);
+
+      const isStu = () => !!(loggedAccount && loggedAccount.role === "student");
+      const fmt = (n) => String(n);
+
+      // ---------- Phát âm ----------
+      function speak(text, btn) {
+        try {
+          if (!window.speechSynthesis) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 0.9;
+          const vs = window.speechSynthesis.getVoices(); const v = vs.find((x) => /en-GB/i.test(x.lang)) || vs.find((x) => /^en/i.test(x.lang)); if (v) u.voice = v;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      const SPK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
+
+      // ---------- Màn hình học thẻ (dùng cho cả giáo viên và học viên) ----------
+      window.openFlashStudy = function (title, cards, opt) {
+        opt = opt || {};
+        let list = (cards || []).slice(), i = 0, flipped = false;
+        document.getElementById("fcStudyOv")?.remove();
+        const ov = document.createElement("div"); ov.id = "fcStudyOv"; ov.className = "fcs-ov"; document.body.appendChild(ov);
+        const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} };
+        function onKey(e) {
+          if (e.key === "Escape") close();
+          else if (e.key === "ArrowRight") { go(1); } else if (e.key === "ArrowLeft") { go(-1); }
+          else if (e.key === " ") { e.preventDefault(); flip(); }
+        }
+        document.addEventListener("keydown", onKey);
+        function flip() { flipped = !flipped; ov.querySelector(".fcs-card")?.classList.toggle("f", flipped); }
+        function go(d) { if (!list.length) return; i = (i + d + list.length) % list.length; flipped = false; draw(); }
+        function draw() {
+          const c = list[i];
+          ov.innerHTML = `<div class="fcs-top"><b>${escHtml(title)}</b><span style="font-weight:700;font-size:13px">${list.length ? (i + 1) + " / " + list.length : "0 thẻ"}</span><button type="button" class="fcs-b" data-x="close">Đóng</button></div>` + (!c
+            ? `<div style="color:#fff;margin-top:40px;font-weight:700">Chưa có thẻ nào.</div>`
+            : `<div class="fcs-scene" data-x="flip"><div class="fcs-card ${flipped ? "f" : ""}">
+                <div class="fcs-face"><div class="fcs-term">${escHtml(c.term || "")}</div>${c.ipa ? `<div class="fcs-ipa">${escHtml(c.ipa)}</div>` : ""}<button type="button" class="fcs-spk" data-x="spk" title="Nghe phát âm">${SPK}</button><div class="fcs-hint">Chạm vào thẻ để xem nghĩa</div></div>
+                <div class="fcs-face fcs-back"><div class="fcs-mean">${escHtml(c.meaning || "")}</div>${c.pos ? `<div class="fcs-pos">${escHtml(c.pos)}</div>` : ""}</div></div></div>
+              <div class="fcs-bar"><button type="button" class="fcs-b" data-x="prev">Trước</button><button type="button" class="fcs-b pri" data-x="flip">Lật thẻ</button><button type="button" class="fcs-b" data-x="next">Sau</button><button type="button" class="fcs-b" data-x="shuf">Xáo trộn</button>${opt.onDelete ? `<button type="button" class="fcs-b red" data-x="del">Xóa thẻ này</button>` : ""}</div>`);
+        }
+        ov.addEventListener("click", async (e) => {
+          const b = e.target.closest("[data-x]"); if (!b) return;
+          const k = b.dataset.x;
+          if (k === "close") close();
+          else if (k === "spk") { e.stopPropagation(); speak(list[i] && list[i].term); }
+          else if (k === "flip") flip();
+          else if (k === "prev") go(-1); else if (k === "next") go(1);
+          else if (k === "shuf") { list = list.sort(() => Math.random() - 0.5); i = 0; flipped = false; draw(); }
+          else if (k === "del") {
+            if (!confirm("Xóa thẻ này?")) return;
+            const c = list[i]; try { await opt.onDelete(c); } catch (err) { console.warn(err); }
+            list.splice(i, 1); if (i >= list.length) i = 0; flipped = false; draw();
+          }
+        });
+        draw();
+      };
+
+      // ---------- Từ cá nhân của học viên ----------
+      const STU = { id: "", list: [], synced: false };
+      const stuKey = () => "mcs_stu_fc_v1_" + ((loggedAccount && loggedAccount.studentId) || "");
+      function stuLoad() {
+        const sid = loggedAccount && loggedAccount.studentId; if (!sid) return;
+        if (STU.id === sid) return;
+        STU.id = sid; STU.synced = false;
+        try { STU.list = JSON.parse(localStorage.getItem(stuKey()) || "[]"); if (!Array.isArray(STU.list)) STU.list = []; } catch (e) { STU.list = []; }
+      }
+      function stuSave() { try { localStorage.setItem(stuKey(), JSON.stringify(STU.list)); } catch (e) {} }
+      window.stuFcList = function () { stuLoad(); return STU.list.slice(); };
+      window.stuFcAdd = async function (card) {
+        stuLoad(); if (!STU.id) return "local";
+        const f = { id: "sfc_" + Date.now() + Math.random().toString(36).slice(2, 6), studentId: STU.id, ownerId: "stu_" + STU.id, term: card.term, ipa: card.ipa || "", pos: card.pos || "", meaning: card.meaning || "", examId: card.examId || "", examTitle: card.examTitle || "", createdAt: Date.now() };
+        STU.list.push(f); stuSave();
+        let where = "local";
+        if (typeof window.persistStudentCard === "function") {
+          try { await Promise.race([window.persistStudentCard(f), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 6000))]); where = "cloud"; } catch (e) { console.warn("Từ cá nhân chỉ lưu trên máy này:", e); }
+        }
+        try { window.__hubRefresh && window.__hubRefresh(); } catch (e) {}
+        return where;
+      };
+      window.stuFcRemove = async function (c) {
+        stuLoad(); STU.list = STU.list.filter((x) => x.id !== c.id); stuSave();
+        if (typeof window.removeStudentCard === "function") { try { await window.removeStudentCard(c.id); } catch (e) {} }
+      };
+      window.stuFcSync = async function () {
+        stuLoad(); if (!STU.id || STU.synced || typeof window.loadStudentCards !== "function") return;
+        try {
+          const cloud = await window.loadStudentCards(STU.id); const have = new Set(STU.list.map((x) => x.id));
+          cloud.forEach((c) => { if (!have.has(c.id)) STU.list.push(c); }); stuSave(); STU.synced = true;
+        } catch (e) { console.warn(e); }
+      };
+
+      // ---------- Hộp thoại dùng chung ----------
+      function dialog(html) {
+        const bg = document.createElement("div"); bg.className = "fcx-bg"; bg.innerHTML = `<div class="fcx-box">${html}</div>`;
+        document.body.appendChild(bg);
+        bg.addEventListener("mousedown", (e) => { if (e.target === bg) bg.remove(); });
+        return bg;
+      }
+      const myClassList = () => {
+        const allowed = typeof getAllowedClassIdsForCurrentUser === "function" ? getAllowedClassIdsForCurrentUser() : null;
+        let l = (window.allClassesList || []).slice(); if (allowed) l = l.filter((c) => allowed.includes(c.id));
+        return l.sort((a, b) => String(a.className).localeCompare(String(b.className), "vi", { numeric: true }));
+      };
+      const ownerId = () => (typeof fcOwnerId === "function" ? fcOwnerId() : "admin");
+      const classNames = (ids) => (ids || []).map((id) => { const c = (window.allClassesList || []).find((x) => x.id === id); return c ? "Lớp " + c.className : ""; }).filter(Boolean).join(", ") || "Chưa giao lớp nào";
+
+      // ---------- Giáo viên: thêm từ thủ công ----------
+      function openManualAdd() {
+        const bg = dialog(`<h3>Thêm từ vào Flashcard</h3>
+          <label class="fcx-f">Từ / cụm từ (tiếng Anh) *<input id="fcmTerm" maxlength="120"></label>
+          <label class="fcx-f">Nghĩa tiếng Việt *<input id="fcmMean" maxlength="200"></label>
+          <label class="fcx-f">Phiên âm (không bắt buộc)<input id="fcmIpa" maxlength="80" placeholder="/.../"></label>
+          <label class="fcx-f">Từ loại (không bắt buộc)<input id="fcmPos" maxlength="40" placeholder="danh từ, động từ, cụm từ..."></label>
+          <div class="fcx-act"><button type="button" class="fcs-b" data-a="auto">Tự điền nghĩa và phiên âm</button><button type="button" class="fcs-b" data-a="cancel">Hủy</button><button type="button" class="fcs-b pri" data-a="save">Thêm</button></div>`);
+        const g = (id) => bg.querySelector("#" + id);
+        bg.addEventListener("click", async (e) => {
+          const a = e.target.closest("[data-a]"); if (!a) return;
+          if (a.dataset.a === "cancel") bg.remove();
+          else if (a.dataset.a === "auto") {
+            const t = g("fcmTerm").value.trim(); if (!t) { showToast("Nhập từ cần tra trước.", "error"); return; }
+            a.disabled = true; a.textContent = "Đang tra…";
+            try { const r = await window.__fcApi.translate(t, ""); if (r) { g("fcmMean").value = r.text || ""; g("fcmIpa").value = r.ipa || ""; g("fcmPos").value = r.posLabel || ""; } else showToast("Không tra được (cần kết nối mạng).", "error"); }
+            finally { a.disabled = false; a.textContent = "Tự điền nghĩa và phiên âm"; }
+          } else if (a.dataset.a === "save") {
+            const term = g("fcmTerm").value.trim(), meaning = g("fcmMean").value.trim();
+            if (!term || !meaning) { showToast("Cần nhập từ và nghĩa.", "error"); return; }
+            const r = await window.__fcApi.add({ term, meaning, ipa: g("fcmIpa").value.trim(), pos: g("fcmPos").value.trim(), examId: "", examTitle: "" });
+            if (r === "exists") showToast("Từ này đã có trong Flashcard."); else { showToast(`Đã thêm “${term}”.`); bg.remove(); }
+          }
+        });
+        g("fcmTerm").focus();
+      }
+
+      // ---------- Giáo viên: giao bộ thẻ về lớp ----------
+      function openDeckDialog(deck, cards) {
+        const classes = myClassList();
+        if (!classes.length) { showToast("Chưa có lớp nào để giao.", "error"); return; }
+        const sel = new Set(deck ? deck.classIds || [] : []);
+        const defTitle = deck ? deck.title : "Từ vựng " + new Date().toLocaleDateString("vi-VN");
+        const bg = dialog(`<h3>${deck ? "Sửa bộ flashcard" : "Giao bộ flashcard về lớp"}</h3>
+          <p style="font-size:12px;color:#64748B;font-weight:600;margin:0">${deck ? (deck.cards || []).length : cards.length} thẻ trong bộ. Học viên của các lớp được chọn sẽ thấy bộ này ở mục “Lớp của tôi”, tab Flashcard.</p>
+          <label class="fcx-f">Tên bộ thẻ *<input id="fcdTitle" maxlength="100" value="${escHtml(defTitle)}"></label>
+          <div class="fcx-f">Giao cho lớp<div class="fcx-chks">${classes.map((c) => `<label class="fcx-chk"><input type="checkbox" data-c="${c.id}" ${sel.has(c.id) ? "checked" : ""}> Lớp ${escHtml(c.className)}</label>`).join("")}</div></div>
+          <div class="fcx-act"><button type="button" class="fcs-b" data-a="cancel">Hủy</button><button type="button" class="fcs-b pri" data-a="save">${deck ? "Lưu" : "Giao bộ thẻ"}</button></div>`);
+        bg.addEventListener("click", async (e) => {
+          const a = e.target.closest("[data-a]"); if (!a) return;
+          if (a.dataset.a === "cancel") { bg.remove(); return; }
+          const title = bg.querySelector("#fcdTitle").value.trim();
+          const ids = [...bg.querySelectorAll("[data-c]")].filter((x) => x.checked).map((x) => x.dataset.c);
+          if (!title) { showToast("Nhập tên bộ thẻ.", "error"); return; }
+          if (!ids.length) { showToast("Chọn ít nhất một lớp.", "error"); return; }
+          if (typeof window.persistDeckDoc !== "function") { showToast("Chưa kết nối hệ thống dữ liệu, chưa giao được.", "error"); return; }
+          a.disabled = true;
+          const now = Date.now();
+          const d = deck ? { ...deck, title, classIds: ids, updatedAt: now } : {
+            id: "deck_" + now + Math.random().toString(36).slice(2, 6), title, classIds: ids, ownerId: ownerId(),
+            ownerName: (loggedAccount && loggedAccount.name) || "Giáo viên", cards: cards.map((c) => ({ term: c.term, ipa: c.ipa || "", pos: c.pos || "", meaning: c.meaning || "" })), createdAt: now, updatedAt: now };
+          try {
+            await window.persistDeckDoc(d);
+            window.allDecksList = [d, ...(window.allDecksList || []).filter((x) => x.id !== d.id)];
+            renderDecks(); bg.remove(); showToast(deck ? "Đã lưu bộ thẻ." : `Đã giao bộ “${title}” cho ${ids.length} lớp.`);
+          } catch (err) { console.warn(err); a.disabled = false; showToast("Chưa giao được. Kiểm tra quy tắc Firestore cho flashcard_decks.", "error"); }
+        });
+      }
+      function myDecks() {
+        const all = window.allDecksList || [];
+        return (isAdminLoggedIn() ? all : all.filter((d) => d.ownerId === ownerId())).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      function renderDecks() {
+        const box = document.getElementById("fcDeckList"); if (!box) return;
+        const ds = myDecks();
+        box.innerHTML = `<h4 style="margin:0 0 8px;font-size:14px;font-weight:800;color:#0B3C66">Bộ flashcard đã giao (${ds.length})</h4>` + (ds.length ? `<div style="display:grid;gap:8px">${ds.map((d) => `<div class="fcd-row"><div class="t"><b>${escHtml(d.title)}</b><span>${(d.cards || []).length} thẻ • ${escHtml(classNames(d.classIds))}</span></div>
+            <button type="button" class="fcs-b" data-d="study" data-id="${d.id}">Xem thẻ</button><button type="button" class="fcs-b" data-d="edit" data-id="${d.id}">Sửa lớp</button><button type="button" class="fcs-b red" data-d="del" data-id="${d.id}">Xóa</button></div>`).join("")}</div>`
+          : `<p style="font-size:12px;color:#64748B;font-weight:600;margin:0">Chưa giao bộ nào. Chọn các từ trong bảng rồi bấm “Giao về lớp”.</p>`);
+      }
+      window.onDecksChanged = function () { try { renderDecks(); } catch (e) {} try { window.__hubRefresh && window.__hubRefresh(); } catch (e) {} };
+
+      function setupTeacherUi() {
+        const del = document.getElementById("fcDeleteBtn"); if (!del || document.getElementById("fcAssignBtn")) return;
+        const mk = (id, txt, cls) => { const b = document.createElement("button"); b.type = "button"; b.id = id; b.textContent = txt; b.className = cls; return b; };
+        const base = "px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ";
+        const add = mk("fcManualBtn", "Thêm từ", base + "bg-white border border-slate-300 text-slate-800 hover:bg-slate-50");
+        const asg = mk("fcAssignBtn", "Giao về lớp", base + "bg-[#0089CF] hover:bg-[#006EAB] text-white");
+        del.parentElement.insertBefore(asg, del.parentElement.firstChild); del.parentElement.insertBefore(add, asg);
+        add.addEventListener("click", openManualAdd);
+        asg.addEventListener("click", () => {
+          const api = window.__fcApi; const all = api.filtered(); const picked = api.selectedIds();
+          const cards = picked.length ? all.filter((c) => picked.includes(c.id)) : all;
+          if (!cards.length) { showToast("Chưa có từ nào để giao.", "error"); return; }
+          if (!picked.length && !confirm(`Chưa chọn từ nào. Giao toàn bộ ${cards.length} từ đang hiển thị?`)) return;
+          openDeckDialog(null, cards);
+        });
+        const note = document.getElementById("fcEmptyNote");
+        const host = document.createElement("div"); host.id = "fcDeckList"; host.className = "pt-2";
+        (note || del.parentElement).parentElement.appendChild(host);
+        host.addEventListener("click", async (e) => {
+          const b = e.target.closest("[data-d]"); if (!b) return;
+          const d = (window.allDecksList || []).find((x) => x.id === b.dataset.id); if (!d) return;
+          if (b.dataset.d === "study") window.openFlashStudy(d.title, d.cards || []);
+          else if (b.dataset.d === "edit") openDeckDialog(d);
+          else if (b.dataset.d === "del") {
+            if (!confirm(`Xóa bộ “${d.title}”? Học viên sẽ không còn thấy bộ này.`)) return;
+            try { await window.removeDeckDoc(d.id); window.allDecksList = (window.allDecksList || []).filter((x) => x.id !== d.id); renderDecks(); } catch (err) { showToast("Chưa xóa được.", "error"); }
+          }
+        });
+        renderDecks();
+      }
+      document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-teacher-tab=flashcards]")) setTimeout(setupTeacherUi, 0); });
+      setTimeout(setupTeacherUi, 1500);
     })();
 
     // ===== TỔNG QUAN: việc cần làm hôm nay, cảnh báo vắng học =====
@@ -7547,8 +7851,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const classes = myClasses(), allowed = getAllowedClassIdsForCurrentUser();
         try {
           await Promise.all(classes.map(async (c) => { try { D.att[c.id] = await window.loadAttendance(c.id); } catch (e) { D.att[c.id] = D.att[c.id] || []; } }));
-          D.posts = (await window.loadPosts(allowed === null ? null : allowed)).filter((p) => p.type === "homework");
-          const ids = D.posts.map((p) => p.id); D.done = ids.length ? await window.loadHwDone({ hwIds: ids }) : [];
+          D.posts = []; D.done = []; // đã bỏ Bài tập
           D.loaded = true;
         } catch (e) { console.warn(e); D.loaded = true; }
       }
@@ -7612,7 +7915,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           else if (cu && cu.total > 0) mg = `<div class="d-backup" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A"><div><b>Nâng cấp bảo mật đăng nhập: còn ${cu.total}/${cu.all} tài khoản chưa chuyển sang đăng nhập an toàn.</b><div class="att-sub" style="color:inherit">Bấm nâng cấp một lần (mất khoảng ${Math.max(1, Math.ceil(cu.total * 0.6))} giây). Mật khẩu của học viên và giáo viên giữ nguyên.</div></div><button type="button" class="att-btn pri" data-d-migrate>Nâng cấp tài khoản</button></div>`;
         } catch (e) { console.warn(e); }
         root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tổng quan</h3><p class="att-sub">${DAY_LONG[dow]}, ${dmy(today)} — việc cần làm hôm nay.</p></div><button type="button" class="att-btn" data-d-refresh>Làm mới</button></div>
-          ${mg}${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 70% (không tính buổi nghỉ có phép; cần ít nhất 4 buổi).</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}${hwHtml ? sec("Bài tập đến hạn", hwHtml) : ""}</div>`;
+          ${mg}${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 70% (không tính buổi nghỉ có phép; cần ít nhất 4 buổi).</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}</div>`;
         window.__dashAlerts = al;
       }
       window.renderDashboardTab = async function () { const key = myClasses().map((c) => c.id).join(","); if (key !== D.key) { D.key = key; D.loaded = false; } render(); if (D.busy) return; if (!D.loaded || Date.now() - D.attAt > 60000) { D.busy = true; await load(); D.attAt = Date.now(); D.busy = false; render(); } };
@@ -8067,6 +8370,38 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (cancelBtn) cancelBtn.classList.add("hidden");
       }
     }
+
+    // ===== SOẠN ĐỀ: đáp án đúng tô màu xanh để giáo viên kiểm tra trước khi xuất bản =====
+    (function builderCorrectHighlight() {
+      const st = document.createElement("style");
+      st.textContent = `
+        #builderQuestionsList .bq-ok{background:#DCFCE7!important;border-color:#16A34A!important;box-shadow:0 0 0 2px rgba(22,163,74,.25);color:#14532D!important;font-weight:700}
+        #builderQuestionsList .bq-okbadge{background:#16A34A!important;color:#fff!important}
+        #builderQuestionsList select.bq-correct{background:#DCFCE7!important;border-color:#16A34A!important;color:#14532D!important}
+        #builderQuestionsList .bq-multi-correct:checked{outline:2px solid #16A34A}`;
+      document.head.appendChild(st);
+      let raf = 0;
+      function mark() {
+        raf = 0;
+        const root = document.getElementById("builderQuestionsList"); if (!root) return;
+        root.querySelectorAll("[data-bq-idx]").forEach((card) => {
+          card.querySelectorAll(".bq-ok").forEach((x) => x.classList.remove("bq-ok"));
+          card.querySelectorAll(".bq-okbadge").forEach((x) => x.classList.remove("bq-okbadge"));
+          const sel = card.querySelector("select.bq-correct");
+          const letters = sel ? [sel.value] : [...card.querySelectorAll(".bq-multi-correct:checked")].map((x) => x.value);
+          letters.forEach((L) => {
+            const inp = card.querySelector(".bq-opt-" + L); if (!inp) return;
+            inp.classList.add("bq-ok"); const b = inp.parentElement && inp.parentElement.querySelector("span"); if (b) b.classList.add("bq-okbadge");
+          });
+          const acc = card.querySelector(".bq-accepted"); if (acc && acc.value.trim()) acc.classList.add("bq-ok");
+        });
+      }
+      const sched = () => { if (!raf) raf = requestAnimationFrame(mark); };
+      document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#builderQuestionsList")) sched(); });
+      document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("#builderQuestionsList .bq-accepted")) sched(); });
+      const hook = () => { const r = document.getElementById("builderQuestionsList"); if (r) { new MutationObserver(sched).observe(r, { childList: true }); sched(); } };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook); else hook();
+    })();
 
     function renderBuilderQuestions() {
       const container = document.getElementById("builderQuestionsList");
@@ -10865,6 +11200,30 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     ["pointerdown", "mousedown", "touchstart"].forEach(ev => {
       highlightToolbar.addEventListener(ev, (e) => { toolbarTouchedAt = Date.now(); if (e.cancelable && ev !== "touchstart") e.preventDefault(); }, { passive: ev === "touchstart" });
     });
+    // ===== THI THẬT: chặn tra từ điển / dịch của ứng dụng và trình duyệt =====
+    function examLockActive() { return !!(loggedAccount && loggedAccount.role === "student" && state.examMode === "timed" && examScreen && !examScreen.classList.contains("hidden") && !state.isReviewMode); }
+    (function examLock() {
+      const st = document.createElement("style");
+      st.textContent = `body.exam-lock #examScreen{-webkit-touch-callout:none}body.exam-lock #examScreen *{-webkit-touch-callout:none}`;
+      document.head.appendChild(st);
+      let meta = null;
+      function apply() {
+        const on = examLockActive();
+        document.body.classList.toggle("exam-lock", on);
+        examScreen.setAttribute("translate", on ? "no" : "yes"); examScreen.classList.toggle("notranslate", on);
+        if (on) {
+          if (!meta) { meta = document.createElement("meta"); meta.name = "google"; meta.content = "notranslate"; document.head.appendChild(meta); }
+          try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+        } else if (meta) { meta.remove(); meta = null; }
+      }
+      new MutationObserver(apply).observe(examScreen, { attributes: true, attributeFilter: ["class"] });
+      document.addEventListener("focusin", (e) => { const el = e.target; if (examLockActive() && el && el.matches && el.matches("input, textarea")) { el.setAttribute("spellcheck", "false"); el.setAttribute("autocomplete", "off"); el.setAttribute("autocorrect", "off"); el.setAttribute("autocapitalize", "off"); } });
+      ["contextmenu", "copy", "cut", "dragstart"].forEach((ev) => document.addEventListener(ev, (e) => { if (examLockActive()) e.preventDefault(); }, true));
+      // Ctrl/Cmd + C, X, và phím tắt tra cứu
+      document.addEventListener("keydown", (e) => { if (examLockActive() && (e.ctrlKey || e.metaKey) && /^[cxu]$/i.test(e.key) ) e.preventDefault(); }, true);
+      window.__applyExamLock = apply;
+      setInterval(() => { if (examLockActive() !== document.body.classList.contains("exam-lock")) apply(); }, 1500);
+    })();
     const isCoarsePointer = () => !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
     function updateSelectionToolbar(e) {
@@ -11138,8 +11497,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       btn.replaceWith(Object.assign(document.createElement("div"), { className: "mt-2 text-xs font-bold text-emerald-700", textContent: "✓ Đã thêm vào Flashcard" }));
     });
 
+    // Học viên chỉ được tra từ khi Luyện tập; Thi thật tuyệt đối không
+    function studentLookupAllowed() { return !!(loggedAccount && loggedAccount.role === "student" && state.examMode === "practice"); }
     function maybeTranslateSelection(selRect) {
-      if (!state.isTeachingMode) { hideTranslateBubble(); return; }
+      if (!state.isTeachingMode && !studentLookupAllowed()) { hideTranslateBubble(); return; }
       let text = cleanTerm(expandedSelectionText(pendingSelectionRange, pendingSelectionQuote));
       // Chữ IN HOA toàn bộ (tiêu đề) → chuyển về chữ thường để từ điển nhận đúng
       if (text.length > 1 && text === text.toUpperCase() && /[A-Z]/.test(text) && !/^[A-Z]{2,4}$/.test(text)) text = text.toLowerCase();
@@ -11168,8 +11529,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     const fcSelected = new Set();
     window.allFlashcardsList = window.allFlashcardsList || [];
     function fcSaveLocal() { try { localStorage.setItem(FC_LOCAL_KEY, JSON.stringify(fcLocalList)); } catch (e) {} }
-    function fcOwnerId() { return (loggedAccount && loggedAccount.role === "teacher") ? (loggedAccount.teacherId || "teacher") : "admin"; }
+    function fcOwnerId() { if (loggedAccount && loggedAccount.role === "student") return "stu_" + loggedAccount.studentId; return (loggedAccount && loggedAccount.role === "teacher") ? (loggedAccount.teacherId || "teacher") : "admin"; }
     function fcAll() {
+      if (loggedAccount && loggedAccount.role === "student") return typeof window.stuFcList === "function" ? window.stuFcList() : [];
       const cloud = window.allFlashcardsList || [];
       const ids = new Set(cloud.map(c => c.id));
       const all = cloud.concat(fcLocalList.filter(c => !ids.has(c.id)));
@@ -11191,7 +11553,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     async function fcAddCard(card) {
       if (fcFindDuplicate(card.term)) return "exists";
       const ex = fcCurrentExam();
-      const f = { id: "fc_" + Date.now() + Math.random().toString(36).slice(2, 6), ownerId: fcOwnerId(), ...card, ...ex, createdAt: Date.now() };
+      if (loggedAccount && loggedAccount.role === "student") return window.stuFcAdd({ ...ex, ...card });
+      const f = { id: "fc_" + Date.now() + Math.random().toString(36).slice(2, 6), ownerId: fcOwnerId(), ...ex, ...card, createdAt: Date.now() };
       let where = "local";
       if (typeof window.persistFlashcardDoc === "function") {
         try {
@@ -11243,6 +11606,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const v = sel ? sel.value : "";
       return fcAll().filter(c => !v || (c.examId || "") === v).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     }
+    window.__fcApi = { add: (c) => fcAddCard(c), filtered: () => fcFiltered(), selectedIds: () => [...fcSelected], translate: (t, c) => translateEnToVi(t, c) };
     function renderFlashcardsTab() {
       const body = document.getElementById("fcTableBody");
       if (!body) return;
@@ -14565,15 +14929,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (qGrid) {
         const defaultQs = DEFAULT_SECTIONS_HUNG_YEN.flatMap(s => s.questions);
         const hungYenRecords = records.filter(r => !r.examId || r.examId === DEFAULT_EXAM_OBJECT.id);
+        // đọc đáp án của mỗi bài nộp 1 lần (trước đây đọc lại 40 lần, mỗi câu một lần)
+        const ansMaps = hungYenRecords.map(r => {
+          try { return typeof r.answersJson === "string" ? JSON.parse(r.answersJson) : (r.answers || {}); } catch (e) { return {}; }
+        });
         qGrid.innerHTML = defaultQs.map(q => {
           let rightCnt = 0;
-          hungYenRecords.forEach(r => {
-            let ansMap = {};
-            try {
-              ansMap = typeof r.answersJson === "string" ? JSON.parse(r.answersJson) : (r.answers || {});
-            } catch (e) {}
-            if (isAnswerCorrect(q, ansMap[q.num])) rightCnt++;
-          });
+          ansMaps.forEach(ansMap => { if (isAnswerCorrect(q, ansMap[q.num])) rightCnt++; });
           const pct = hungYenRecords.length > 0 ? Math.round((rightCnt / hungYenRecords.length) * 100) : 0;
           const isLow = hungYenRecords.length > 0 && pct < 60;
           return `
