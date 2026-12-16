@@ -1762,6 +1762,21 @@
       .reg-ok{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:12px;font-size:13px;color:#065F46}.reg-ok code{background:#fff;padding:1px 6px;border-radius:6px;font-weight:700}
     </style>
     <style id="dashStyles">
+      .o-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+      .o-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:1px solid #E2E8F0;border-left:4px solid var(--c);border-radius:12px;background:#fff;text-align:left;cursor:pointer;transition:box-shadow .15s}
+      .o-kpi:disabled{cursor:default}.o-kpi:not(:disabled):hover{box-shadow:0 4px 14px rgba(15,23,42,.08)}
+      .o-kl{font-size:11.5px;font-weight:800;color:#64748B;text-transform:none}.o-kpi b{font-size:28px;line-height:1.15;color:var(--c);font-weight:800}.o-ks{font-size:11.5px;color:#64748B;font-weight:600;line-height:1.35}
+      .o-notes{margin-top:14px;padding:12px 16px;border:1px solid #BFDBFE;background:#EFF6FF;border-radius:12px}.o-nt{font-size:12px;font-weight:800;color:#1E3A8A;margin-bottom:4px}.o-notes ul{margin:0;padding-left:18px;list-style:disc;font-size:13.5px;color:#1E293B;line-height:1.6}
+      .o-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-top:14px}
+      @media(max-width:480px){.o-grid{grid-template-columns:1fr}}
+      .o-card{border:1px solid #E2E8F0;border-radius:14px;padding:16px;background:#fff;min-width:0}.o-wide{margin-top:14px}
+      .o-ct{font-size:15px;font-weight:800;color:#0F172A}.o-cs{font-size:12px;color:#64748B;margin:2px 0 10px;line-height:1.4}
+      .o-svg{width:100%;height:auto;display:block}.o-leg{display:flex;gap:14px;justify-content:center;font-size:12px;color:#475569;font-weight:700;margin-top:4px}.o-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+      .o-empty{padding:34px 8px;text-align:center;color:#94A3B8;font-size:13px;font-weight:600}
+      .o-hb{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:13px}.o-hl{font-weight:700;color:#334155}.o-ht{height:14px;background:#F1F5F9;border-radius:7px;overflow:hidden}.o-hf{height:100%;border-radius:7px}.o-hv{font-weight:800;color:#0B3C66;min-width:70px;text-align:right}.o-hv small{font-weight:600;color:#64748B}
+      .o-tw{overflow-x:auto}.o-t{width:100%;border-collapse:collapse;font-size:13.5px}.o-t th{text-align:left;font-size:11.5px;color:#64748B;font-weight:800;padding:8px 10px;border-bottom:1px solid #E2E8F0;white-space:nowrap}.o-t td{padding:10px;border-bottom:1px solid #F1F5F9;vertical-align:middle}.o-t .r{text-align:right}
+      .o-pb{display:inline-block;vertical-align:middle;width:120px;height:10px;background:#F1F5F9;border-radius:5px;overflow:hidden}.o-pb div{height:100%;border-radius:5px}.o-pv{margin-left:8px;font-weight:800;font-size:13px}.o-mu{color:#94A3B8;font-size:12px;font-weight:600}
+      .o-sech{margin:22px 0 0;font-size:15px;font-weight:800;color:#0F172A}
       .d-tiles{display:flex;flex-wrap:wrap;gap:10px}.d-tile{display:flex;flex-direction:column;align-items:flex-start;min-width:128px;padding:10px 16px;border:1px solid #E2E8F0;border-radius:14px;background:#fff;text-align:left;cursor:pointer}.d-tile:disabled{cursor:default}
       .d-tile b{font-size:26px;line-height:1.1;color:var(--c)}.d-tile span{font-size:11.5px;font-weight:700;color:#64748B}
       .d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:14px}.d-sec h4{margin:0 0 10px}
@@ -8159,6 +8174,120 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         });
         return out.sort((a, b) => b.score - a.score);
       }
+      // ---------- Bảng điều hành: số liệu chính, biểu đồ, tình hình từng lớp ----------
+      const OC = { navy: "#0B3C66", blue: "#0089CF", green: "#059669", amber: "#D97706", red: "#DC2626", slate: "#94A3B8", grid: "#E2E8F0", ink: "#475569" };
+      const f1 = (n) => (n == null || !isFinite(n)) ? "–" : (Math.round(n * 10) / 10).toString().replace(".", ",");
+      const pctCol = (p) => p == null ? OC.slate : p >= 85 ? OC.green : p >= 70 ? OC.amber : OC.red;
+      const scoreCol = (v) => v == null ? OC.slate : v >= 8 ? OC.green : v >= 6.5 ? OC.blue : v >= 5 ? OC.amber : OC.red;
+      const niceMax = (m) => { if (m <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(m))), n = m / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
+      const oEmpty = (t) => `<div class="o-empty">${t || "Chưa có dữ liệu"}</div>`;
+      function barSvg(items, o) {
+        o = o || {};
+        if (!items.length || items.every((i) => !i.v)) return oEmpty(o.empty);
+        const W = 520, H = 210, L = 32, R = 8, T = 20, B = 30, mx = niceMax(Math.max(...items.map((i) => i.v), 1)), iw = (W - L - R) / items.length, bw = Math.min(48, iw * 0.62);
+        let g = "";
+        [0, 0.5, 1].forEach((f) => { const y = H - B - (H - T - B) * f; g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${OC.grid}" stroke-width="1"${f ? ' stroke-dasharray="3 3"' : ""}/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="${OC.slate}">${Math.round(mx * f)}</text>`; });
+        const bars = items.map((it, k) => { const h = (H - T - B) * it.v / mx, x = L + iw * k + (iw - bw) / 2, y = H - B - h;
+          return `<g><title>${escHtml(it.label)}: ${it.v}${it.tip ? " " + escHtml(it.tip) : ""}</title><rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h, it.v ? 2 : 0)}" rx="4" fill="${it.color || OC.blue}"/><text x="${x + bw / 2}" y="${y - 5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${OC.navy}">${it.v}</text><text x="${x + bw / 2}" y="${H - 11}" text-anchor="middle" font-size="10.5" fill="${OC.ink}">${escHtml(it.label)}</text></g>`; }).join("");
+        return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escHtml(o.aria || "Biểu đồ cột")}" class="o-svg">${g}${bars}</svg>`;
+      }
+      function lineSvg(labels, series, o) {
+        o = o || {};
+        const all = series.flatMap((s) => s.vals).filter((v) => v != null);
+        if (!all.length) return oEmpty(o.empty);
+        const W = 520, H = 210, L = 34, R = 12, T = 16, B = 30, mx = o.max || niceMax(Math.max(...all, 1)), n = labels.length, step = n > 1 ? (W - L - R) / (n - 1) : 0;
+        const X = (i) => L + (n > 1 ? step * i : (W - L - R) / 2), Y = (v) => H - B - (H - T - B) * v / mx;
+        let g = "";
+        [0, 0.5, 1].forEach((f) => { const y = H - B - (H - T - B) * f; g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${OC.grid}"${f ? ' stroke-dasharray="3 3"' : ""}/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="${OC.slate}">${Math.round(mx * f)}${o.unit || ""}</text>`; });
+        if (o.target != null) g += `<line x1="${L}" x2="${W - R}" y1="${Y(o.target)}" y2="${Y(o.target)}" stroke="${OC.green}" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+        const every = Math.max(1, Math.ceil(n / 8));
+        labels.forEach((lb, i) => { if (i % every === 0 && (n - 1 - i >= every / 2 || i === n - 1)) g += `<text x="${X(i)}" y="${H - 11}" text-anchor="middle" font-size="10.5" fill="${OC.ink}">${escHtml(lb)}</text>`; });
+        series.forEach((s) => {
+          let d = "", open = false, area = "";
+          s.vals.forEach((v, i) => { if (v == null) { open = false; return; } d += `${open ? "L" : "M"}${X(i)} ${Y(v)} `; open = true; });
+          if (s.fill && s.vals.every((v) => v != null)) area = `<path d="${d} L${X(n - 1)} ${H - B} L${X(0)} ${H - B} Z" fill="${s.color}" opacity=".10"/>`;
+          g += area + `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+          if (n <= 12) s.vals.forEach((v, i) => { if (v != null) g += `<circle cx="${X(i)}" cy="${Y(v)}" r="3.6" fill="#fff" stroke="${s.color}" stroke-width="2"><title>${escHtml(labels[i])}: ${f1(v)}${o.unit || ""}</title></circle>`; });
+        });
+        const legend = series.length > 1 ? `<div class="o-leg">${series.map((s) => `<span><i style="background:${s.color}"></i>${escHtml(s.name)}</span>`).join("")}</div>` : "";
+        return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escHtml(o.aria || "Biểu đồ đường")}" class="o-svg">${g}</svg>${legend}`;
+      }
+      const hBars = (rows, o) => { o = o || {}; const mx = Math.max(...rows.map((r) => r.v), 1); return rows.length ? rows.map((r) => `<div class="o-hb"><div class="o-hl">${escHtml(r.label)}</div><div class="o-ht"><div class="o-hf" style="width:${Math.max(r.v ? 2 : 0, Math.round(r.v / mx * 100))}%;background:${r.color || OC.blue}"></div></div><div class="o-hv">${r.right != null ? r.right : r.v}</div></div>`).join("") : oEmpty(o.empty); };
+
+      function insights(ctx) {
+        const { admin, classes, active, regs, today, al } = ctx;
+        const T0 = new Date(today + "T00:00:00"), ymdOf = (d) => ymd(d), addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+        const stuAll = (window.allStudentsList || []).filter((s) => classes.some((c) => c.id === s.classId)), activeIds = new Set(active.map((s) => s.id)), stuIds = new Set(stuAll.map((s) => s.id));
+        const attAll = []; classes.forEach((c) => (D.att[c.id] || []).forEach((r) => attAll.push({ date: r.date, classId: c.id, records: r.records || {} })));
+        const attPct = (from, to, cid) => { let p = 0, n = 0; attAll.forEach((r) => { if (cid && r.classId !== cid) return; if (r.date < from || r.date > to) return; Object.entries(r.records).forEach(([sid, v]) => { if (v === "E" || !activeIds.has(sid)) return; n++; if (v === "P" || v === "L") p++; }); }); return { n, pct: n ? p / n * 100 : null }; };
+        const from30 = ymdOf(addD(T0, -29)), from30ms = addD(T0, -29).getTime();
+        const subs = (window.allSubmissionsList || []).filter((r) => stuIds.has(r.studentId));
+        const real30 = subs.filter((r) => r.mode !== "practice" && Number.isFinite(Number(r.score)) && (r.submittedAtMs || 0) >= from30ms);
+        const subs30 = subs.filter((r) => (r.submittedAtMs || 0) >= from30ms);
+        const avgScore = (list) => list.length ? list.reduce((a, r) => a + Number(r.score), 0) / list.length : null;
+        // Học viên mới theo tháng (6 tháng)
+        const months = []; for (let k = 5; k >= 0; k--) { const d = new Date(T0.getFullYear(), T0.getMonth() - k, 1); months.push({ key: `${d.getFullYear()}-${pad(d.getMonth() + 1)}`, label: `T${d.getMonth() + 1}/${String(d.getFullYear()).slice(2)}`, v: 0 }); }
+        stuAll.forEach((s) => { const k = s.joinDate ? String(s.joinDate).slice(0, 7) : s.createdAt ? ymdOf(new Date(s.createdAt)).slice(0, 7) : ""; const m = months.find((x) => x.key === k); if (m) m.v++; });
+        months.forEach((m, i) => { m.color = i === months.length - 1 ? OC.navy : OC.blue; });
+        const newThis = months[5].v, newPrev = months[4].v;
+        // Chuyên cần 8 tuần
+        const mon = addD(T0, -((T0.getDay() + 6) % 7)), wk = [];
+        for (let k = 7; k >= 0; k--) { const a = addD(mon, -7 * k), b = addD(a, 6), st = attPct(ymdOf(a), ymdOf(b)); wk.push({ label: `${pad(a.getDate())}/${pad(a.getMonth() + 1)}`, v: st.pct == null ? null : Math.round(st.pct) }); }
+        const att30 = attPct(from30, today);
+        // Hoạt động làm bài 30 ngày
+        const dayLabels = [], realD = [], pracD = [];
+        for (let k = 29; k >= 0; k--) { const a = addD(T0, -k), s0 = a.getTime(), s1 = addD(a, 1).getTime(); dayLabels.push(`${pad(a.getDate())}/${pad(a.getMonth() + 1)}`); const inDay = subs.filter((r) => (r.submittedAtMs || 0) >= s0 && (r.submittedAtMs || 0) < s1); realD.push(inDay.filter((r) => r.mode !== "practice").length); pracD.push(inDay.filter((r) => r.mode === "practice").length); }
+        // Phân bố điểm
+        const bk = [["Dưới 5", 0, 5, OC.red], ["5 – 6,5", 5, 6.5, OC.amber], ["6,5 – 8", 6.5, 8, OC.blue], ["8 – 9", 8, 9, OC.green], ["9 – 10", 9, 10.01, OC.navy]];
+        const dist = bk.map(([label, lo, hi, color]) => ({ label, color, v: real30.filter((r) => Number(r.score) >= lo && Number(r.score) < hi).length }));
+        // Tuyển sinh
+        const st = (r) => r.status || "new", nReg = regs.length, nCon = regs.filter((r) => ["contacted", "trial", "enrolled"].includes(st(r))).length, nTri = regs.filter((r) => ["trial", "enrolled"].includes(st(r))).length, nEnr = regs.filter((r) => st(r) === "enrolled").length, nClosed = regs.filter((r) => st(r) === "closed").length;
+        const conv = nReg ? nEnr / nReg * 100 : null;
+        const funnel = [{ label: "Liên hệ tư vấn", v: nReg, color: OC.slate }, { label: "Đã liên hệ", v: nCon, color: OC.blue }, { label: "Hẹn test / học thử", v: nTri, color: OC.amber }, { label: "Đã xếp lớp", v: nEnr, color: OC.green }].map((r) => ({ ...r, right: `${r.v}${nReg ? ` <small>(${Math.round(r.v / nReg * 100)}%)</small>` : ""}` }));
+        const srcs = {}; regs.forEach((r) => { const k = r.source || "Chưa ghi nguồn"; (srcs[k] = srcs[k] || { n: 0, e: 0 }).n++; if (st(r) === "enrolled") srcs[k].e++; });
+        const srcRows = Object.entries(srcs).sort((a, b) => b[1].n - a[1].n).map(([k, o]) => ({ label: k, v: o.n, color: OC.blue, right: `${o.n} <small>(xếp lớp ${o.e})</small>` }));
+        // Từng lớp
+        const rowsC = classes.map((c) => {
+          const act = active.filter((s) => s.classId === c.id), a30 = attPct(from30, today, c.id), r30 = real30.filter((r) => r.classId === c.id || (act.some((s) => s.id === r.studentId))), sb = subs30.filter((r) => act.some((s) => s.id === r.studentId));
+          const never = act.filter((s) => !s.lastLoginAt).length, tch = (c.schedule && c.schedule.teacher) || c.ownerTeacherName || "";
+          return { c, n: act.length, pct: a30.pct, pn: a30.n, avg: avgScore(r30), nReal: r30.length, nSub: sb.length, never, tch };
+        });
+        const loggedIn = active.filter((s) => s.lastLoginAt).length;
+        // Nhận định nhanh
+        const notes = [];
+        const withAtt = rowsC.filter((r) => r.pct != null && r.pn >= 8);
+        if (withAtt.length > 1) { const lo = withAtt.reduce((a, b) => b.pct < a.pct ? b : a), hi = withAtt.reduce((a, b) => b.pct > a.pct ? b : a); if (lo.pct < 80) notes.push(`Lớp ${escHtml(lo.c.className)} có chuyên cần thấp nhất (${Math.round(lo.pct)}%) trong 30 ngày, cao nhất là lớp ${escHtml(hi.c.className)} (${Math.round(hi.pct)}%).`); }
+        const withSc = rowsC.filter((r) => r.avg != null && r.nReal >= 3);
+        if (withSc.length > 1) { const lo = withSc.reduce((a, b) => b.avg < a.avg ? b : a), hi = withSc.reduce((a, b) => b.avg > a.avg ? b : a); notes.push(`Điểm thi thật trung bình cao nhất: lớp ${escHtml(hi.c.className)} (${f1(hi.avg)}), thấp nhất: lớp ${escHtml(lo.c.className)} (${f1(lo.avg)}).`); }
+        if (active.length && loggedIn < active.length) notes.push(`${active.length - loggedIn}/${active.length} học viên chưa đăng nhập lần nào. Nên nhắc các bạn nhận tài khoản và vào làm thử.`);
+        if (newPrev || newThis) notes.push(`Học viên mới: ${newThis} trong tháng này so với ${newPrev} tháng trước.`);
+        if (admin && nReg && conv != null) notes.push(`Tỷ lệ liên hệ tư vấn đã xếp lớp: ${Math.round(conv)}% (${nEnr}/${nReg}); ${nClosed} liên hệ không tiếp tục.`);
+        // Thẻ chỉ số
+        const kp = (v, l, sub, col, go) => `<button type="button" class="o-kpi" style="--c:${col}" ${go ? `data-d-go="${go}"` : "disabled"}><span class="o-kl">${l}</span><b>${v}</b><span class="o-ks">${sub}</span></button>`;
+        const inactive = stuAll.length - active.length;
+        const kpis = [
+          kp(active.length, "Học viên đang học", `${newThis ? "+" + newThis + " trong tháng này" : "Chưa có HV mới tháng này"}${inactive ? " • " + inactive + " bảo lưu/nghỉ" : ""}`, OC.blue, "manage_students"),
+          kp(classes.length, "Lớp học", classes.length ? `Sĩ số trung bình ${f1(active.length / classes.length)} HV/lớp` : "Chưa có lớp", OC.navy, "attendance"),
+          kp(att30.pct == null ? "–" : Math.round(att30.pct) + "%", "Chuyên cần 30 ngày", att30.n ? `${att30.n} lượt điểm danh (không tính nghỉ phép)` : "Chưa có dữ liệu điểm danh", pctCol(att30.pct), "attendance"),
+          kp(f1(avgScore(real30)), "Điểm thi thật TB (30 ngày)", real30.length ? `${real30.length} bài nộp` : "Chưa có bài thi thật", scoreCol(avgScore(real30))),
+          kp(active.length ? Math.round(loggedIn / active.length * 100) + "%" : "–", "Đã đăng nhập hệ thống", `${loggedIn}/${active.length} học viên`, loggedIn === active.length ? OC.green : OC.amber, "manage_students"),
+          admin ? kp(regs.filter((r) => st(r) === "new").length, "Liên hệ tư vấn mới", `${ctx.due.length} cần gọi lại hôm nay${conv != null ? " • chốt " + Math.round(conv) + "%" : ""}`, ctx.due.length ? OC.red : OC.slate, "registrations") : "",
+          kp(D.loaded ? al.length : "…", "Cần liên hệ phụ huynh", "Vắng liên tiếp / chuyên cần thấp", al.length ? OC.amber : OC.slate)
+        ].join("");
+        const card = (t, sub, body, cls) => `<div class="o-card ${cls || ""}"><div class="o-ct">${t}</div>${sub ? `<div class="o-cs">${sub}</div>` : ""}${body}</div>`;
+        const tbl = rowsC.length ? `<div class="o-tw"><table class="o-t"><thead><tr><th>Lớp</th><th>Giáo viên</th><th class="r">Sĩ số</th><th>Chuyên cần 30 ngày</th><th class="r">Điểm thi thật TB</th><th class="r">Lượt làm bài</th><th class="r">Chưa đăng nhập</th></tr></thead><tbody>${rowsC.map((r) => `<tr><td><b>${escHtml(r.c.className)}</b></td><td>${escHtml(r.tch || "—")}</td><td class="r">${r.n}</td><td>${r.pct == null ? `<span class="o-mu">Chưa có</span>` : `<div class="o-pb"><div style="width:${Math.round(r.pct)}%;background:${pctCol(r.pct)}"></div></div><span class="o-pv">${Math.round(r.pct)}%</span>`}</td><td class="r"><b style="color:${scoreCol(r.avg)}">${f1(r.avg)}</b>${r.nReal ? ` <small class="o-mu">(${r.nReal})</small>` : ""}</td><td class="r">${r.nSub}</td><td class="r" style="${r.never ? "color:" + OC.amber + ";font-weight:800" : ""}">${r.never}</td></tr>`).join("")}</tbody></table></div>` : oEmpty("Chưa có lớp nào");
+        return `<div class="o-kpis">${kpis}</div>
+          ${notes.length ? `<div class="o-notes"><div class="o-nt">Nhận định nhanh</div><ul>${notes.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : ""}
+          <div class="o-grid">
+            ${card("Học viên mới theo tháng", "6 tháng gần nhất, tính theo ngày bắt đầu học", barSvg(months, { aria: "Học viên mới theo tháng" }))}
+            ${card("Chuyên cần theo tuần", "Tỷ lệ có mặt (đi học + đi muộn) trong 8 tuần gần nhất, đường nét đứt là mục tiêu 85%", lineSvg(wk.map((w) => w.label), [{ name: "Chuyên cần", color: OC.blue, vals: wk.map((w) => w.v), fill: true }], { max: 100, unit: "%", target: 85, targetLabel: "Mục tiêu 85%", empty: "Chưa có dữ liệu điểm danh", aria: "Chuyên cần theo tuần" }))}
+            ${admin ? card("Phễu tuyển sinh", `Từ liên hệ tư vấn đến xếp lớp${conv != null ? " • tỷ lệ chốt " + Math.round(conv) + "%" : ""}`, hBars(funnel, { empty: "Chưa có liên hệ tư vấn" }), "") : ""}
+            ${admin ? card("Nguồn liên hệ tư vấn", "Kênh nào mang về nhiều phụ huynh và học viên xếp lớp", hBars(srcRows, { empty: "Chưa có liên hệ tư vấn" })) : ""}
+            ${card("Phân bố điểm thi thật", "Số bài nộp theo khoảng điểm, 30 ngày gần nhất", barSvg(dist, { aria: "Phân bố điểm thi thật", empty: "Chưa có bài thi thật trong 30 ngày" }))}
+            ${card("Lượt làm bài mỗi ngày", "Thi thật và luyện tập, 30 ngày gần nhất", lineSvg(dayLabels, [{ name: "Thi thật", color: OC.navy, vals: realD }, { name: "Luyện tập", color: OC.blue, vals: pracD }], { empty: "Chưa có lượt làm bài", aria: "Lượt làm bài mỗi ngày" }))}
+          </div>
+          ${card("Tình hình từng lớp", "Chuyên cần và điểm tính trong 30 ngày gần nhất; điểm thi thật lấy từ các bài Thi thật có chấm điểm (số bài nộp trong ngoặc)", tbl, "o-wide")}`;
+      }
       function render() {
         const root = document.getElementById("dbRoot"); if (!root) return;
         const admin = isAdminLoggedIn(), classes = myClasses(), now = new Date(), today = ymd(now), dow = now.getDay();
@@ -8201,8 +8330,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           if (R) mg = `<div class="d-backup" style="background:${R.fail.length ? "#FEF2F2" : "#ECFDF5"};border-color:${R.fail.length ? "#FECACA" : "#A7F3D0"};color:${R.fail.length ? "#991B1B" : "#065F46"}"><div><b>Nâng cấp đăng nhập: thành công ${R.ok}/${R.total} tài khoản.</b>${R.fail.length ? `<div class="att-sub" style="color:inherit">Chưa xong: ${R.fail.slice(0, 8).map((f) => escHtml(f.name || "?") + " (" + escHtml(f.reason) + ")").join("; ")}${R.fail.length > 8 ? "…" : ""}</div>` : `<div class="att-sub" style="color:inherit">Đã xong. Bước tiếp theo: kiểm tra đăng nhập thử rồi publish quy tắc bảo mật mới.</div>`}</div><button type="button" class="att-btn" data-d-mgclose>Đóng</button></div>`;
           else if (cu && cu.total > 0) mg = `<div class="d-backup" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A"><div><b>Nâng cấp bảo mật đăng nhập: còn ${cu.total}/${cu.all} tài khoản chưa chuyển sang đăng nhập an toàn.</b><div class="att-sub" style="color:inherit">Bấm nâng cấp một lần (mất khoảng ${Math.max(1, Math.ceil(cu.total * 0.6))} giây). Mật khẩu của học viên và giáo viên giữ nguyên.</div></div><button type="button" class="att-btn pri" data-d-migrate>Nâng cấp tài khoản</button></div>`;
         } catch (e) { console.warn(e); }
-        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tổng quan</h3><p class="att-sub">${DAY_LONG[dow]}, ${dmy(today)} — việc cần làm hôm nay.</p></div><button type="button" class="att-btn" data-d-refresh>Làm mới</button></div>
-          ${mg}${bk}<div style="margin-top:14px">${tiles}</div><div class="d-grid">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 70% (không tính buổi nghỉ có phép; cần ít nhất 4 buổi).</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}</div>`;
+        root.innerHTML = `<div class="att-top"><div><h3 class="att-h">Tổng quan</h3><p class="att-sub">${DAY_LONG[dow]}, ${dmy(today)} — tình hình trung tâm và việc cần làm hôm nay.</p></div><button type="button" class="att-btn" data-d-refresh>Làm mới</button></div>
+          ${mg}${bk}${(() => { try { return insights({ admin, classes, active, regs, today, al, due }); } catch (e) { console.warn("Lỗi bảng điều hành:", e); return tiles; } })()}<h4 class="o-sech">Việc cần làm hôm nay</h4><div class="d-grid" style="margin-top:8px">${sec("Lớp học hôm nay", todayHtml)}${sec("Cần liên hệ phụ huynh", alHtml, al.length ? `<p class="att-sub" style="margin-top:6px">Vắng từ 2 buổi liên tiếp hoặc chuyên cần tháng này dưới 70% (không tính buổi nghỉ có phép; cần ít nhất 4 buổi).</p>` : "")}${dueHtml ? sec("Cần gọi lại hôm nay", dueHtml) : ""}</div>`;
         window.__dashAlerts = al;
       }
       window.renderDashboardTab = async function () { const key = myClasses().map((c) => c.id).join(","); if (key !== D.key) { D.key = key; D.loaded = false; } render(); if (D.busy) return; if (!D.loaded || Date.now() - D.attAt > 60000) { D.busy = true; await load(); D.attAt = Date.now(); D.busy = false; render(); } };
