@@ -1675,6 +1675,7 @@
       .hub-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hub-t{font-size:22px;font-weight:800;color:#0B3C66}
       .hub-dot{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:#F0424C;color:#fff;font-size:11px;font-weight:800;text-align:center;line-height:18px;margin-left:4px}
     </style>
+    <style id="gradebookStyles2">.g-auto{background:#F1F5F9;color:#0B3C66;font-weight:800;text-align:center;min-width:64px}.g-autoh{background:#EAF3FB}.g-tag{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:#DBEAFE;color:#1D4ED8;font-size:10px;font-weight:800}.g-tag.man{background:#FEF3C7;color:#92400E}.g-tagrow{display:flex;align-items:center;gap:8px;margin-bottom:4px}</style>
     <style id="gradebookStyles">
       .g-add{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px}.g-add input[type=text]{width:220px}
       .g-in{width:64px;padding:6px 8px!important;text-align:center;border:1px solid #CBD5E1;border-radius:8px;font-size:13px}.g-in.bad{border-color:#DC2626;background:#FEF2F2}
@@ -7128,9 +7129,26 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           .sort((a, b) => String(a.name).split(" ").pop().localeCompare(String(b.name).split(" ").pop(), "vi") || String(a.name).localeCompare(String(b.name), "vi"));
       }
       const n10 = (v, max) => (max > 0 ? (v / max) * 10 : 0);
+      // Cột điểm TỰ ĐỘNG: mỗi đề thi được giao về lớp là một cột, điểm lấy từ bài Thi thật (điểm cao nhất của học viên)
+      const ymdLocal = (ms) => { if (!ms) return ""; const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+      function autoCols(classId) {
+        let exams = []; try { exams = getAllAvailableExams(); } catch (e) {}
+        return exams.filter((ex) => ex && !ex.isDraft && Array.isArray(ex.assignedClassIds) && ex.assignedClassIds.includes(classId))
+          .map((ex) => ({ id: "ex_" + ex.id, examId: ex.id, auto: true, title: String(ex.title || "Đề thi").slice(0, 60), date: ymdLocal(ex.openAtMs || ex.createdAtMs), max: 10 }))
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      }
+      const allCols = () => ((G.book && G.book.columns) || []).concat(autoCols(G.classId));
+      function scoreOf(sid, c) {
+        if (c.auto) {
+          let best = null;
+          (window.allSubmissionsList || []).forEach((r) => { if (r.studentId === sid && r.examId === c.examId && Number.isFinite(Number(r.score)) && (best === null || Number(r.score) > best)) best = Number(r.score); });
+          return best === null ? null : Math.round(best * 100) / 100;
+        }
+        const v = ((G.book && G.book.scores[sid]) || {})[c.id]; return typeof v === "number" ? v : null;
+      }
       function avgOf(sid, cols) {
-        const sc = (G.book && G.book.scores[sid]) || {}; let sum = 0, n = 0;
-        cols.forEach((c) => { const v = sc[c.id]; if (typeof v === "number") { sum += n10(v, c.max); n++; } });
+        let sum = 0, n = 0;
+        cols.forEach((c) => { const v = scoreOf(sid, c); if (typeof v === "number") { sum += n10(v, c.max); n++; } });
         return n ? sum / n : null;
       }
       const fmt = (v) => (v == null ? "–" : (Math.round(v * 10) / 10).toString().replace(".", ","));
@@ -7142,11 +7160,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           let docs = []; try { docs = await window.loadGradebook(id); } catch (e) { console.warn(e); showToast("Chưa tải được sổ điểm. Hãy thử lại.", "error"); }
           const sc = docs.find((d) => d.type === "scores");
           G.cache[id] = { book: sc ? { columns: sc.columns || [], scores: sc.scores || {} } : { columns: [], scores: {} }, comments: {} };
-          docs.filter((d) => d.type === "comments").forEach((d) => { G.cache[id].comments[d.month] = { comments: d.comments || {}, tokens: d.tokens || {} }; });
+          docs.filter((d) => d.type === "comments").forEach((d) => { G.cache[id].comments[d.month] = { comments: d.comments || {}, tokens: d.tokens || {}, auto: d.auto || {} }; });
         }
         G.book = G.cache[id].book;
         const m = G.cache[id].comments;
-        if (!m[G.month]) m[G.month] = { comments: {}, tokens: {} };
+        if (!m[G.month]) m[G.month] = { comments: {}, tokens: {}, auto: {} };
         G.cmt = m[G.month]; G.dirtyBook = false; G.dirtyCmt = false;
       }
 
@@ -7160,7 +7178,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
 
       function viewBook() {
-        const list = students(G.classId), cols = G.book.columns;
+        const list = students(G.classId), cols = allCols();
         const add = `<div class="g-add"><label class="att-f"><span>Tên cột điểm</span><input type="text" id="gColTitle" placeholder="VD: Kiểm tra 15 phút" maxlength="40"></label>
           <label class="att-f"><span>Ngày</span><input type="date" id="gColDate" value="${todayStr()}"></label>
           <label class="att-f"><span>Thang điểm</span><select id="gColMax"><option>10</option><option>100</option><option>20</option><option>5</option></select></label>
@@ -7169,32 +7187,67 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <label class="att-btn" style="cursor:pointer">Nhập từ Excel<input type="file" id="gImport" accept=".xlsx,.xls,.csv" hidden></label>
           <span class="att-sub" style="align-self:center">Excel: cột “Họ và tên” và mỗi cột điểm là một đầu điểm.</span></div>`;
         if (!list.length) return add + `<div class="att-empty">Lớp này chưa có học viên.</div>`;
-        const th = cols.map((c) => `<th><div class="g-th"><b>${escHtml(c.title)}</b><span>${dmy(c.date)} · /${c.max}</span><div><button type="button" class="g-mini" data-g-edit="${c.id}" title="Đổi tên">Sửa</button><button type="button" class="g-mini x" data-g-del="${c.id}" title="Xóa cột">×</button></div></div></th>`).join("");
+        const th = cols.map((c) => c.auto ? `<th class="g-autoh"><div class="g-th"><b>${escHtml(c.title)}</b><span>${dmy(c.date)} · /10</span><span class="g-tag">Tự động</span></div></th>` : `<th><div class="g-th"><b>${escHtml(c.title)}</b><span>${dmy(c.date)} · /${c.max}</span><div><button type="button" class="g-mini" data-g-edit="${c.id}" title="Đổi tên">Sửa</button><button type="button" class="g-mini x" data-g-del="${c.id}" title="Xóa cột">×</button></div></div></th>`).join("");
         const rows = list.map((s, i) => {
           const sc = G.book.scores[s.id] || {};
-          const cells = cols.map((c) => `<td><input class="g-in" inputmode="decimal" data-g-score="${s.id}|${c.id}" value="${typeof sc[c.id] === "number" ? String(sc[c.id]).replace(".", ",") : ""}"></td>`).join("");
+          const cells = cols.map((c) => c.auto ? `<td class="g-auto">${fmt(scoreOf(s.id, c))}</td>` : `<td><input class="g-in" inputmode="decimal" data-g-score="${s.id}|${c.id}" value="${typeof sc[c.id] === "number" ? String(sc[c.id]).replace(".", ",") : ""}"></td>`).join("");
           return `<tr><td class="stt">${i + 1}</td><td class="nm">${escHtml(s.name)}</td>${cells}<td class="tot" data-g-avg="${s.id}">${fmt(avgOf(s.id, cols))}</td></tr>`;
         }).join("");
         return `${add}${tools}${cols.length ? `<div class="att-tbl"><table><thead><tr><th>#</th><th class="nm">Họ và tên</th>${th}<th>TB</th></tr></thead><tbody>${rows}</tbody></table></div>
-          <p class="att-sub" style="margin-top:8px">TB = trung bình các đầu điểm đã nhập, quy về thang 10. ${G.dirtyBook ? "<b style='color:#B45309'>Có thay đổi chưa lưu.</b>" : ""}</p>
+          <p class="att-sub" style="margin-top:8px">Các cột <b>Tự động</b> là đề thi đã giao về lớp; điểm lấy từ bài Thi thật (điểm cao nhất của từng học viên) và tự cập nhật khi học viên nộp bài. TB = trung bình các đầu điểm, quy về thang 10. ${G.dirtyBook ? "<b style='color:#B45309'>Có thay đổi chưa lưu.</b>" : ""}</p>
           <div class="att-actions"><button type="button" class="att-btn pri" data-g-act="saveBook" ${G.busy ? "disabled" : ""}>${G.busy ? "Đang lưu…" : "Lưu sổ điểm"}</button></div>` : `<div class="att-empty">Chưa có cột điểm nào. Hãy thêm cột đầu tiên ở trên.</div>`}`;
       }
 
+      // ----- Nhận xét TỰ ĐỘNG theo điểm các bài kiểm tra trong tháng -----
+      function autoComment(s) {
+        const cols = allCols().filter(inMonth);
+        const got = cols.map((c) => ({ c, v: scoreOf(s.id, c) })).filter((x) => typeof x.v === "number")
+          .map((x) => ({ title: x.c.title, date: x.c.date || "", s10: n10(x.v, x.c.max) })).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const missing = cols.filter((c) => c.auto && typeof scoreOf(s.id, c) !== "number").length;
+        if (!got.length) return missing ? `Tháng này em chưa làm ${missing} bài kiểm tra được giao. Em cần hoàn thành bài đúng hạn.` : "";
+        const avg = got.reduce((a, x) => a + x.s10, 0) / got.length, mm = G.month.slice(5);
+        const lv = avg >= 9 ? "Kết quả xuất sắc, em nắm vững kiến thức." : avg >= 8 ? "Kết quả giỏi, em làm bài tốt và ổn định." : avg >= 6.5 ? "Kết quả khá, em nắm được phần lớn kiến thức." : avg >= 5 ? "Kết quả trung bình, em cần ôn tập thêm để chắc kiến thức hơn." : "Kết quả chưa đạt yêu cầu, em cần ôn lại kiến thức nền tảng và luyện tập thường xuyên hơn.";
+        const out = [`Tháng ${mm}, em đạt điểm trung bình ${fmt(avg)} qua ${got.length} bài kiểm tra.`, lv];
+        if (got.length >= 2) {
+          const d = got[got.length - 1].s10 - got[0].s10;
+          if (d >= 1) out.push("Điểm các bài gần đây tăng, em có tiến bộ rõ rệt.");
+          else if (d <= -1) out.push("Điểm các bài gần đây giảm so với đầu tháng, em cần xem lại các phần đã học.");
+          const low = got.reduce((a, x) => (x.s10 < a.s10 ? x : a), got[0]), hi = Math.max(...got.map((x) => x.s10));
+          if (low.s10 < 6.5 && hi - low.s10 >= 1.5) out.push(`Bài cần cải thiện: ${low.title} (${fmt(low.s10)} điểm).`);
+        }
+        if (missing) out.push(`Em còn ${missing} bài chưa làm, cần hoàn thành sớm.`);
+        return out.join(" ");
+      }
+      let autoSaveTimer = null;
+      function syncAuto() {
+        if (!G.cmt || !G.book) return false;
+        G.cmt.auto = G.cmt.auto || {}; let changed = false;
+        students(G.classId).forEach((s) => {
+          const t = autoComment(s), cur = G.cmt.comments[s.id] || "", last = G.cmt.auto[s.id];
+          if (t && t !== cur && (!cur.trim() || cur === last)) { G.cmt.comments[s.id] = t; G.cmt.auto[s.id] = t; changed = true; }
+        });
+        if (changed) {
+          G.dirtyCmt = true; clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(async () => { try { if (syncAuto() || G.dirtyCmt) { await saveCmt(true); } } catch (e) { console.warn(e); } }, 3000);
+        }
+        return changed;
+      }
+      window.__gbRefresh = () => { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest && a.closest("#gbRoot")) return; if (G.book) render(); };
       function viewCmt() {
         const list = students(G.classId); if (!list.length) return `<div class="att-empty">Lớp này chưa có học viên.</div>`;
         const rows = list.map((s, i) => `<div class="att-row" style="align-items:flex-start"><div class="att-n" style="min-width:170px"><span class="i">${i + 1}</span><span class="nm">${escHtml(s.name)}</span></div>
-          <div style="flex:1;min-width:240px"><textarea class="g-cmt" rows="2" maxlength="600" data-g-cmt="${s.id}" placeholder="Nhận xét tháng ${G.month.slice(5)}/${G.month.slice(0, 4)}…">${escHtml(G.cmt.comments[s.id] || "")}</textarea>
+          <div style="flex:1;min-width:240px"><div class="g-tagrow">${(G.cmt.comments[s.id] || "") && G.cmt.auto && G.cmt.auto[s.id] === G.cmt.comments[s.id] ? `<span class="g-tag">Tự động theo điểm</span>` : `<span class="g-tag man">Đã chỉnh tay</span><button type="button" class="g-mini" data-g-auto="${s.id}">Dùng nhận xét tự động</button>`}</div><textarea class="g-cmt" rows="2" maxlength="900" data-g-cmt="${s.id}" placeholder="Nhận xét tháng ${G.month.slice(5)}/${G.month.slice(0, 4)}…">${escHtml(G.cmt.comments[s.id] || "")}</textarea>
           <select class="g-ph" data-g-ph="${s.id}"><option value="">+ Chèn câu mẫu…</option>${PHRASES.map((p, k) => `<option value="${k}">${escHtml(p)}</option>`).join("")}</select></div></div>`).join("");
-        return `<div class="att-list">${rows}</div><p class="att-sub" style="margin-top:8px">${G.dirtyCmt ? "<b style='color:#B45309'>Có thay đổi chưa lưu.</b>" : "Nhận xét lưu riêng theo từng tháng."}</p>
+        return `<div class="att-list">${rows}</div><p class="att-sub" style="margin-top:8px">${G.dirtyCmt ? "<b style='color:#B45309'>Có thay đổi chưa lưu.</b>" : "Nhận xét tự cập nhật theo điểm các bài kiểm tra trong tháng (gồm các đề thi giao về lớp). Bạn sửa tay thì hệ thống giữ nguyên nội dung bạn viết."}</p>
           <div class="att-actions"><button type="button" class="att-btn pri" data-g-act="saveCmt" ${G.busy ? "disabled" : ""}>${G.busy ? "Đang lưu…" : "Lưu nhận xét"}</button></div>`;
       }
 
       function viewReport() {
         const list = students(G.classId); if (!list.length) return `<div class="att-empty">Lớp này chưa có học viên.</div>`;
-        const cols = G.book.columns.filter(inMonth);
+        const cols = allCols().filter(inMonth);
         const rows = list.map((s, i) => {
           const tok = G.cmt.tokens[s.id], has = !!(G.cmt.comments[s.id] || "").trim();
-          return `<tr><td class="stt">${i + 1}</td><td class="nm">${escHtml(s.name)}</td><td>${fmt(avgOf(s.id, cols))}</td><td>${fmt(avgOf(s.id, G.book.columns))}</td><td>${has ? "✓" : "<span class='muted'>–</span>"}</td><td>${s.parentPhone ? escHtml(s.parentPhone) : "<span class='muted'>chưa có</span>"}</td>
+          return `<tr><td class="stt">${i + 1}</td><td class="nm">${escHtml(s.name)}</td><td>${fmt(avgOf(s.id, cols))}</td><td>${fmt(avgOf(s.id, allCols()))}</td><td>${has ? "✓" : "<span class='muted'>–</span>"}</td><td>${s.parentPhone ? escHtml(s.parentPhone) : "<span class='muted'>chưa có</span>"}</td>
             <td style="text-align:left;white-space:nowrap"><button type="button" class="att-btn" data-g-pub="${s.id}">${tok ? "Cập nhật link" : "Tạo link"}</button>
             ${tok ? `<button type="button" class="att-btn" data-g-copy="${s.id}">Sao chép tin nhắn</button><a class="att-btn" href="${reportUrl(tok)}" target="_blank" rel="noopener">Xem</a>${s.parentPhone ? `<a class="att-btn" href="https://zalo.me/${escHtml(String(s.parentPhone).replace(/[^0-9]/g, "").replace(/^84/, "0"))}" target="_blank" rel="noopener">Zalo</a>` : ""}` : ""}</td></tr>`;
         }).join("");
@@ -7208,6 +7261,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const classes = myClasses();
         if (!classes.length) { root.innerHTML = `<h3 class="att-h">Sổ điểm &amp; nhận xét</h3><div class="att-empty">Chưa có lớp nào.</div>`; return; }
         if (!G.book) { root.innerHTML = header() + `<div class="att-empty">Đang tải…</div>`; return; }
+        syncAuto();
         root.innerHTML = header() + `<div class="att-body">${G.view === "book" ? viewBook() : G.view === "cmt" ? viewCmt() : viewReport()}</div>`;
       }
       async function open() {
@@ -7227,7 +7281,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         G.busy = false; render();
       }
       async function saveCmt(silent) {
-        const doc = { id: `${G.classId}_c_${G.month}`, type: "comments", classId: G.classId, month: G.month, comments: G.cmt.comments, tokens: G.cmt.tokens, updatedAt: Date.now() };
+        const doc = { id: `${G.classId}_c_${G.month}`, type: "comments", classId: G.classId, month: G.month, comments: G.cmt.comments, tokens: G.cmt.tokens, auto: G.cmt.auto || {}, updatedAt: Date.now() };
         await window.saveGradebookDoc(doc); G.dirtyCmt = false; if (!silent) showToast("Đã lưu nhận xét.");
       }
       let attCache = {};
@@ -7242,14 +7296,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return { total: mine.length, present: r.P, late: r.L, excused: r.E, absent: r.A, pct: mine.length - r.E > 0 ? Math.round(((r.P + r.L) / (mine.length - r.E)) * 100) : null };
       }
       async function publishOne(s) {
-        const cols = G.book.columns.filter(inMonth), sc = G.book.scores[s.id] || {};
+        const cols = allCols().filter(inMonth);
         let practice = null; try { const a = getStudentActivityStats(s); if (a && a.examCount > 0) practice = { count: a.examCount, avg: Math.round(a.avgScore * 100) / 100 }; } catch (e) {}
         const att = await attendanceSummary(s.id);
         const tok = G.cmt.tokens[s.id] || newToken();
         const cls = getClass(G.classId);
         const data = { studentName: s.name, className: cls ? cls.className : "", month: G.month,
-          cols: cols.filter((c) => typeof sc[c.id] === "number").map((c) => ({ title: c.title, date: c.date || "", max: c.max, score: sc[c.id] })),
-          avgMonth: avgOf(s.id, cols), avgAll: avgOf(s.id, G.book.columns), attendance: att, practice,
+          cols: cols.filter((c) => typeof scoreOf(s.id, c) === "number").map((c) => ({ title: c.title, date: c.date || "", max: c.max, score: scoreOf(s.id, c) })),
+          avgMonth: avgOf(s.id, cols), avgAll: avgOf(s.id, allCols()), attendance: att, practice,
           comment: (G.cmt.comments[s.id] || "").trim(), teacher: (cls && (cls.schedule && cls.schedule.teacher || cls.ownerTeacherName)) || (loggedAccount && loggedAccount.name) || "", updatedAt: Date.now() };
         await window.saveParentReport(tok, data);
         G.cmt.tokens[s.id] = tok; return tok;
@@ -7266,9 +7320,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       function exportXlsx() {
         if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
-        const cols = G.book.columns, c = getClass(G.classId);
+        const cols = allCols(), c = getClass(G.classId);
         const aoa = [[`SỔ ĐIỂM LỚP ${c ? c.className : ""}`], ["STT", "Họ và tên", ...cols.map((x) => x.title), "TB"]];
-        students(G.classId).forEach((s, i) => { const sc = G.book.scores[s.id] || {}; aoa.push([i + 1, s.name, ...cols.map((x) => (typeof sc[x.id] === "number" ? sc[x.id] : "")), avgOf(s.id, cols) == null ? "" : Math.round(avgOf(s.id, cols) * 10) / 10]); });
+        students(G.classId).forEach((s, i) => { aoa.push([i + 1, s.name, ...cols.map((x) => { const v = scoreOf(s.id, x); return typeof v === "number" ? v : ""; }), avgOf(s.id, cols) == null ? "" : Math.round(avgOf(s.id, cols) * 10) / 10]); });
         const ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = [{ wch: 5 }, { wch: 28 }, ...cols.map(() => ({ wch: 14 })), { wch: 8 }];
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "So diem"); XLSX.writeFile(wb, `So-diem-${(c ? c.className : "lop").replace(/[^\w-]+/g, "")}.xlsx`);
       }
@@ -7303,6 +7357,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (t.dataset.gView) { G.view = t.dataset.gView; render(); return; }
         if (t.dataset.gDel) { const c = G.book.columns.find((x) => x.id === t.dataset.gDel); if (c && confirm(`Xóa cột “${c.title}” và toàn bộ điểm trong cột này?`)) { G.book.columns = G.book.columns.filter((x) => x.id !== c.id); Object.values(G.book.scores).forEach((o) => delete o[c.id]); G.dirtyBook = true; render(); } return; }
         if (t.dataset.gEdit) { const c = G.book.columns.find((x) => x.id === t.dataset.gEdit); const nv = c && prompt("Tên cột điểm:", c.title); if (nv && nv.trim()) { c.title = nv.trim().slice(0, 40); G.dirtyBook = true; render(); } return; }
+        if (t.dataset.gAuto) { const sid = t.dataset.gAuto, s = (window.allStudentsList || []).find((x) => x.id === sid); const tx = s ? autoComment(s) : ""; if (!tx) { showToast("Chưa có điểm bài kiểm tra nào trong tháng này để tạo nhận xét.", "error"); return; } G.cmt.comments[sid] = tx; (G.cmt.auto = G.cmt.auto || {})[sid] = tx; G.dirtyCmt = true; render(); return; }
         if (t.dataset.gPub) { publish([t.dataset.gPub]); return; }
         if (t.dataset.gCopy) { const s = (window.allStudentsList || []).find((x) => x.id === t.dataset.gCopy); if (s) clip(msgFor(s, G.cmt.tokens[s.id]), "Đã sao chép tin nhắn."); return; }
         const a = t.dataset.gAct; if (!a) return;
@@ -7318,7 +7373,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.addEventListener("change", async (ev) => {
         const el = ev.target; if (!el.closest || !el.closest("#gbRoot")) return;
         if (el.id === "gClass") { G.classId = el.value; G.book = null; render(); await loadClass(G.classId); render(); }
-        else if (el.id === "gMonth") { if (el.value) { G.month = el.value; const m = G.cache[G.classId].comments; if (!m[G.month]) m[G.month] = { comments: {}, tokens: {} }; G.cmt = m[G.month]; G.dirtyCmt = false; render(); } }
+        else if (el.id === "gMonth") { if (el.value) { G.month = el.value; const m = G.cache[G.classId].comments; if (!m[G.month]) m[G.month] = { comments: {}, tokens: {}, auto: {} }; G.cmt = m[G.month]; G.dirtyCmt = false; render(); } }
         else if (el.id === "gImport") { const f = el.files && el.files[0]; el.value = ""; if (f) importXlsx(f); }
         else if (el.dataset && el.dataset.gPh != null) { const k = el.value; if (k === "") return; const sid = el.dataset.gPh, cur = (G.cmt.comments[sid] || "").trim(); G.cmt.comments[sid] = (cur ? cur + " " : "") + PHRASES[+k]; G.dirtyCmt = true; render(); }
       });
@@ -7329,7 +7384,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const o = (G.book.scores[sid] = G.book.scores[sid] || {});
           if (raw === "") { delete o[cid]; el.classList.remove("bad"); }
           else { const v = parseFloat(raw); if (!isNaN(v) && v >= 0 && v <= col.max) { o[cid] = v; el.classList.remove("bad"); } else el.classList.add("bad"); }
-          G.dirtyBook = true; const cell = document.querySelector(`[data-g-avg="${sid}"]`); if (cell) cell.textContent = fmt(avgOf(sid, G.book.columns));
+          G.dirtyBook = true; const cell = document.querySelector(`[data-g-avg="${sid}"]`); if (cell) cell.textContent = fmt(avgOf(sid, allCols()));
         } else if (el.dataset.gCmt) { G.cmt.comments[el.dataset.gCmt] = el.value; G.dirtyCmt = true; }
       });
 
@@ -9956,6 +10011,33 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (!Array.isArray(ex.assignedClassIds)) return [];
       return all.filter(st => st.classId && ex.assignedClassIds.includes(st.classId));
     }
+    // ===== LINK ĐỀ THI: giáo viên gửi link, chỉ học sinh thuộc lớp được giao mới vào được =====
+    function examLinkUrl(id) { const base = (location.protocol === "file:" || location.origin === "null") ? "https://mcsenglishcenter.vn" : location.origin; return base + "/?exam=" + encodeURIComponent(id); }
+    window.copyExamLink = async function (id) {
+      const ex = getAllAvailableExams().find((e) => e.id === id), url = examLinkUrl(id);
+      try { await navigator.clipboard.writeText(url); showToast(ex && !ex.isDraft && (ex.isPublic === true || (Array.isArray(ex.assignedClassIds) && ex.assignedClassIds.length)) ? "Đã sao chép link đề thi." : "Đã sao chép link. Lưu ý đề chưa giao lớp hoặc còn là bản nháp nên chưa học sinh nào mở được.", ex && !ex.isDraft && (ex.isPublic === true || (Array.isArray(ex.assignedClassIds) && ex.assignedClassIds.length)) ? undefined : "error"); }
+      catch (e) { prompt("Sao chép link đề thi:", url); }
+    };
+    (function pendingExamLink() {
+      let id = ""; try { id = new URLSearchParams(location.search).get("exam") || ""; } catch (e) {}
+      if (!/^[A-Za-z0-9_\-]{3,80}$/.test(id)) return;
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}   // bỏ ?exam= khỏi thanh địa chỉ
+      let askedLogin = false, since = 0, tries = 0;
+      const timer = setInterval(() => {
+        if (++tries > 400) { clearInterval(timer); return; }
+        if (!loggedAccount) { if (!askedLogin && tries > 3) { askedLogin = true; showToast("Đăng nhập tài khoản học viên để vào đề thi."); try { openUserLoginModal("student"); } catch (e) {} } return; }
+        if (loggedAccount.role !== "student") { clearInterval(timer); try { window.previewExamAsTeacher(id); } catch (e) {} return; }
+        if (!since) since = Date.now();
+        const ex = (typeof getExamsVisibleToCurrentUser === "function" ? getExamsVisibleToCurrentUser() : []).find((e) => e.id === id);
+        if (ex) {
+          const why = studentExamAccessReason(ex);
+          clearInterval(timer);
+          if (why) showToast(why, "error"); else openPracticeModeModal(id);
+        } else if (Date.now() - since > 6000) {
+          clearInterval(timer); showToast("Bạn không có quyền vào đề này. Đề chỉ dành cho học viên thuộc lớp được giáo viên giao, hoặc đề không còn tồn tại.", "error");
+        }
+      }, 700);
+    })();
     function showExamRecipients(examId) {
       const ex = getAllAvailableExams().find(e => e.id === examId); if (!ex) return;
       const list = examRecipients(ex);
@@ -14431,6 +14513,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                 ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
                 : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào (học viên chưa thấy)</span>"}
               <br><span class="font-bold">Học viên nhận đề:</span> <button type="button" onclick="showExamRecipients('${ex.id}')" class="font-bold text-[#0089CF] underline cursor-pointer">${examRecipients(ex).length} học viên (xem danh sách)</button>
+              <br><span class="font-bold">Link đề:</span> <button type="button" onclick="copyExamLink('${ex.id}')" class="font-bold text-[#0089CF] underline cursor-pointer">Sao chép link gửi học sinh</button> <span class="text-slate-500">(chỉ học sinh thuộc lớp được giao mới vào được)</span>
               <br><span class="font-bold">Số lần thi thật:</span> ${examMaxAttempts(ex) ? "tối đa " + examMaxAttempts(ex) + " lần/học viên" : "không giới hạn"} (luyện tập không giới hạn)
               ${(ex.openAtMs || ex.closeAtMs) ? `<br><span class="font-bold">Thời gian:</span> ${ex.openAtMs ? "mở " + fmtAssignTime(ex.openAtMs) : "mở ngay"}${ex.closeAtMs ? " → kết thúc " + fmtAssignTime(ex.closeAtMs) : ""}` : ""}
             </div>
@@ -14809,6 +14892,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     // 9C. BẢNG THỐNG KÊ KẾT QUẢ HỌC VIÊN & CHI TIẾT BÀI LÀM (CỔNG GIÁO VIÊN)
     // =========================================================================
     window.refreshTeacherDashboard = function() {
+      try { const gb = document.getElementById("teacherTabGradebook"); if (gb && !gb.classList.contains("hidden") && window.__gbRefresh) window.__gbRefresh(); } catch (e) {}
       // Tab "Thông tin lớp học" của GV: làm mới khi dữ liệu HV/bài nộp thay đổi (nếu đang mở)
       if (!document.getElementById("teacherTabClassInfo")?.classList.contains("hidden")) {
         renderTeacherClassInfoUI();
