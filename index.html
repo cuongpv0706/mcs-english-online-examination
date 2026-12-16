@@ -7696,7 +7696,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         STU.list.push(f); stuSave();
         let where = "local";
         if (typeof window.persistStudentCard === "function") {
-          try { await Promise.race([window.persistStudentCard(f), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 6000))]); where = "cloud"; } catch (e) { console.warn("Từ cá nhân chỉ lưu trên máy này:", e); }
+          try { await Promise.race([window.persistStudentCard(f), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 6000))]); where = "cloud"; f.cloud = true; stuSave(); } catch (e) { console.warn("Từ cá nhân chỉ lưu trên máy này:", e); }
         }
         try { window.__hubRefresh && window.__hubRefresh(); } catch (e) {}
         return where;
@@ -7709,7 +7709,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         stuLoad(); if (!STU.id || STU.synced || typeof window.loadStudentCards !== "function") return;
         try {
           const cloud = await window.loadStudentCards(STU.id); const have = new Set(STU.list.map((x) => x.id));
-          cloud.forEach((c) => { if (!have.has(c.id)) STU.list.push(c); }); stuSave(); STU.synced = true;
+          cloud.forEach((c) => { if (!have.has(c.id)) STU.list.push({ ...c, cloud: true }); });
+          // đẩy các từ mới chỉ lưu trên máy này lên hệ thống (khi luật đã được xuất bản)
+          for (const c of STU.list.filter((x) => !x.cloud)) { try { await window.persistStudentCard(c); c.cloud = true; } catch (e) { break; } }
+          stuSave(); STU.synced = true;
         } catch (e) { console.warn(e); }
       };
 
@@ -9666,13 +9669,22 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       );
     }
 
+    function fsSupported() { const e = document.documentElement; return !!(e.requestFullscreen || e.webkitRequestFullscreen || e.msRequestFullscreen); }
+    function fsStandalone() { try { return !!((window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches)) || navigator.standalone === true); } catch (e) { return false; } }
+    function fsGateApplies() { return isFullscreenEnforced && !hasTeacherOrAdminAccess() && state.examMode === "timed" && !examScreen.classList.contains("hidden") && !state.isSubmitted && !state.isReviewMode; }
     function enterExamFullscreen() {
       isFullscreenEnforced = true;
       const elem = document.documentElement;
+      // iPhone (Safari) không hỗ trợ toàn màn hình: nhắc dùng biểu tượng MCE trên Màn hình chính
+      if (!fsSupported() && !fsStandalone() && fsGateApplies() === false && state.examMode === "timed" && !hasTeacherOrAdminAccess()) {
+        showToast("Thiết bị này không hỗ trợ toàn màn hình trên trình duyệt. Hãy thêm web vào Màn hình chính và mở bằng biểu tượng MCE để thi toàn màn hình. Mọi lần rời bài thi đều được ghi lại.", "error");
+      }
       try {
         if (!isCurrentlyFullscreen()) {
           if (elem.requestFullscreen) {
-            elem.requestFullscreen().catch(() => {});
+            elem.requestFullscreen({ navigationUI: "hide" }).then(() => {
+              try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(["Escape"]).catch(() => {}); } catch (e) {} // giữ phím Esc không thoát toàn màn hình (Chrome/Edge trên máy tính)
+            }).catch(() => {});
           } else if (elem.webkitRequestFullscreen) {
             elem.webkitRequestFullscreen();
           } else if (elem.msRequestFullscreen) {
@@ -9687,6 +9699,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function exitExamFullscreen() {
       isFullscreenEnforced = false;
+      try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {}
       document.getElementById("fullscreenLockOverlay")?.classList.add("hidden");
       try {
         if (isCurrentlyFullscreen()) {
@@ -9718,6 +9731,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("fullscreenerror", () => { setTimeout(() => { if (fsGateApplies() && fsSupported() && !isCurrentlyFullscreen()) document.getElementById("fullscreenLockOverlay")?.classList.remove("hidden"); }, 200); });
+    // Kiểm tra định kỳ: nếu vì lý do nào đó (trình duyệt từ chối, bật lại tab…) chưa ở toàn màn hình thì chặn bài thi bằng màn hình yêu cầu vào lại
+    setInterval(() => {
+      if (!fsGateApplies() || !fsSupported() || fsStandalone() || isCurrentlyFullscreen()) return;
+      document.getElementById("fullscreenLockOverlay")?.classList.remove("hidden");
+    }, 1200);
 
     document.getElementById("reEnterFullscreenBtn")?.addEventListener("click", () => {
       enterExamFullscreen();
