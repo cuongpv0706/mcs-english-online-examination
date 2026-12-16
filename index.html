@@ -1,6 +1,111 @@
 <!DOCTYPE html>
 <html lang="vi"><head>
   <meta charset="UTF-8">
+  <!-- BẢO MẬT: chống nhúng trang (clickjacking), chính sách nội dung (CSP), làm sạch HTML -->
+  <style id="antiClickjack">html{display:none!important}</style>
+  <script>
+    // Chống clickjacking: trang chỉ hiện khi nằm ở cửa sổ cao nhất hoặc được nhúng bởi chính cùng tên miền.
+    // Bị nhúng bởi trang lạ (kể cả iframe sandbox) thì giữ nguyên trạng thái ẨN và cố thoát ra ngoài.
+    (function () {
+      var show = false;
+      try { show = (window.top === window.self) || (window.top.location.origin === window.location.origin); } catch (e) { show = false; }
+      if (show) { var s = document.getElementById("antiClickjack"); if (s) s.remove(); }
+      else { try { window.top.location = window.self.location.href; } catch (e) {} }
+    })();
+  </script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebaseapp.com https://api.mymemory.translated.net https://api.dictionaryapi.dev; frame-src https://*.firebaseapp.com https://accounts.google.com https://drive.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script>
+    // Làm sạch HTML trước khi gắn vào trang: bỏ script, thuộc tính on*, liên kết javascript:, iframe lạ...
+    // Chỉ giữ lại các hàm xử lý bấm nút do chính ứng dụng định nghĩa.
+    (function () {
+      var SAFE_FN = ["applyRichFormat","changeBuilderQuestionKind","confirmDeleteFolder","copyAccountCredential","copyExamLink","deleteCustomExam","deleteRosterClass","editCustomExam","handleOrderingCardClick","handleQuestionCardClick","jumpToQuestion","moveBuilderQuestion","moveExamToFolder","openEditAccountModal","openManageFolder","openPracticeModeModal","openRegConvert","openStudentDetailModal","openStudentProfile","openTeacherDashboard","openUserLoginModal","optionCardClick","practiceCheck","previewExamAsTeacher","removeBuilderQuestion","removeNoteById","removeRegistration","renderTeacherManagedExams","revealAllTeachAnswers","revealTeachAnswer","saveRegField","saveRenameFolder","seekExamAudio","selectOption","selectTeachingOption","setExamAudioSpeed","setFillAnswer","setManageView","setRegStatus","showExamRecipients","showHomeScreen","showToast","switchBuilderEditSection","switchSection","teachExamAsTeacher","teachFillCheck","toggleAcctClass","toggleAcctPw","toggleExamAudio","toggleFlag","window.adminDirectLogin","window.cleanOrphanStudents","window.deleteSubmissionRecord","window.retrySubmitNow","event.preventDefault","event.stopPropagation","if","window.print","navigator.clipboard.writeText","document.getElementById"];
+      var SAFE = {}; SAFE_FN.forEach(function (n) { SAFE[n] = 1; });
+      var EV = { onclick: 1, onchange: 1, oninput: 1, onkeyup: 1, onkeydown: 1, onmousedown: 1 };
+      var RENAME = /^renamingFolderId = S; pendingDeleteFolderId = null; renderTeacherManagedExams\(\); setTimeout\(\(\) => document\.getElementById\(S\)\?\.focus\(\), \d+\);$/;
+      function handlerOk(code) {
+        var c = String(code || "").replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "S").trim();
+        if (RENAME.test(c)) return true;
+        if (!/^[\w\s$.,()?!=;{}<>&|:'"-]*$/.test(c)) return false;
+        var tmp = c.replace(/===|!==|=>/g, " ");
+        if (tmp.indexOf("=") >= 0) return false;                       // không cho gán giá trị
+        var ok = true, m, re = /([A-Za-z_$][\w$.]*)\s*\(/g;
+        while ((m = re.exec(c))) { if (!SAFE[m[1]]) ok = false; }
+        var ch = /\)\??\.(\w+)\s*\(/g;                                   // gọi nối tiếp: .then(...), .remove(), .focus()
+        while ((m = ch.exec(c))) { if (m[1] !== "then" && m[1] !== "remove" && m[1] !== "focus" && m[1] !== "trim") ok = false; }
+        if (/\.then\(/.test(c) && !/^navigator\.clipboard\.writeText\([^;]*\)\.then\(\(\)=>showToast\(S\)\)$/.test(c)) ok = false;
+        return ok;
+      }
+      var BAD_TAG = { SCRIPT:1, OBJECT:1, EMBED:1, LINK:1, META:1, BASE:1, APPLET:1, FRAME:1, FRAMESET:1, NOSCRIPT:1 };
+      var URL_ATTR = { href:1, src:1, action:1, formaction:1, "xlink:href":1, data:1, poster:1, background:1 };
+      function badUrl(v) {
+        var u = String(v || "").replace(/[\u0000-\u0020\u00a0\u1680\u180e\u2000-\u2029\u205f\u3000]+/g, "").toLowerCase();
+        return /^(javascript|vbscript|livescript):/.test(u) || /^data:(?!image\/(png|jpe?g|gif|webp|svg\+xml|bmp);|audio\/|video\/)/.test(u);
+      }
+      function clean(root) {
+        var all = root.querySelectorAll("*");
+        for (var i = all.length - 1; i >= 0; i--) {
+          var el = all[i], tag = el.tagName.toUpperCase();
+          if (BAD_TAG[tag]) { el.remove(); continue; }
+          if (tag === "IFRAME") {
+            var src = el.getAttribute("src") || "";
+            if (!/^https:\/\/drive\.google\.com\//.test(src)) { el.remove(); continue; }
+          }
+          var attrs = Array.prototype.slice.call(el.attributes);
+          for (var j = 0; j < attrs.length; j++) {
+            var n = attrs[j].name.toLowerCase(), v = attrs[j].value;
+            if (n.indexOf("on") === 0) { if (!(EV[n] && handlerOk(v))) el.removeAttribute(attrs[j].name); }
+            else if (n === "srcdoc") el.removeAttribute(attrs[j].name);
+            else if (URL_ATTR[n] && badUrl(v)) el.removeAttribute(attrs[j].name);
+            else if (n === "style" && /expression\s*\(|javascript:|@import|behavior\s*:|-moz-binding/i.test(v)) el.removeAttribute(attrs[j].name);
+          }
+          if (tag === "A" && String(el.getAttribute("target")).toLowerCase() === "_blank") el.setAttribute("rel", "noopener noreferrer");
+          if (tag === "STYLE" && /@import|expression\s*\(/i.test(el.textContent)) el.remove();
+        }
+      }
+      var desc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+      function sanitizeHTML(html) {
+        var t = document.createElement("template");
+        desc.set.call(t, html); clean(t.content);
+        return desc.get.call(t);
+      }
+      window.__sanitizeHTML = sanitizeHTML;
+      Object.defineProperty(Element.prototype, "innerHTML", { configurable: true, enumerable: desc.enumerable, get: desc.get,
+        set: function (v) { desc.set.call(this, (typeof v === "string" && v.indexOf("<") >= 0 && this.tagName !== "TEMPLATE") ? sanitizeHTML(v) : v); } });
+      var adj = Element.prototype.insertAdjacentHTML;
+      Element.prototype.insertAdjacentHTML = function (pos, html) { return adj.call(this, pos, (typeof html === "string" && html.indexOf("<") >= 0) ? sanitizeHTML(html) : html); };
+
+      // Làm sạch nội dung đề thi (HTML soạn bởi giáo viên / nhập từ Word): chỉ giữ thẻ định dạng văn bản an toàn
+      var RICH_TAGS = "A,B,BLOCKQUOTE,BR,CODE,DIV,EM,FONT,H1,H2,H3,H4,H5,H6,HR,I,IMG,LI,MARK,OL,P,PRE,S,SPAN,STRIKE,STRONG,SUB,SUP,TABLE,TBODY,TD,TFOOT,TH,THEAD,TR,U,UL,SMALL,BIG,CENTER".split(",");
+      var RICH = {}; RICH_TAGS.forEach(function (t) { RICH[t] = 1; });
+      var RICH_ATTR = { class:1, style:1, href:1, src:1, alt:1, title:1, colspan:1, rowspan:1, width:1, height:1, color:1, size:1, face:1, align:1, target:1, rel:1, lang:1, dir:1, id:1 };
+      function sanitizeRich(html) {
+        var t = document.createElement("template");
+        desc.set.call(t, html);
+        var all = t.content.querySelectorAll("*");
+        for (var i = all.length - 1; i >= 0; i--) {
+          var el = all[i], tag = el.tagName.toUpperCase();
+          if (!RICH[tag]) { if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|BASE|SVG|MATH|FORM|NOSCRIPT|TEMPLATE|TEXTAREA|SELECT)$/.test(tag)) el.remove(); else el.replaceWith.apply(el, Array.prototype.slice.call(el.childNodes)); continue; }
+          Array.prototype.slice.call(el.attributes).forEach(function (a) {
+            var n = a.name.toLowerCase();
+            if (!(RICH_ATTR[n] || n.indexOf("data-") === 0) || badUrl(a.value) || (n === "style" && /expression\s*\(|javascript:|@import|url\s*\(/i.test(a.value))) el.removeAttribute(a.name);
+            else if ((n === "href" || n === "src") && !/^(https?:|mailto:|data:image\/|#|\/|\.)/i.test(a.value.trim())) el.removeAttribute(a.name);
+          });
+          if (tag === "A") { el.setAttribute("rel", "noopener noreferrer"); }
+        }
+        return desc.get.call(t);
+      }
+      var TAGLIKE = /<\s*[a-zA-Z!\/?]/;
+      window.__sanitizeRich = function (v) { return (typeof v === "string" && TAGLIKE.test(v)) ? sanitizeRich(v) : v; };
+      window.__sanitizeDeep = function walk(x, depth) {
+        depth = depth || 0; if (depth > 12 || x == null) return x;
+        if (typeof x === "string") return window.__sanitizeRich(x);
+        if (Array.isArray(x)) return x.map(function (y) { return walk(y, depth + 1); });
+        if (typeof x === "object") { var o = {}; Object.keys(x).forEach(function (k) { o[k] = walk(x[k], depth + 1); }); return o; }
+        return x;
+      };
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MCS English Center – Luyện đề &amp; Thi trực tuyến</title>
   <meta name="description" content="Trung tâm Tiếng Anh MCE – Open up the world. Luyện đề trực tuyến, kiểm tra trình độ miễn phí, lớp học tại hệ thống trường Liên cấp Marie Curie, Hải Phòng.">
@@ -5509,7 +5614,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (targetSelect) {
         const prevTarget = targetSelect.value;
         targetSelect.innerHTML = `<option value="">Chưa xếp lớp (xếp sau)</option>` +
-          window.allClassesList.map(c => `<option value="${c.id}">Lớp ${c.className} (${studentsOf(c.id).length} HV)</option>`).join("");
+          window.allClassesList.map(c => `<option value="${c.id}">Lớp ${escHtml(c.className)} (${studentsOf(c.id).length} HV)</option>`).join("");
         if (window.allClassesList.some(c => c.id === prevTarget)) targetSelect.value = prevTarget;
       }
 
@@ -5526,7 +5631,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <div class="cls-row">
             <div class="cls-ic">${String(cls.className).slice(0,4)}</div>
             <div class="cls-tx">
-              <div class="cls-n">Lớp ${cls.className}</div>
+              <div class="cls-n">Lớp ${escHtml(cls.className)}</div>
               <div class="cls-s">${count} học viên${cls.ownerTeacherName ? " · GV: " + escHtml(cls.ownerTeacherName) : ""}</div>
             </div>
             <button type="button" onclick="deleteRosterClass('${cls.id}')" class="cls-del">Xóa</button>
@@ -5607,7 +5712,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (filterSelect) {
         const prevFilter = filterSelect.value || "ALL";
         filterSelect.innerHTML = `<option value="ALL">Tất cả các lớp (${visibleClassesAll.length})</option>` +
-          visibleClassesAll.map(c => `<option value="${c.id}">Lớp ${c.className}</option>`).join("") +
+          visibleClassesAll.map(c => `<option value="${c.id}">Lớp ${escHtml(c.className)}</option>`).join("") +
           (unassignedN ? `<option value="__none">Chưa xếp lớp (${unassignedN})</option>` : "");
         if (prevFilter === "ALL" || (prevFilter === "__none" && unassignedN) || visibleClassesAll.some(c => c.id === prevFilter)) filterSelect.value = prevFilter;
       }
@@ -5658,7 +5763,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             ? `<span class="acct-badge idle">Chưa làm đề nào</span>`
             : `<span class="acct-badge ok">${act.examCount} đề</span> <span class="acct-muted">TB ${act.avgScore.toFixed(2)} • Gần nhất ${act.latestScore.toFixed(2)}</span>`;
           const pracHtml = act.practiceCount ? ` <span class="acct-muted">• Luyện tập ${act.practiceCount} lần</span>` : "";
-          const sub = [st.gender, st.dob ? `Sinh ${st.dob}` : "", st.schoolClass ? `Lớp ở trường: ${st.schoolClass}` : "", st.status === "paused" ? "BẢO LƯU" : st.status === "left" ? "ĐÃ NGHỈ" : ""].filter(Boolean).join(" • ");
+          const sub = [st.gender, st.dob ? `Sinh ${st.dob}` : "", st.schoolClass ? `Lớp ở trường: ${escHtml(st.schoolClass)}` : "", st.status === "paused" ? "BẢO LƯU" : st.status === "left" ? "ĐÃ NGHỈ" : ""].filter(Boolean).join(" • ");
           return `
           <div class="acct-row cols-s">
             <div class="acct-stt acct-muted">${sIdx + 1}</div>
@@ -5716,7 +5821,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       // Dựng lại danh sách lớp, giữ lựa chọn hiện tại nếu còn hợp lệ
       const prevClass = classSel.value;
       classSel.innerHTML = `<option value="">— Chọn lớp —</option>` +
-        visibleClasses.map(c => `<option value="${c.id}">Lớp ${c.className}</option>`).join("");
+        visibleClasses.map(c => `<option value="${c.id}">Lớp ${escHtml(c.className)}</option>`).join("");
       if (visibleClasses.some(c => c.id === prevClass)) classSel.value = prevClass;
       else if (visibleClasses.length) classSel.value = visibleClasses[0].id;
 
@@ -5738,7 +5843,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const exams = getAssignedExamsForClass(cls);
       const prevExam = examSel.value;
       examSel.innerHTML = `<option value="">— Chưa chọn (không hiện kết quả) —</option>` +
-        exams.map(ex => `<option value="${ex.id}">${ex.title}</option>`).join("");
+        exams.map(ex => `<option value="${ex.id}">${escHtml(ex.title)}</option>`).join("");
       if (exams.some(ex => ex.id === prevExam)) examSel.value = prevExam;
       examWrap.classList.remove("hidden");
       searchWrap.classList.remove("hidden");
@@ -5774,8 +5879,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return `
           <tr class="border-t border-slate-100">
             <td class="px-3 py-2 text-slate-500">${i + 1}</td>
-            <td class="px-3 py-2 font-bold text-slate-800">${st.name}</td>
-            <td class="px-3 py-2 font-mono text-slate-700">${st.username}</td>
+            <td class="px-3 py-2 font-bold text-slate-800">${escHtml(st.name)}</td>
+            <td class="px-3 py-2 font-mono text-slate-700">${escHtml(st.username)}</td>
             <td class="px-3 py-2 font-mono text-slate-700">${st.password || "—"}</td>
             <td class="px-3 py-2 min-w-[140px]">
               <div class="font-bold text-slate-700">${done}/${totalAssigned} bài</div>
@@ -5809,11 +5914,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                <td class="px-3 py-2">${best.correct}/${best.totalQuestions}</td>
                <td class="px-3 py-2">${best.endTime || "—"}</td>`
             : `<td class="px-3 py-2 text-slate-400 italic" colspan="5">Chưa làm bài</td>`;
-          return `<tr class="border-t border-slate-100"><td class="px-3 py-2 text-slate-500">${i + 1}</td><td class="px-3 py-2 font-bold text-slate-800">${st.name}</td>${cell}</tr>`;
+          return `<tr class="border-t border-slate-100"><td class="px-3 py-2 text-slate-500">${i + 1}</td><td class="px-3 py-2 font-bold text-slate-800">${escHtml(st.name)}</td>${cell}</tr>`;
         }).join("");
         results = `
           <div class="space-y-2">
-            <h4 class="font-extrabold text-sm text-slate-900">Kết quả làm bài: ${selectedExam.title} <span class="font-semibold text-slate-500">(${maxA ? "tối đa " + maxA + " lần/học viên" : "không giới hạn số lần"} • điểm hiển thị là điểm cao nhất)</span></h4>
+            <h4 class="font-extrabold text-sm text-slate-900">Kết quả làm bài: ${escHtml(selectedExam.title)} <span class="font-semibold text-slate-500">(${maxA ? "tối đa " + maxA + " lần/học viên" : "không giới hạn số lần"} • điểm hiển thị là điểm cao nhất)</span></h4>
             <div class="rounded-2xl border border-slate-200 overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead class="bg-slate-50 text-slate-600 font-bold">
@@ -7213,7 +7318,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           if (d >= 1) out.push("Điểm các bài gần đây tăng, em có tiến bộ rõ rệt.");
           else if (d <= -1) out.push("Điểm các bài gần đây giảm so với đầu tháng, em cần xem lại các phần đã học.");
           const low = got.reduce((a, x) => (x.s10 < a.s10 ? x : a), got[0]), hi = Math.max(...got.map((x) => x.s10));
-          if (low.s10 < 6.5 && hi - low.s10 >= 1.5) out.push(`Bài cần cải thiện: ${low.title} (${fmt(low.s10)} điểm).`);
+          if (low.s10 < 6.5 && hi - low.s10 >= 1.5) out.push(`Bài cần cải thiện: ${escHtml(low.title)} (${fmt(low.s10)} điểm).`);
         }
         if (missing) out.push(`Em còn ${missing} bài chưa làm, cần hoàn thành sớm.`);
         return out.join(" ");
@@ -8674,7 +8779,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       });
 
       document.getElementById("bulkStudentNamesInput").value = "";
-      showNewCredentialsPanel(targetCls ? `Tài khoản Học viên mới – Lớp ${targetCls.className}` : "Tài khoản Học viên mới (chưa xếp lớp)", createdCreds);
+      showNewCredentialsPanel(targetCls ? `Tài khoản Học viên mới – Lớp ${escHtml(targetCls.className)}` : "Tài khoản Học viên mới (chưa xếp lớp)", createdCreds);
       showToast(targetCls ? `Đã thêm ${parsedRows.length} học viên vào lớp ${targetCls.className}!` : `Đã tạo ${parsedRows.length} tài khoản học viên (chưa xếp lớp). Xếp lớp sau ở Tài khoản Học viên.`);
     });
 
@@ -8730,8 +8835,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       document.getElementById("newCredentialsResultTitle").textContent = title;
       document.getElementById("newCredentialsResultList").innerHTML = creds.map(c => `
         <div class="px-3 py-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-slate-800">${c.name}${c.class ? ` <span class="text-slate-400 font-normal">(${c.class})</span>` : ""}</span>
-          <span class="text-slate-600 font-mono">${c.username} / ${c.password}</span>
+          <span class="font-bold text-slate-800">${escHtml(c.name)}${c.class ? ` <span class="text-slate-400 font-normal">(${escHtml(c.class)})</span>` : ""}</span>
+          <span class="text-slate-600 font-mono">${escHtml(c.username)} / ${c.password}</span>
         </div>
       `).join("");
     }
@@ -8805,7 +8910,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           : window.allClassesList.map(c => `
               <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">
                 <input type="checkbox" value="${c.id}" ${assigned.has(c.id) ? "checked" : ""} class="accent-[#0089CF]">
-                Lớp ${c.className}
+                Lớp ${escHtml(c.className)}
               </label>
             `).join("");
       } else {
@@ -8907,7 +9012,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       box.innerHTML = window.allClassesList.map(c => `
         <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">
           <input type="checkbox" value="${c.id}" ${prevChecked.has(c.id) ? "checked" : ""} class="accent-[#0089CF]">
-          Lớp ${c.className}
+          Lớp ${escHtml(c.className)}
         </label>
       `).join("");
     }
@@ -9165,7 +9270,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         badgeName.textContent = loggedAccount.name;
         badgeRole.textContent = loggedAccount.role === "admin"
           ? "Quản trị website"
-          : (loggedAccount.role === "teacher" ? "Giáo viên" : (loggedAccount.classId && loggedAccount.className && loggedAccount.className !== "--" ? `Lớp ${loggedAccount.className}` : "Chưa xếp lớp"));
+          : (loggedAccount.role === "teacher" ? "Giáo viên" : (loggedAccount.classId && loggedAccount.className && loggedAccount.className !== "--" ? `Lớp ${escHtml(loggedAccount.className)}` : "Chưa xếp lớp"));
         if (manageBtn) {
           // Nút "Quản lý đề & điểm" trên thanh tiêu đề chỉ dành cho Quản lý; Giáo viên đã
           // được tự động mở Bảng điều khiển ngay khi đăng nhập nên không cần nút này nữa.
@@ -9596,8 +9701,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                       <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${totalQ} câu</span>
                       <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${durLabel(ex)}</span>
                     </div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">${ex.title}</h3>
-                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${ex.subtitle || "Đề luyện tập trắc nghiệm trực tuyến chuẩn cấu trúc."}</p>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">${escHtml(ex.title)}</h3>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escHtml(ex.subtitle || "Đề luyện tập trắc nghiệm trực tuyến chuẩn cấu trúc.")}</p>
                     ${winText}${attemptText}
                   </div>
 
@@ -10369,7 +10474,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             <p class="italic text-slate-700 leading-relaxed">${sec.instruction}</p>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 sm:p-7 reading-font select-text">
-            ${sec.passageTitle ? `<h3 class="font-bold text-center text-slate-900 uppercase tracking-wide mb-4 text-[1.08em]">${sec.passageTitle}</h3>` : ""}
+            ${sec.passageTitle ? `<h3 class="font-bold text-center text-slate-900 uppercase tracking-wide mb-4 text-[1.08em]">${escHtml(sec.passageTitle)}</h3>` : ""}
             <div>
               ${sec.passageParagraphs.map(p => {
                 const isBullet = p.trim().startsWith("•");
@@ -11279,7 +11384,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       </button>
       <span class="w-px h-5 bg-slate-700"></span>
       ${HIGHLIGHT_COLORS.map(c => `
-        <button type="button" class="hl-color-btn w-6 h-6 rounded-full border-2 border-white/30 hover:scale-110 hover:border-white/70 transition cursor-pointer" data-color="${c.name}" style="background-color:${c.swatch}" title="${c.title}"></button>
+        <button type="button" class="hl-color-btn w-6 h-6 rounded-full border-2 border-white/30 hover:scale-110 hover:border-white/70 transition cursor-pointer" data-color="${escHtml(c.name)}" style="background-color:${c.swatch}" title="${escHtml(c.title)}"></button>
       `).join("")}
       <span class="w-px h-5 bg-slate-700"></span>
       <button id="deleteMarkBtn" type="button" title="Xóa highlight/ghi chú đã đánh dấu" class="px-2.5 py-1.5 rounded-lg hover:bg-rose-600 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
@@ -11397,7 +11502,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       translateBubble.addEventListener(ev, (e) => { toolbarTouchedAt = Date.now(); if (e.cancelable && ev !== "touchstart") e.preventDefault(); }, { passive: ev === "touchstart" });
     });
 
-    function escHtml(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+    function escHtml(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
     function cleanTerm(t) {
       return String(t || "").replace(/\s+/g, " ").trim().replace(/^[^A-Za-z0-9'’(]+|[^A-Za-z0-9'’)]+$/g, "").trim();
     }
@@ -12419,7 +12524,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return `
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
             <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 mb-1.5">
-              <span>${sec.title}: ${sec.topicName}</span>
+              <span>${escHtml(sec.title)}: ${escHtml(sec.topicName)}</span>
               <span class="text-[#0089CF]">${secRight}/${secTotal} câu (${pct}%)</span>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
@@ -12682,7 +12787,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         { val: "HSG", label: "HSG" }
       ];
       selectEl.innerHTML = `<option value="">— Chọn lớp / khối —</option>` + allOptions
-        .map(o => `<option value="${o.val}">${o.label}</option>`)
+        .map(o => `<option value="${o.val}">${escHtml(o.label)}</option>`)
         .join("");
       const matched = allOptions.find(o => o.val.toUpperCase() === String(currentVal).toUpperCase());
       selectEl.value = matched ? matched.val : "";
@@ -12723,7 +12828,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       box.innerHTML = classes.map(c => `
         <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${sel.has(c.id) ? "border-emerald-500 bg-emerald-100" : "border-slate-300 bg-white"} text-xs font-bold text-slate-800 cursor-pointer select-none">
           <input type="checkbox" class="assign-class-cb accent-emerald-600" value="${c.id}" ${sel.has(c.id) ? "checked" : ""}>
-          Lớp ${c.className}
+          Lớp ${escHtml(c.className)}
         </label>`).join("");
       box.querySelectorAll(".assign-class-cb").forEach(cb => cb.addEventListener("change", () => {
         cb.closest("label").className = cb.closest("label").className
@@ -14505,12 +14610,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                   <span class="ex-tag">${purposeBadgeText}</span>
                   <span class="ex-chip">${totalQ} câu</span><span class="ex-chip">${durLabel(ex)}</span>
                 </div>
-                <h4 class="ex-title">${ex.title}</h4>
+                <h4 class="ex-title">${escHtml(ex.title)}</h4>
               </div>
             </div>
             <div class="ex-assign">
               <span class="font-bold">Giao về:</span> ${ex.isPublic === true ? "<span class=\"text-emerald-700 font-bold\">Công khai cho tất cả học viên</span>" : Array.isArray(ex.assignedClassIds)
-                ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
+                ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + escHtml(c.className) : null; }).filter(Boolean).join(", ") || "—" : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào</span>")
                 : "<span class=\"text-amber-700 font-bold\">Chưa giao cho lớp nào (học viên chưa thấy)</span>"}
               <br><span class="font-bold">Học viên nhận đề:</span> <button type="button" onclick="showExamRecipients('${ex.id}')" class="font-bold text-[#0089CF] underline cursor-pointer">${examRecipients(ex).length} học viên (xem danh sách)</button>
               <br><span class="font-bold">Link đề:</span> <button type="button" onclick="copyExamLink('${ex.id}')" class="font-bold text-[#0089CF] underline cursor-pointer">Sao chép link gửi học sinh</button> <span class="text-slate-500">(chỉ học sinh thuộc lớp được giao mới vào được)</span>
@@ -14548,7 +14653,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       };
       const assignText = (ex) => {
         let t = ex.isPublic === true ? "Công khai" : Array.isArray(ex.assignedClassIds)
-          ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + c.className : null; }).filter(Boolean).join(", ") || "—" : "Chưa giao")
+          ? (ex.assignedClassIds.length ? ex.assignedClassIds.map(id => { const c = (window.allClassesList || []).find(x => x.id === id); return c ? "Lớp " + escHtml(c.className) : null; }).filter(Boolean).join(", ") || "—" : "Chưa giao")
           : "Chưa giao";
         return t;
       };
@@ -14907,7 +15012,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const currentVal = classFilterEl.value || "ALL";
         const uniqueClasses = [...new Set(records.map(r => (r.studentClass || "").trim()).filter(Boolean))].sort();
         classFilterEl.innerHTML = `<option value="ALL">Tất cả các lớp (${uniqueClasses.length})</option>` +
-          uniqueClasses.map(c => `<option value="${c}">Lớp ${c}</option>`).join("");
+          uniqueClasses.map(c => `<option value="${escHtml(c)}">Lớp ${escHtml(c)}</option>`).join("");
         if (uniqueClasses.includes(currentVal) || currentVal === "ALL") {
           classFilterEl.value = currentVal;
         }
@@ -14977,10 +15082,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               <tr class="hover:bg-slate-50/90 transition">
                 <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
                 <td class="py-3 px-4">
-                  <div class="font-bold text-slate-900">${r.studentName || "Học viên"}</div>
-                  <div class="text-[11px] text-slate-500 truncate max-w-[220px]">${r.examTitle || "KSCL Giữa HK1"}</div>
+                  <div class="font-bold text-slate-900">${escHtml(r.studentName || "Học viên")}</div>
+                  <div class="text-[11px] text-slate-500 truncate max-w-[220px]">${escHtml(r.examTitle || "KSCL Giữa HK1")}</div>
                 </td>
-                <td class="py-3 px-3 text-center font-bold text-slate-700">${r.studentClass || "--"}</td>
+                <td class="py-3 px-3 text-center font-bold text-slate-700">${escHtml(r.studentClass || "--")}</td>
                 <td class="py-3 px-3 text-center">
                   <span class="px-2.5 py-1 rounded-lg border font-extrabold text-xs ${scoreBadge}">${scoreVal.toFixed(2)}</span>
                 </td>
@@ -15017,7 +15122,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const pct = total > 0 ? Math.round((b.count / total) * 100) : 0;
           return `
             <div class="p-4 rounded-2xl border ${b.bg}">
-              <div class="text-xs font-bold">${b.label}</div>
+              <div class="text-xs font-bold">${escHtml(b.label)}</div>
               <div class="text-2xl font-extrabold mt-1">${b.count} <span class="text-xs font-semibold">HV (${pct}%)</span></div>
               <div class="w-full h-1.5 rounded-full bg-white/80 mt-2 overflow-hidden">
                 <div class="h-full ${b.color}" style="width: ${pct}%"></div>
@@ -15079,7 +15184,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       try {
         const an = analyzeAnswers(targetExam.sections, ansMap);
         const e2 = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-        const msg = `Chào em ${rec.studentName}, thầy gửi nhận xét bài "${rec.examTitle || targetExam.title}" (${Number(rec.score || 0).toFixed(2)}/10). ` + (an.bad.length ? `Em cần ôn lại: ${an.tags.map((t) => t[0]).join(", ") || an.weak.map((w) => w.sec.topicName).join(", ")}. ${an.weak.length ? "Chuyên đề yếu: " + an.weak.map((w) => w.sec.topicName + " (" + w.ok + "/" + w.tot + ")").join("; ") + ". " : ""}Em xem lại lời giải các câu sai (${an.bad.map((q) => q.num).join(", ")}) rồi làm lại đề nhé!` : "Em làm đúng toàn bộ, rất tốt!");
+        const msg = `Chào em ${escHtml(rec.studentName)}, thầy gửi nhận xét bài "${rec.examTitle || targetExam.title}" (${Number(rec.score || 0).toFixed(2)}/10). ` + (an.bad.length ? `Em cần ôn lại: ${an.tags.map((t) => t[0]).join(", ") || an.weak.map((w) => w.sec.topicName).join(", ")}. ${an.weak.length ? "Chuyên đề yếu: " + an.weak.map((w) => w.sec.topicName + " (" + w.ok + "/" + w.tot + ")").join("; ") + ". " : ""}Em xem lại lời giải các câu sai (${an.bad.map((q) => q.num).join(", ")}) rồi làm lại đề nhé!` : "Em làm đúng toàn bộ, rất tốt!");
         window.__lastFbMsg = msg;
         fbHtml = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-800 space-y-1.5">
           <div class="font-extrabold text-sm">Nhận xét tự động &amp; điểm cần cải thiện</div>

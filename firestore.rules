@@ -30,6 +30,10 @@ service cloud.firestore {
     function isMember()  { return isAdmin() || hasAcc(); }
     // Là chính tài khoản có id này (học viên hoặc giáo viên)
     function isSelf(id)  { return hasAcc() && acc().refId == id; }
+    // Lớp của học viên đang đăng nhập (lấy từ hồ sơ học viên do Quản trị quản lý, học viên không tự sửa được)
+    function myClassId() { return get(/databases/$(database)/documents/students/$(acc().refId)).data.classId; }
+    // Học viên chỉ đọc được đề công khai hoặc đề giao đúng lớp của mình
+    function examVisibleToMe(d) { return d.openToAll == true || myClassId() in d.assignedClassIds; }
 
     // Người dùng thường chỉ được cập nhật thời điểm đăng nhập gần nhất
     function onlyLastLogin() {
@@ -50,9 +54,15 @@ service cloud.firestore {
 
     function validRegistration() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['parentName', 'phone', 'studentName', 'grade', 'course', 'campus', 'note', 'createdAt', 'status'])
+      return d.keys().hasOnly(['parentName', 'phone', 'studentName', 'grade', 'course', 'campus', 'note', 'createdAt', 'status', 'source'])
         && d.parentName is string && d.parentName.size() > 0 && d.parentName.size() <= 80
         && d.phone is string && d.phone.size() >= 9 && d.phone.size() <= 20
+        && (!('studentName' in d) || (d.studentName is string && d.studentName.size() <= 80))
+        && (!('grade' in d) || (d.grade is string && d.grade.size() <= 40))
+        && (!('course' in d) || (d.course is string && d.course.size() <= 80))
+        && (!('campus' in d) || (d.campus is string && d.campus.size() <= 80))
+        && (!('source' in d) || (d.source is string && d.source.size() <= 40))
+        && (!('createdAt' in d) || d.createdAt is number)
         && (!('note' in d) || (d.note is string && d.note.size() <= 500))
         && d.status == 'new';
     }
@@ -89,38 +99,42 @@ service cloud.firestore {
 
     // Lớp, đề thi, thư mục đề, flashcard: tài khoản đăng nhập xem được; giáo viên / Quản trị chỉnh sửa
     match /classes/{id} {
-      allow read: if isMember();
+      allow read: if isStaff() || (isStudent() && id == myClassId());   // học viên chỉ đọc lớp của mình
       allow write: if isStaff();
     }
+    // Danh mục đề: học viên chỉ đọc đề công khai hoặc đề giao đúng lớp của mình
     match /exams/{id} {
-      allow read: if isMember();
+      allow read: if isStaff() || (isStudent() && examVisibleToMe(resource.data));
       allow write: if isStaff();
     }
-    // Nội dung đề (câu hỏi, bài đọc, ảnh) tách riêng khỏi danh mục đề
+    // Nội dung đề (câu hỏi, bài đọc, ảnh): cùng điều kiện như danh mục đề tương ứng
     match /exam_contents/{id} {
-      allow read: if isMember();
+      allow read: if isStaff() || (isStudent() && examVisibleToMe(get(/databases/$(database)/documents/exams/$(id)).data));
       allow write: if isStaff();
     }
+    // Thư mục đề và flashcard của giáo viên: chỉ giáo viên / Quản trị
     match /exam_folders/{id} {
-      allow read: if isMember();
-      allow write: if isStaff();
+      allow read, write: if isStaff();
     }
     match /flashcards/{id} {
-      allow read: if isMember();
-      allow write: if isStaff();
+      allow read, write: if isStaff();
     }
 
-    // Bộ flashcard giáo viên giao về lớp (học viên chỉ đọc)
+    // Bộ flashcard giáo viên giao về lớp: học viên chỉ đọc bộ của lớp mình
     match /flashcard_decks/{id} {
-      allow read: if isMember();
+      allow read: if isStaff() || (isStudent() && myClassId() in resource.data.classIds);
       allow write: if isStaff();
     }
 
     // Từ vựng cá nhân của học viên (lưu khi Luyện tập)
     match /student_flashcards/{id} {
       allow read, delete: if isStaff() || (isStudent() && resource.data.studentId == acc().refId);
-      allow create: if isStaff() || (isStudent() && request.resource.data.studentId == acc().refId);
-      allow update: if isStaff() || (isStudent() && resource.data.studentId == acc().refId && request.resource.data.studentId == acc().refId);
+      allow create: if isStaff() || (isStudent() && request.resource.data.studentId == acc().refId
+        && request.resource.data.term is string && request.resource.data.term.size() <= 120
+        && request.resource.data.meaning is string && request.resource.data.meaning.size() <= 300);
+      allow update: if isStaff() || (isStudent() && resource.data.studentId == acc().refId && request.resource.data.studentId == acc().refId
+        && request.resource.data.term is string && request.resource.data.term.size() <= 120
+        && request.resource.data.meaning is string && request.resource.data.meaning.size() <= 300);
     }
 
     // Điểm danh: id = lớp_ngày; chỉ giáo viên / Quản trị
@@ -169,9 +183,13 @@ service cloud.firestore {
       allow read: if isStaff() || (isStudent() && resource.data.studentId == acc().refId);
       allow delete: if isStaff();
       allow create: if request.resource.data.id == id
-        && (isStaff() || (isStudent() && request.resource.data.studentId == acc().refId));
+        && (isStaff() || (isStudent() && request.resource.data.studentId == acc().refId
+            && (!('score' in request.resource.data) || (request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 10))
+            && (!('answersJson' in request.resource.data) || (request.resource.data.answersJson is string && request.resource.data.answersJson.size() <= 100000))));
+      // Học viên gửi lại cùng một bài (hàng đợi gửi lại khi mất mạng) thì được, nhưng KHÔNG được sửa điểm / đáp án sau khi đã nộp
       allow update: if request.resource.data.id == id
-        && (isStaff() || (isStudent() && resource.data.studentId == acc().refId && request.resource.data.studentId == acc().refId));
+        && (isStaff() || (isStudent() && resource.data.studentId == acc().refId && request.resource.data.studentId == acc().refId
+            && request.resource.data.diff(resource.data).affectedKeys().size() == 0));
     }
   }
 }
