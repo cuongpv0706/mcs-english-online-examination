@@ -3209,7 +3209,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }, 80);
     }
     function emitExams(docs) {
-      const first = examsFirst; examsFirst = false;
+      const first = examsFirst; examsFirst = false; window.__examsSynced = Date.now();
       if (typeof window.onExamsRemoteChanged === "function") window.onExamsRemoteChanged(docs, first);
     }
     function emitFolders(docs) { if (typeof window.onFoldersRemoteChanged === "function") window.onFoldersRemoteChanged(docs); }
@@ -3266,7 +3266,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (key === roleKey) return;
       roleKey = key; dynKey = "";
       unsubList(roleSubs); unsubList(dynSubs);
-      window.__examsFullSync = ctx.role === "admin" || ctx.role === "teacher";
+      window.__examsFullSync = ctx.role === "admin" || ctx.role === "teacher"; window.__examsSynced = 0;
       resetLists();
       ["refreshTeacherDashboard", "onRosterDataChanged", "onTeacherAccountsChanged", "onFlashcardsChanged", "onRegistrationsChanged"]
         .forEach((n) => { if (typeof window[n] === "function") { try { window[n](); } catch (e) {} } });
@@ -10138,7 +10138,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           const why = studentExamAccessReason(ex);
           clearInterval(timer);
           if (why) showToast(why, "error"); else openPracticeModeModal(id);
-        } else if (Date.now() - since > 6000) {
+        } else if ((window.__examsSynced && Date.now() - window.__examsSynced > 500) || Date.now() - since > 6000) {
           clearInterval(timer); showToast("Bạn không có quyền vào đề này. Đề chỉ dành cho học viên thuộc lớp được giáo viên giao, hoặc đề không còn tồn tại.", "error");
         }
       }, 700);
