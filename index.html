@@ -19,7 +19,7 @@
     // Làm sạch HTML trước khi gắn vào trang: bỏ script, thuộc tính on*, liên kết javascript:, iframe lạ...
     // Chỉ giữ lại các hàm xử lý bấm nút do chính ứng dụng định nghĩa.
     (function () {
-      var SAFE_FN = ["applyRichFormat","changeBuilderQuestionKind","confirmDeleteFolder","copyAccountCredential","copyExamLink","deleteCustomExam","deleteRosterClass","editCustomExam","handleOrderingCardClick","handleQuestionCardClick","jumpToQuestion","moveBuilderQuestion","moveExamToFolder","openEditAccountModal","openManageFolder","openPracticeModeModal","openRegConvert","openStudentDetailModal","openStudentProfile","openTeacherDashboard","openUserLoginModal","optionCardClick","practiceCheck","previewExamAsTeacher","removeBuilderQuestion","removeNoteById","removeRegistration","renderTeacherManagedExams","revealAllTeachAnswers","revealTeachAnswer","saveRegField","saveRenameFolder","seekExamAudio","selectOption","selectTeachingOption","setExamAudioSpeed","setFillAnswer","setManageView","setRegStatus","showExamRecipients","showHomeScreen","showToast","switchBuilderEditSection","switchSection","teachExamAsTeacher","teachFillCheck","toggleAcctClass","toggleAcctPw","toggleExamAudio","toggleFlag","window.adminDirectLogin","window.cleanOrphanStudents","window.deleteSubmissionRecord","window.retrySubmitNow","event.preventDefault","event.stopPropagation","if","window.print","navigator.clipboard.writeText","document.getElementById"];
+      var SAFE_FN = ["applyRichFormat","changeBuilderQuestionKind","confirmDeleteFolder","copyAccountCredential","copyExamLink","deleteCustomExam","deleteRosterClass","editCustomExam","handleOrderingCardClick","handleQuestionCardClick","jumpToQuestion","moveBuilderQuestion","moveExamToFolder","openEditAccountModal","openManageFolder","openPracticeModeModal","openRegConvert","openStudentDetailModal","openStudentProfile","openTeacherDashboard","openUserLoginModal","optionCardClick","practiceCheck","practiceReveal","previewExamAsTeacher","removeBuilderQuestion","removeNoteById","removeRegistration","renderTeacherManagedExams","revealAllTeachAnswers","revealTeachAnswer","saveRegField","saveRenameFolder","seekExamAudio","selectOption","selectTeachingOption","setExamAudioSpeed","setFillAnswer","setManageView","setRegStatus","showExamRecipients","showHomeScreen","showToast","switchBuilderEditSection","switchSection","teachExamAsTeacher","teachFillCheck","toggleAcctClass","toggleAcctPw","toggleExamAudio","toggleFlag","window.adminDirectLogin","window.cleanOrphanStudents","window.deleteSubmissionRecord","window.retrySubmitNow","event.preventDefault","event.stopPropagation","if","window.print","navigator.clipboard.writeText","document.getElementById"];
       var SAFE = {}; SAFE_FN.forEach(function (n) { SAFE[n] = 1; });
       var EV = { onclick: 1, onchange: 1, oninput: 1, onkeyup: 1, onkeydown: 1, onmousedown: 1 };
       var RENAME = /^renamingFolderId = S; pendingDeleteFolderId = null; renderTeacherManagedExams\(\); setTimeout\(\(\) => document\.getElementById\(S\)\?\.focus\(\), \d+\);$/;
@@ -288,7 +288,7 @@
     @media (max-width: 1023px) {
       body.exam-fit-mobile { overflow: hidden; }
       body.exam-fit-mobile #examScreen { overflow: hidden; }
-      body.exam-fit-mobile #splitGrid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 46fr) 10px minmax(0, 54fr); flex: 1 1 0; min-height: 0; overflow: hidden; }
+      body.exam-fit-mobile #splitGrid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--split-top, 46%) 16px minmax(0, 1fr); flex: 1 1 0; min-height: 0; overflow: hidden; }
       body.exam-fit-mobile #splitGrid.no-passage { grid-template-rows: minmax(0, 1fr); }
       body.exam-fit-mobile #splitGrid > section { min-height: 0 !important; max-height: none !important; height: 100% !important; overflow: hidden; border-bottom: 0 !important; }
       body.exam-fit-mobile #examScreen > div.sticky { position: static !important; padding-top: .25rem !important; padding-bottom: .25rem !important; }
@@ -298,14 +298,18 @@
       body.exam-fit-mobile #rightQuestionsContainer { padding-bottom: 1rem; }
       body.exam-fit-mobile #bottomQuestionTracker { padding-top: .2rem !important; padding-bottom: .25rem !important; }
       body.exam-fit-mobile #bottomQuestionTracker .text-\[11px\] { font-size: 10px; }
-      body.exam-fit-mobile #splitGrid .split-divider { display: flex; align-items: center; justify-content: center; width: auto; height: 10px; cursor: default; background: #94a3b8; pointer-events: none; touch-action: none; }
-      body.exam-fit-mobile #splitGrid .split-divider-grip { width: 44px; height: 3px; background: #f1f5f9; }
+      body.exam-fit-mobile #splitGrid .split-divider { display: flex; align-items: center; justify-content: center; width: auto; height: 16px; cursor: row-resize; background: #94a3b8; pointer-events: auto; touch-action: none; user-select: none; position: relative; }
+      body.exam-fit-mobile #splitGrid .split-divider::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px; }
+      body.exam-fit-mobile #splitGrid .split-divider-grip { width: 56px; height: 4px; border-radius: 3px; background: #f1f5f9; }
       body.exam-fit-mobile #splitGrid.no-passage .split-divider { display: none !important; }
     }
     .split-divider-grip { width: 2px; height: 40px; border-radius: 2px; background: #94a3b8; pointer-events: none; }
     @media (min-width: 1024px) {
       .split-divider { display: flex; align-items: center; justify-content: center; width: 8px; cursor: col-resize; background: #e2e8f0; touch-action: none; user-select: none; transition: background .15s; }
       .split-divider:hover { background: rgba(0,137,207,.55); }
+      .split-divider { position: relative; }
+      .split-divider::before { content: ""; position: absolute; top: 0; bottom: 0; left: -6px; right: -6px; }
+      .split-divider.dragging { background: rgba(0,137,207,.75); }
       #splitGrid { grid-template-columns: var(--split-left, 50%) 8px minmax(0, 1fr) !important; }
       #splitGrid.no-passage { grid-template-columns: minmax(0, 1fr) !important; }
       #splitGrid > section { grid-column: auto !important; min-width: 0; }
@@ -890,7 +894,7 @@
                 <span>Chọn đáp án &amp; Nộp bài</span>
               </div>
               <p class="text-xs text-slate-600 leading-relaxed">
-                Bấm vào đáp án để chọn (chế độ <b>Luyện tập</b> chấm ngay từng câu); bấm <b>Nộp bài</b> để xem điểm và lời giải.
+                Bấm vào đáp án để chọn (chế độ <b>Luyện tập</b> có nút <b>Xem lời giải</b> ở từng câu nếu em cần xem ngay); bấm <b>Nộp bài</b> để xem điểm và lời giải.
               </p>
             </div>
           </div>
@@ -910,6 +914,14 @@
       <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
         <div id="sectionTabsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           <!-- Render bằng JS -->
+        </div>
+
+        <!-- Chỉnh cỡ chữ chung cho Đề bài và Câu hỏi -->
+        <div class="flex items-center bg-white border border-slate-200 rounded-lg overflow-hidden shrink-0" title="Chỉnh cỡ chữ của cả Đề bài và Câu hỏi">
+          <span class="hidden sm:inline px-2 text-[11px] font-bold text-slate-500">Cỡ chữ</span>
+          <button id="fontDownBtn" type="button" title="Giảm cỡ chữ (Đề bài và Câu hỏi)" class="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer border-l border-slate-200">A-</button>
+          <span id="fontSizeLabel" class="px-1.5 text-[11px] font-bold text-slate-500 min-w-[34px] text-center border-l border-slate-200">100%</span>
+          <button id="fontUpBtn" type="button" title="Tăng cỡ chữ (Đề bài và Câu hỏi)" class="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer border-l border-slate-200">A+</button>
         </div>
 
         <!-- Bộ lọc khi ở Chế độ Xem lại bài giải -->
@@ -937,11 +949,6 @@
             <button id="clearHighlightsBtn" type="button" title="Xóa các từ đã Highlight và Note trên đề bài" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 whitespace-nowrap transition cursor-pointer">
               Xóa đánh dấu
             </button>
-            <div class="flex items-center bg-white border border-slate-200 rounded-lg overflow-hidden">
-              <button id="fontDownBtn" type="button" title="Giảm cỡ chữ" class="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">A-</button>
-              <span class="text-slate-300">|</span>
-              <button id="fontUpBtn" type="button" title="Tăng cỡ chữ" class="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">A+</button>
-            </div>
           </div>
         </div>
 
@@ -954,7 +961,7 @@
       </section>
 
       <!-- THANH KÉO CHIA ĐÔI: kéo trái/phải để đổi độ rộng Đề bài ↔ Câu hỏi (chỉ màn hình rộng) -->
-      <div id="splitDivider" role="separator" aria-orientation="vertical" title="Kéo trái/phải để đổi độ rộng (nhấp đúp để về 50/50)" class="split-divider"><div class="split-divider-grip"></div></div>
+      <div id="splitDivider" role="separator" aria-orientation="vertical" title="Kéo để đổi kích thước Đề bài và Câu hỏi (nhấp đúp để về mặc định)" class="split-divider"><div class="split-divider-grip"></div></div>
 
       <!-- CỘT PHẢI (6/12 = 50%): CÂU HỎI -->
       <section class="lg:col-span-6 min-h-[45vh] lg:min-h-0 h-full flex flex-col bg-slate-50/70 lg:overflow-hidden">
@@ -7709,7 +7716,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             ${p.body ? `<div class="p-body">${escHtml(p.body).replace(/\n/g, "<br>")}</div>` : ""}${prog}
             <div class="att-actions" style="justify-content:flex-start;margin-top:8px">${linkBtn(p.link)}<button type="button" class="att-btn" data-p-edit="${p.id}">Sửa</button>${p.type === "notice" ? `<button type="button" class="att-btn" data-p-pin="${p.id}">${p.pinned ? "Bỏ ghim" : "Ghim"}</button>` : ""}<button type="button" class="att-btn" style="color:#B91C1C" data-p-del="${p.id}">Xóa</button></div></div>`;
         }).join("");
-        return `${form}<h4 class="att-h2">Đã đăng (${P.posts.length})</h4>${cards || `<div class="att-empty">Chưa có tài liệu nào.</div>`}`;
+        return `${form}<h4 class="att-h2">Đã đăng (${P.posts.length}): ${P.posts.filter((x) => x.type === "material").length} tài liệu • ${P.posts.filter((x) => x.type === "homework").length} bài tập • ${P.posts.filter((x) => x.type === "notice").length} thông báo</h4>${cards || `<div class="att-empty">Chưa có tài liệu nào.</div>`}`;
       }
       function renderStaff() {
         const root = document.getElementById("poRoot"); if (!root) return;
@@ -9808,6 +9815,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
 
     goHomeBtn.addEventListener("click", () => {
+      if (!examScreen.classList.contains("hidden") && !state.isSubmitted && state.examMode === "practice" && !hasTeacherOrAdminAccess()) {
+        askPracticeExit().then((c) => { if (c === "save" || c === "discard") { leavePracticeRoom(c); goHomeBtn.click(); } });
+        return;
+      }
       if (!examScreen.classList.contains("hidden") && !state.isSubmitted) {
         showToast("Bạn đang trong giờ làm bài. Hãy nhấn Nộp bài để kết thúc phiên thi.");
         return;
@@ -9845,6 +9856,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     window.setNavActive = setNavActive;
     function navGo(key, sub) {
       document.getElementById("siteNavMobile")?.classList.remove("open");
+      if (!examScreen.classList.contains("hidden") && !state.isSubmitted && state.examMode === "practice" && !hasTeacherOrAdminAccess()) {
+        askPracticeExit().then((c) => { if (c === "save" || c === "discard") { leavePracticeRoom(c); navGo(key, sub); } });
+        return;
+      }
       if (!examScreen.classList.contains("hidden") && !state.isSubmitted) {
         showToast("Bạn đang trong giờ làm bài. Hãy nhấn Nộp bài để kết thúc phiên thi.");
         return;
@@ -10032,6 +10047,20 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         note.textContent = ar; note.classList.toggle("hidden", !ar);
         if (ar) { const pr2 = document.querySelector('input[name="modalExamMode"][value="practice"]'); if (pr2) pr2.checked = true; }
       }
+      {
+        const pz = !isTeacher ? loadPaused(targetExam.id) : null, okz = !!pz && pz.total === totalQ;
+        const tb2 = document.querySelector('#practiceModeModal [data-start-mode="timed"]');
+        let pn = document.getElementById("modePausedNote");
+        if (!pn) { pn = document.createElement("p"); pn.id = "modePausedNote"; pn.className = "text-xs font-bold text-emerald-700 mt-2"; const meta = document.getElementById("modeModalExamMeta"); meta && meta.insertAdjacentElement("afterend", pn); }
+        if (okz) {
+          const rem = typeof pz.remainingSeconds === "number" ? ` • còn ${fmtMMSS(pz.remainingSeconds)}` : "";
+          pn.textContent = `Bài thi thật đang tạm dừng (đã làm ${Object.keys(pz.answers || {}).length}/${totalQ} câu${rem}, đã tạm dừng ${pz.pausesUsed || 0}/${MAX_PAUSES} lần).`;
+          if (tb2) tb2.textContent = "Tiếp tục thi thật";
+          tb2 && (tb2.disabled = false, tb2.title = "", tb2.classList.remove("opacity-50", "cursor-not-allowed"));
+          const rt = document.querySelector('input[name="modalExamMode"][value="timed"]'); if (rt) rt.checked = true;
+        } else if (tb2) tb2.textContent = "Bắt đầu thi";
+        pn.classList.toggle("hidden", !okz);
+      }
       document.getElementById("practiceModeModal").classList.remove("hidden");
       ensureExamContent(targetExam.id); // tải sẵn nội dung đề trong lúc học viên chọn chế độ
     }
@@ -10179,27 +10208,114 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     setInterval(savePracticeProgress, 4000);
     window.addEventListener("pagehide", savePracticeProgress);
     document.addEventListener("visibilitychange", () => { if (document.hidden) savePracticeProgress(); });
-    function leavePracticeRoom() {
-      savePracticeProgress();
+    // Hộp thoại hỏi nhanh (trả về khóa của nút được bấm; bấm ra ngoài hoặc Esc = "cancel")
+    function mcAsk(title, html, buttons) {
+      return new Promise((resolve) => {
+        const bg = document.createElement("div");
+        bg.style.cssText = "position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+        const box = document.createElement("div");
+        box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+        box.style.cssText = "background:#fff;border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3)";
+        box.innerHTML = `<h3 style="margin:0 0 8px;font-size:17px;font-weight:800;color:#0B3C66">${title}</h3><div style="font-size:14px;color:#475569;line-height:1.55">${html}</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:18px">${buttons.map((x) => `<button type="button" data-k="${x.key}" style="padding:11px 14px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;border:1px solid ${x.primary ? "#0089CF" : x.danger ? "#FCA5A5" : "#CBD5E1"};background:${x.primary ? "#0089CF" : "#fff"};color:${x.primary ? "#fff" : x.danger ? "#B91C1C" : "#0B3C66"}">${x.label}</button>`).join("")}</div>`;
+        bg.appendChild(box); document.body.appendChild(bg);
+        const done = (k) => { document.removeEventListener("keydown", onKey, true); bg.remove(); resolve(k); };
+        const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); done("cancel"); } };
+        document.addEventListener("keydown", onKey, true);
+        bg.addEventListener("click", (e) => { if (e.target === bg) done("cancel"); });
+        box.addEventListener("click", (e) => { const k = e.target.closest("[data-k]"); if (k) done(k.dataset.k); });
+        const f = box.querySelector("[data-k]"); if (f) f.focus();
+      });
+    }
+    // ----- Thoát phòng Luyện tập: hỏi có lưu bài đang làm để làm tiếp hay không -----
+    async function askPracticeExit() {
+      const n = Object.keys(state.answers || {}).length;
+      return mcAsk("Thoát khỏi phần luyện tập?", `Em đã trả lời <b>${n}</b> câu. Em có muốn lưu bài đã làm để vào làm tiếp lần sau không?`, [
+        { key: "save", label: "Lưu bài để làm tiếp", primary: true },
+        { key: "discard", label: "Không lưu, thoát luôn", danger: true },
+        { key: "cancel", label: "Quay lại làm bài" }
+      ]);
+    }
+    function performPracticeExit(choice) {
+      state.practiceExitChoice = choice;
+      if (NAV.cur && NAV.cur.v === "exam") { history.back(); return; }
+      leavePracticeRoom(choice);
+    }
+    function leavePracticeRoom(choice) {
+      choice = choice || state.practiceExitChoice || "save";
+      state.practiceExitChoice = null;
+      if (choice === "discard") { if (ACTIVE_EXAM) clearPracticeProgress(ACTIVE_EXAM.id); } else savePracticeProgress();
       clearInterval(state.timerInterval);
       try { window.closeTeachWhiteboard?.(); } catch (e) {}
       exitExamFullscreen();
       hideAllMainScreens();
       examHeaderControls.classList.add("hidden"); examHeaderControls.classList.remove("flex");
       showPracticeListPage();
-      showToast("Đã lưu tiến độ luyện tập. Em có thể vào làm tiếp bất cứ lúc nào.");
+      showToast(choice === "discard" ? "Đã thoát, bài luyện tập không được lưu." : "Đã lưu tiến độ luyện tập. Em có thể vào làm tiếp bất cứ lúc nào.");
     }
+    window.askPracticeExit = askPracticeExit; window.performPracticeExit = performPracticeExit;
     (function addPauseButton() {
       const sb = document.getElementById("headerSubmitBtn"), ref = document.getElementById("teacherExitPreviewBtn");
       if (!sb || document.getElementById("pauseExamBtn")) return;
       const b = document.createElement("button");
-      b.type = "button"; b.id = "pauseExamBtn"; b.textContent = "Lưu và thoát";
+      b.type = "button"; b.id = "pauseExamBtn"; b.textContent = "Thoát";
       b.className = (ref ? ref.className.replace(/\bhidden\b/g, "") : "px-3 py-2 rounded-xl border font-bold text-xs") + " hidden";
       sb.parentNode.insertBefore(b, sb);
-      b.addEventListener("click", () => {
-        if (!Object.keys(state.answers || {}).length && !confirm("Em chưa trả lời câu nào. Thoát ra luôn nhé?")) return;
-        if (NAV.cur && NAV.cur.v === "exam") { history.back(); return; }
-        leavePracticeRoom();
+      b.addEventListener("click", async () => {
+        const c = await askPracticeExit();
+        if (c === "save" || c === "discard") performPracticeExit(c);
+      });
+    })();
+
+    // ===== THI THẬT: TẠM DỪNG (tối đa 3 lần). Lưu bài làm + thời gian đã dùng, vào lại sẽ làm tiếp đúng chỗ dừng =====
+    const MAX_PAUSES = 3, PAUSE_PREFIX = "mcs_pause_v1_";
+    const pauseKey = (examId) => PAUSE_PREFIX + ((loggedAccount && loggedAccount.studentId) || "") + "_" + examId;
+    function loadPaused(examId) { try { const o = JSON.parse(localStorage.getItem(pauseKey(examId)) || "null"); return o && o.answers ? o : null; } catch (e) { return null; } }
+    function clearPaused(examId) { try { localStorage.removeItem(pauseKey(examId)); } catch (e) {} }
+    window.loadPausedExam = loadPaused;
+    const fmtMMSS = (sec) => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
+    function pauseBtnLabel() { const left = MAX_PAUSES - (state.pausesUsed || 0); return left > 0 ? `Tạm dừng (còn ${left} lần)` : "Hết lượt tạm dừng"; }
+    function refreshPauseBtn() {
+      const b = document.getElementById("pauseTimedBtn"); if (!b) return;
+      const show = !hasTeacherOrAdminAccess() && state.examMode === "timed" && !state.isSubmitted && !state.isReviewMode;
+      b.classList.toggle("hidden", !show);
+      b.textContent = pauseBtnLabel(); b.disabled = (state.pausesUsed || 0) >= MAX_PAUSES;
+      b.style.opacity = b.disabled ? ".5" : ""; b.style.cursor = b.disabled ? "not-allowed" : "";
+    }
+    window.refreshPauseBtn = refreshPauseBtn;
+    (function addTimedPauseButton() {
+      const sb = document.getElementById("headerSubmitBtn"), ref = document.getElementById("teacherExitPreviewBtn");
+      if (!sb || document.getElementById("pauseTimedBtn")) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "pauseTimedBtn"; b.textContent = "Tạm dừng";
+      b.className = (ref ? ref.className.replace(/\bhidden\b/g, "") : "px-3 py-2 rounded-xl border font-bold text-xs") + " hidden";
+      sb.parentNode.insertBefore(b, sb);
+      b.addEventListener("click", async () => {
+        if (state.isSubmitted || state.examMode !== "timed") return;
+        const used = state.pausesUsed || 0;
+        if (used >= MAX_PAUSES) { showToast("Em đã dùng hết 3 lần tạm dừng của bài thi này.", "error"); return; }
+        const c = await mcAsk("Tạm dừng bài thi?", `Đồng hồ sẽ dừng lại. Bài làm và thời gian đã dùng được lưu, em vào lại đề này để <b>làm tiếp đúng chỗ đã dừng</b>.<br><br>Em đã tạm dừng <b>${used}/${MAX_PAUSES}</b> lần. Sau lần này còn <b>${MAX_PAUSES - used - 1}</b> lần.${Number(ACTIVE_EXAM.durationMinutes) > 0 ? `<br>Thời gian còn lại: <b>${fmtMMSS(state.remainingSeconds)}</b>.` : ""}`, [
+          { key: "pause", label: "Tạm dừng và thoát", primary: true }, { key: "cancel", label: "Quay lại làm bài" }]);
+        if (c !== "pause" || state.isSubmitted) return;
+        saveCurrentSectionPassageHtml?.();
+        state.pausesUsed = used + 1;
+        try {
+          localStorage.setItem(pauseKey(ACTIVE_EXAM.id), JSON.stringify({
+            answers: state.answers, flagged: state.flagged, notes: state.notes || [],
+            activeSectionId: state.activeSectionId, activeQuestionNum: state.activeQuestionNum,
+            startTimeFormatted: state.startTimeFormatted, elapsedSeconds: state.elapsedSeconds || 0,
+            remainingSeconds: Number(ACTIVE_EXAM.durationMinutes) > 0 ? state.remainingSeconds : null,
+            pausesUsed: state.pausesUsed, tabLeaveCount: state.tabLeaveCount || 0, tabLeaveLogs: state.tabLeaveLogs || [],
+            total: ALL_QUESTIONS.length, savedAt: Date.now()
+          }));
+        } catch (e) { state.pausesUsed = used; showToast("Chưa lưu được bài làm, hãy thử lại.", "error"); return; }
+        clearInterval(state.timerInterval);
+        try { stopExamAudio(); } catch (e) {}
+        try { window.closeTeachWhiteboard?.(); } catch (e) {}
+        exitExamFullscreen();
+        hideAllMainScreens();
+        examHeaderControls.classList.add("hidden"); examHeaderControls.classList.remove("flex");
+        showPracticeListPage();
+        showToast(`Đã tạm dừng. Em còn ${MAX_PAUSES - state.pausesUsed} lần tạm dừng. Vào lại đề và chọn “Tiếp tục thi thật” để làm tiếp.`);
       });
     })();
 
@@ -10256,9 +10372,27 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         }
       }
       state.resumePractice = false;
+      state.pausesUsed = 0; state.resumeRemaining = null;
+      if (!isTeacher && state.examMode === "timed") {
+        const pz = loadPaused(ACTIVE_EXAM.id);
+        if (pz && pz.total === ALL_QUESTIONS.length) {
+          state.answers = pz.answers || {}; state.flagged = pz.flagged || {};
+          state.notes = Array.isArray(pz.notes) ? pz.notes : [];
+          if (pz.startTimeFormatted) state.startTimeFormatted = pz.startTimeFormatted;
+          state.elapsedSeconds = pz.elapsedSeconds || 0;
+          state.pausesUsed = pz.pausesUsed || 0;
+          state.resumeRemaining = (typeof pz.remainingSeconds === "number") ? pz.remainingSeconds : null;
+          if (EXAM_SECTIONS.some(sc => sc.id === pz.activeSectionId)) state.activeSectionId = pz.activeSectionId;
+          if (ALL_QUESTIONS.some(q => q.num === pz.activeQuestionNum)) state.activeQuestionNum = pz.activeQuestionNum;
+          state.pausedTabLeaveCount = pz.tabLeaveCount || 0; state.pausedTabLeaveLogs = Array.isArray(pz.tabLeaveLogs) ? pz.tabLeaveLogs : [];
+          // giữ nguyên bản lưu tạm dừng cho tới khi nộp bài (phòng học viên lỡ đóng trình duyệt sau khi vào lại)
+          showToast("Đã khôi phục bài làm đang tạm dừng. Chúc em làm bài tốt.");
+        }
+      }
       state.endTimeFormatted = "";
-      state.tabLeaveCount = 0;
-      state.tabLeaveLogs = [];
+      state.tabLeaveCount = state.pausedTabLeaveCount || 0;
+      state.tabLeaveLogs = state.pausedTabLeaveLogs || [];
+      state.pausedTabLeaveCount = 0; state.pausedTabLeaveLogs = null;
       updateTabLeaveUI();
       updateNoteBadge();
 
@@ -10283,6 +10417,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (teacherExitBtnEl) teacherExitBtnEl.classList.add("hidden");
       }
       document.getElementById("pauseExamBtn")?.classList.toggle("hidden", isTeacher || state.examMode !== "practice");
+      try { refreshPauseBtn(); } catch (e) {}
 
       document.getElementById("backToSummaryBtn").classList.add("hidden");
       document.getElementById("reviewFilterBar").classList.add("hidden");
@@ -10335,8 +10470,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
 
       const durationMins = Number(ACTIVE_EXAM.durationMinutes) || 50;
-      state.remainingSeconds = durationMins * 60;
-      state.elapsedSeconds = 0;
+      if (state.resumeRemaining != null) { state.remainingSeconds = state.resumeRemaining; }
+      else { state.remainingSeconds = durationMins * 60; state.elapsedSeconds = 0; }
+      state.resumeRemaining = null;
       updateTimerDisplay();
 
       state.timerInterval = setInterval(() => {
@@ -10682,6 +10818,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       // A. RENDER KHUNG TRÁI (ĐỀ BÀI)
       leftContainer.style.fontSize = state.passageFontSize + "px";
       rightContainer.style.fontSize = state.questionFontSize + "px";
+      try { const lb = document.getElementById("fontSizeLabel"); if (lb) lb.textContent = Math.round((state.passageFontSize / 15) * 100) + "%"; } catch (e) {}
 
       if ((!state.isReviewMode || state.isTeachingMode) && state.sectionPassageHtmlCache[sec.id]) {
         leftContainer.innerHTML = state.sectionPassageHtmlCache[sec.id];
@@ -10826,7 +10963,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                   const selSet = isMulti ? new Set(listOfAnswer(userAns)) : null;
                   const corrSet = isMulti ? new Set(listOfAnswer(q.correct)) : null;
                   const multiHint = isMulti ? `<p class="text-xs font-bold text-indigo-700 mb-1">Chọn ${corrSet.size} đáp án đúng.</p>` : "";
-                  const multiCheck = isMulti && isInstantCheckMode() && !isLocked
+                  const multiCheck = isMulti && isInstantCheckMode() && state.examMode === "teacher_preview" && !isLocked
                     ? `<div class="pt-1"><button type="button" onclick="event.stopPropagation(); practiceCheck(${q.num})" class="px-3.5 py-2 rounded-xl bg-[#0B3C66] hover:bg-[#082B4A] text-white text-xs font-extrabold cursor-pointer">Kiểm tra</button></div>` : "";
                   return multiHint + getOptionLetters(q).map(letter => {
                   const isSelected = isMulti ? selSet.has(letter) : userAns === letter;
@@ -10890,6 +11027,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                   ${q.rule ? `<p class="text-slate-700 font-semibold">${q.rule}</p>` : ""}
                   ${q.explanation ? `<p class="text-slate-600 leading-relaxed">${q.explanation}</p>` : ""}
                 </div>
+              ` : (state.examMode === "practice" && !state.isReviewMode && !state.isSubmitted && !state.isTeachingMode) ? `
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="event.stopPropagation(); practiceReveal(${q.num})" class="px-3.5 py-2 rounded-xl bg-white border-2 border-[#0B3C66] text-[#0B3C66] hover:bg-[#0B3C66] hover:text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">Xem lời giải</button>
+                  <span class="text-[11px] text-slate-400 italic">Xem xong câu này sẽ được khóa. Kết quả cả đề hiện khi nộp bài.</span>
+                </div>
               ` : state.isTeachingMode ? `
                 <div class="mt-4 flex flex-wrap items-center gap-2">
                   <button type="button" onclick="event.stopPropagation(); revealTeachAnswer(${q.num})" class="px-3.5 py-2 rounded-xl bg-white border-2 border-[#0B3C66] text-[#0B3C66] hover:bg-[#0B3C66] hover:text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">Hiện đáp án và lời giải</button>
@@ -10914,8 +11056,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
       const handler = state.isTeachingMode
         ? `onchange="teachFillCheck(${q.num}, this.value)"`
-        : `oninput="setFillAnswer(${q.num}, this.value)"` + (isInstantCheckMode() ? ` onkeyup="if(event.key==='Enter'){practiceCheck(${q.num})}"` : "");
-      const checkBtn = isInstantCheckMode() && !isLocked
+        : `oninput="setFillAnswer(${q.num}, this.value)"` + (isInstantCheckMode() && state.examMode === "teacher_preview" ? ` onkeyup="if(event.key==='Enter'){practiceCheck(${q.num})}"` : "");
+      const checkBtn = isInstantCheckMode() && state.examMode === "teacher_preview" && !isLocked
         ? `<button type="button" onclick="event.stopPropagation(); practiceCheck(${q.num})" class="px-3.5 py-2.5 rounded-xl bg-[#0B3C66] hover:bg-[#082B4A] text-white text-xs font-extrabold cursor-pointer shrink-0">Kiểm tra</button>` : "";
       const dis = (state.isReviewMode && (!state.isTeachingMode || teachRevealed)) || isLocked ? "disabled" : "";
       return `
@@ -10974,6 +11116,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return !state.isReviewMode && !state.isSubmitted && (state.examMode === "practice" || state.examMode === "teacher_preview");
     }
     function practiceShown(q) { return isInstantCheckMode() && !!(state.practiceChecked || {})[q.num]; }
+    // Luyện tập: bấm "Xem lời giải" ở từng câu (không cần trả lời trước); câu đó hiện đúng/sai + giải thích rồi khóa lại
+    window.practiceReveal = function (qNum) {
+      if (!isInstantCheckMode() || state.examMode !== "practice") return;
+      state.practiceChecked = state.practiceChecked || {};
+      state.practiceChecked[qNum] = true;
+      state.activeQuestionNum = qNum;
+      renderAll();
+    };
     window.practiceCheck = function (qNum) {
       if (!isInstantCheckMode()) return;
       const v = state.answers[qNum];
@@ -11012,7 +11162,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
       if (letter === "" || letter == null) { delete state.answers[qNum]; state.activeQuestionNum = qNum; renderAll(); return; }
       state.answers[qNum] = letter;
-      if (isInstantCheckMode()) { state.practiceChecked = state.practiceChecked || {}; state.practiceChecked[qNum] = true; }
+      if (isInstantCheckMode() && state.examMode === "teacher_preview") { state.practiceChecked = state.practiceChecked || {}; state.practiceChecked[qNum] = true; }
       state.activeQuestionNum = qNum;
       renderAll();
     }
@@ -11241,42 +11391,83 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       examScreen.style.minHeight = "0";
       examScreen.style.height = Math.max(200, window.innerHeight - hdrH - wbH) + "px";
     };
-    // Thanh kéo chia đôi Đề bài | Câu hỏi
+    // Thanh kéo chia đôi Đề bài | Câu hỏi: máy tính kéo ngang, điện thoại/máy tính bảng dọc kéo lên xuống
     (function initSplitDivider() {
       const grid = document.getElementById("splitGrid");
       const div = document.getElementById("splitDivider");
       if (!grid || !div) return;
-      const KEY = "mc_split_left_pct_v1";
-      const apply = (pct) => grid.style.setProperty("--split-left", pct + "%");
-      let saved = 50;
-      try { const v = parseFloat(localStorage.getItem(KEY)); if (v >= 20 && v <= 80) saved = v; } catch (e) {}
-      apply(saved);
+      const KEY_H = "mc_split_left_pct_v1", KEY_V = "mc_split_top_pct_v1";
+      const isStack = () => window.matchMedia("(max-width: 1023px)").matches;
+      const load = (k, d, lo, hi) => { try { const v = parseFloat(localStorage.getItem(k)); if (v >= lo && v <= hi) return v; } catch (e) {} return d; };
+      let left = load(KEY_H, 50, 20, 80), top = load(KEY_V, 46, 15, 80);
+      const apply = () => { grid.style.setProperty("--split-left", left + "%"); grid.style.setProperty("--split-top", top + "%"); };
+      apply();
       let dragging = false;
-      const move = (clientX) => {
+      const move = (e) => {
         const r = grid.getBoundingClientRect();
-        let pct = ((clientX - r.left) / r.width) * 100;
-        pct = Math.min(75, Math.max(25, pct));
-        apply(pct.toFixed(1));
-        saved = pct;
+        if (isStack()) { top = Math.min(80, Math.max(15, ((e.clientY - r.top) / r.height) * 100)); top = Math.round(top * 10) / 10; }
+        else { left = Math.min(75, Math.max(25, ((e.clientX - r.left) / r.width) * 100)); left = Math.round(left * 10) / 10; }
+        apply();
       };
       div.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        div.setPointerCapture(e.pointerId);
-        document.body.style.userSelect = "none";
-        document.body.style.cursor = "col-resize";
+        dragging = true; div.classList.add("dragging");
+        try { div.setPointerCapture(e.pointerId); } catch (err) {}
+        document.body.style.userSelect = "none"; document.body.style.cursor = isStack() ? "row-resize" : "col-resize";
         e.preventDefault();
       });
-      div.addEventListener("pointermove", (e) => { if (dragging) move(e.clientX); });
+      div.addEventListener("pointermove", (e) => { if (dragging) { move(e); e.preventDefault(); } });
       const end = () => {
         if (!dragging) return;
-        dragging = false;
-        document.body.style.userSelect = "";
-        document.body.style.cursor = "";
-        try { localStorage.setItem(KEY, String(saved)); } catch (e) {}
+        dragging = false; div.classList.remove("dragging");
+        document.body.style.userSelect = ""; document.body.style.cursor = "";
+        try { localStorage.setItem(KEY_H, String(left)); localStorage.setItem(KEY_V, String(top)); } catch (e) {}
       };
       div.addEventListener("pointerup", end);
       div.addEventListener("pointercancel", end);
-      div.addEventListener("dblclick", () => { saved = 50; apply(50); try { localStorage.setItem(KEY, "50"); } catch (e) {} });
+      div.addEventListener("lostpointercapture", end);
+      div.addEventListener("dblclick", () => { left = 50; top = 46; apply(); try { localStorage.setItem(KEY_H, "50"); localStorage.setItem(KEY_V, "46"); } catch (e) {} });
+      div.tabIndex = 0;
+      div.addEventListener("keydown", (e) => {
+        const st = e.shiftKey ? 5 : 2, v = isStack();
+        if ((v && e.key === "ArrowUp") || (!v && e.key === "ArrowLeft")) { v ? top = Math.max(15, top - st) : left = Math.max(25, left - st); }
+        else if ((v && e.key === "ArrowDown") || (!v && e.key === "ArrowRight")) { v ? top = Math.min(80, top + st) : left = Math.min(75, left + st); }
+        else return;
+        e.preventDefault(); apply(); try { localStorage.setItem(KEY_H, String(left)); localStorage.setItem(KEY_V, String(top)); } catch (err) {}
+      });
+    })();
+
+    // ===== Bộ đếm số lượng ở các trang danh sách (tự cập nhật khi danh sách đổi) =====
+    (function initListCounters() {
+      const css = document.createElement("style");
+      css.textContent = ".mc-count{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#0B3C66;background:#E8F4FB;border:1px solid #BFE0F3;border-radius:999px;padding:3px 11px;margin:0 0 8px}.mc-count b{font-size:13px}.mc-count.mc-empty{display:none}";
+      document.head.appendChild(css);
+      const defs = [
+        { id: "examCatalogList", sel: "h3", unit: "đề thi", where: "before" },
+        { id: "teacherManagedExamsList", sel: ".ex-card", unit: "đề thi", where: "before" },
+        { id: "fcTableBody", sel: "tr", unit: "từ vựng", where: "tableBefore" },
+        { id: "classListOnly", sel: ":scope > *", unit: "lớp học", where: "before", skipText: "Chưa có" },
+        { id: "teacherStudentTableBody", sel: "tr", unit: "học viên", where: "tableBefore" },
+        { id: "regList", sel: ":scope > *", unit: "hồ sơ đăng ký", where: "before" }
+      ];
+      defs.forEach((d) => {
+        const el = document.getElementById(d.id); if (!el) return;
+        const badge = document.createElement("div"); badge.className = "mc-count mc-empty"; badge.id = d.id + "Count";
+        const anchor = d.where === "tableBefore" ? (el.closest("table")?.parentElement || el) : el;
+        anchor.parentNode.insertBefore(badge, anchor);
+        let busy = false;
+        const upd = () => {
+          if (busy) return; busy = true;
+          try {
+            let n = 0;
+            try { n = el.querySelectorAll(d.sel).length; } catch (e) { n = 0; }
+            if (n === 1 && el.textContent && /Chưa có|Không có|Không tìm thấy|trống/i.test(el.textContent) && !el.querySelector("h3,.ex-card,tr td button")) n = 0;
+            badge.innerHTML = `Tổng: <b>${n}</b> ${d.unit}`;
+            badge.classList.toggle("mc-empty", n === 0);
+          } finally { busy = false; }
+        };
+        new MutationObserver(upd).observe(el, { childList: true, subtree: true });
+        upd();
+      });
     })();
     window.addEventListener("resize", () => window.fitTeachingLayout());
     if (window.visualViewport) window.visualViewport.addEventListener("resize", () => window.fitTeachingLayout());
@@ -11603,15 +11794,23 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (idx < EXAM_SECTIONS.length - 1) switchSection(EXAM_SECTIONS[idx + 1].id);
     });
 
-    document.getElementById("fontUpBtn").addEventListener("click", () => {
-      state.passageFontSize = Math.min(21, state.passageFontSize + 1);
-      document.getElementById("leftPassageContainer").style.fontSize = state.passageFontSize + "px";
-    });
-
-    document.getElementById("fontDownBtn").addEventListener("click", () => {
-      state.passageFontSize = Math.max(13, state.passageFontSize - 1);
-      document.getElementById("leftPassageContainer").style.fontSize = state.passageFontSize + "px";
-    });
+    // Một cặp nút A-/A+ điều khiển cỡ chữ của CẢ Đề bài và Câu hỏi (cùng tăng, cùng giảm)
+    function applyExamFont() {
+      const L = document.getElementById("leftPassageContainer"), R = document.getElementById("rightQuestionsContainer");
+      if (L) L.style.fontSize = state.passageFontSize + "px";
+      if (R) R.style.fontSize = state.questionFontSize + "px";
+      const lb = document.getElementById("fontSizeLabel");
+      if (lb) lb.textContent = Math.round((state.passageFontSize / 15) * 100) + "%";
+    }
+    window.applyExamFont = applyExamFont;
+    function bumpExamFont(d) {
+      const np = state.passageFontSize + d, nq = state.questionFontSize + d;
+      if (np < 12 || np > 28 || nq < 12 || nq > 28) { showToast(d > 0 ? "Đã đạt cỡ chữ lớn nhất." : "Đã đạt cỡ chữ nhỏ nhất."); return; }
+      state.passageFontSize = np; state.questionFontSize = nq;
+      applyExamFont();
+    }
+    document.getElementById("fontUpBtn").addEventListener("click", () => bumpExamFont(1));
+    document.getElementById("fontDownBtn").addEventListener("click", () => bumpExamFont(-1));
 
     // (Đã bỏ tính năng tăng/giảm cỡ chữ ở khung CÂU HỎI; cỡ chữ câu hỏi cố định theo state.questionFontSize)
 
@@ -12810,8 +13009,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         submittedAtMs: Date.now(),
         tabLeaveCount: state.tabLeaveCount,
         tabLeaveLogs: [...state.tabLeaveLogs],
+        pauseCount: state.pausesUsed || 0,
         answersJson: JSON.stringify(answersInOriginalOrder())
       };
+      try { clearPaused(ACTIVE_EXAM.id); } catch (e) {}
 
       const isPracticeRun = state.examMode === "practice";
       if (isPracticeRun) {
@@ -12875,6 +13076,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       document.getElementById("headerSubmitBtn").classList.add("hidden");
       document.getElementById("pauseExamBtn")?.classList.add("hidden");
+      document.getElementById("pauseTimedBtn")?.classList.add("hidden");
       document.getElementById("backToSummaryBtn").classList.remove("hidden");
       document.getElementById("reviewFilterBar").classList.remove("hidden");
       document.getElementById("reviewFilterBar").classList.add("flex");
@@ -15207,7 +15409,18 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const st = (e.state && e.state.mcNav) ? e.state : navState("home");
       const examOpen = !examScreen.classList.contains("hidden");
       const practiceLeave = examOpen && !state.isSubmitted && !state.isReviewMode && state.examMode === "practice" && !hasTeacherOrAdminAccess();
-      if (practiceLeave) { savePracticeProgress(); showToast("Đã lưu tiến độ luyện tập. Em có thể vào làm tiếp bất cứ lúc nào."); }
+      if (practiceLeave) {
+        const ch = state.practiceExitChoice;
+        if (!ch) {
+          // Bấm nút Back của trình duyệt khi đang luyện tập: giữ nguyên màn hình và hỏi có lưu bài hay không
+          try { history.pushState(NAV.cur || navState("exam"), ""); } catch (err) {}
+          askPracticeExit().then((c) => { if (c === "save" || c === "discard") performPracticeExit(c); });
+          return;
+        }
+        state.practiceExitChoice = null;
+        if (ch === "discard") { try { clearPracticeProgress(ACTIVE_EXAM.id); } catch (err) {} showToast("Đã thoát, bài luyện tập không được lưu."); }
+        else { savePracticeProgress(); showToast("Đã lưu tiến độ luyện tập. Em có thể vào làm tiếp bất cứ lúc nào."); }
+      }
       const inProgress = examOpen && !state.isSubmitted && !state.isReviewMode && state.examMode !== "teacher_preview" && state.examMode !== "practice" && !hasTeacherOrAdminAccess();
       if (inProgress) {
         // Đang làm bài: Back không được thoát phòng thi. Giữ nguyên màn hình, bù lại mục lịch sử vừa lùi.
