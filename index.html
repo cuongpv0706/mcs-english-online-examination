@@ -13,7 +13,7 @@
       else { try { window.top.location = window.self.location.href; } catch (e) {} }
     })();
   </script>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebaseapp.com https://api.mymemory.translated.net https://api.dictionaryapi.dev; frame-src https://*.firebaseapp.com https://accounts.google.com https://drive.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebaseapp.com https://api.mymemory.translated.net https://api.dictionaryapi.dev; frame-src https://*.firebaseapp.com https://accounts.google.com https://drive.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script>
     // Làm sạch HTML trước khi gắn vào trang: bỏ script, thuộc tính on*, liên kết javascript:, iframe lạ...
@@ -2049,7 +2049,7 @@
             <div>
               <span id="examBuilderModeBadge" class="px-2.5 py-0.5 rounded-md bg-[#0089CF] text-white text-[10px] font-extrabold uppercase">Dành cho giáo viên</span>
               <h3 id="examBuilderHeading" class="font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">Tạo đề</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">Soạn trực tiếp trên web theo 12 dạng bài phổ thông và các dạng IELTS, hoặc tải file Word lên để web tự nhận diện. Kiểm tra lỗi rồi xuất bản.</p>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Soạn trực tiếp trên web theo 12 dạng bài phổ thông và các dạng IELTS, hoặc tải file Word, PDF, ảnh đề lên để web tự nhận diện. Kiểm tra lỗi rồi xuất bản.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="cancelEditExamBtn" class="hidden px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-300 transition cursor-pointer">
@@ -2066,7 +2066,7 @@
                   <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                   </svg>
-                  <span>Nhập nhanh đề thi từ File Word (.docx)</span>
+                  <span>Nhập nhanh đề thi từ file Word, PDF hoặc ảnh</span>
                 </div>
                 <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
                   Soạn đề trong Word theo file mẫu rồi tải lên để tạo đề tự động. File mẫu có đủ 16 dạng: <b>đọc điền, điền câu, phát âm, trọng âm, tìm lỗi sai, đồng/trái nghĩa, kết hợp câu, viết lại câu, ngữ pháp, sắp xếp, đọc hiểu, T/F/NG, Y/N/NG, điền từ, nhiều đáp án, ghép tiêu đề</b>. Đáp án trắc nghiệm chỉ cần bôi vàng/gạch chân, các dạng khác ghi ở dòng <b>DAP AN:</b>.
@@ -2085,8 +2085,8 @@
                 <svg class="w-4 h-4 text-[#0089CF] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
-                <span id="wordFileNameLabel">Chọn tệp Word (.docx / .txt) từ máy tính để nhập đề...</span>
-                <input type="file" id="wordExamFileInput" accept=".docx,.txt" class="hidden">
+                <span id="wordFileNameLabel">Chọn tệp Word, PDF hoặc ảnh đề thi từ máy tính để nhập đề...</span>
+                <input type="file" id="wordExamFileInput" accept=".docx,.pdf,.png,.jpg,.jpeg,.webp,.txt,application/pdf,image/*" multiple class="hidden">
               </label>
             </div>
 
@@ -13328,7 +13328,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const purposeEl = document.getElementById("newExamPurpose");
       if (purposeEl) purposeEl.value = "";
       const fileLabel = document.getElementById("wordFileNameLabel");
-      if (fileLabel) fileLabel.textContent = "Chọn tệp Word (.docx / .txt) từ máy tính để nhập đề...";
+      if (fileLabel) fileLabel.textContent = "Chọn tệp Word, PDF hoặc ảnh đề thi từ máy tính để nhập đề...";
       const presetEl = document.getElementById("builderSectionPreset");
       if (presetEl) presetEl.value = "";
       setAssignFormFromExam(null);
@@ -14713,7 +14713,233 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
 
     // Bộ đọc dự phòng cho file .txt thuần
+    // ===== Nhận diện đề IELTS Reading (bố cục sách Cambridge) và đổi sang định dạng nhập của web =====
+    const IE_DASH = "(?:[-–—]|to|and|&)";
+    const IE_RE_GROUP = new RegExp("^questions?\\s+(\\d{1,2})(?:\\s*" + IE_DASH + "\\s*(\\d{1,2}))?\\s*[.:]?$", "i");
+    const IE_RE_PASS = /^(?:reading\s+passage|passage)\s*(\d)?\b/i;
+    const IE_RE_KEY = /^(?:answer\s*key|answers|key|đáp\s*án)\b[\s:]*$/i;
+    const IE_SKIP = /^(?:in boxes|write (?:the correct|your answers|true|yes|no|the appropriate)|on your answer sheet|nb\b|true\b|false\b|not given\b|yes\b|no\b|if the statement|if there is no|if it is impossible|you may use|choose the correct|choose two|choose three|complete the|do the following|look at the following|which paragraph|which section|the reading passage has|reading passage \d has|answer the questions|use the information|list of|write no more|write one word|write your answer|for each answer)/i;
+    function ieIsIELTS(t) {
+      return /^\s*reading\s+passage\s*\d/im.test(t) || (/^\s*questions?\s+\d+\s*(?:[-–—]|to|and)\s*\d+/im.test(t) && /(NOT GIVEN|choose the correct letter|list of headings|which paragraph|complete the)/i.test(t));
+    }
+    function ieKeyMap(lines) {
+      const key = {};
+      lines.forEach((l) => {
+        const s = l.replace(/\t/g, "   ");
+        const RG = /(\d{1,2})\s*(?:&|and|[-–—]|,)\s*(\d{1,2})\s*[.):]?\s+([A-J](?:\s*(?:,|and|&|\s)\s*[A-J]){1,2})\b/gi;
+        for (const m of s.matchAll(RG)) { const L = m[3].toUpperCase().match(/[A-J]/g); key["pair" + m[1]] = L.join(","); L.forEach((x, j) => { key[String(+m[1] + j)] = x; }); }
+        const rest = s.replace(RG, " ");
+        for (const m of rest.matchAll(/(?:^|\s)(\d{1,2})\s*[.):]?\s+(.+?)(?=\s+\d{1,2}\s*[.):]?\s+\S|$)/g)) { const v = m[2].trim().replace(/\s{2,}/g, " "); if (v) key[m[1]] = v; }
+      });
+      return key;
+    }
+    function ieltsToTaggedText(text) {
+      const raw = String(text || "").replace(/\r/g, "").split("\n").map((l) => l.replace(/\u00a0/g, " ").trim());
+      const ki = raw.findIndex((l, i) => i > 10 && IE_RE_KEY.test(l));
+      const key = ieKeyMap(ki >= 0 ? raw.slice(ki + 1) : []);
+      const lines = ki >= 0 ? raw.slice(0, ki) : raw;
+      const passages = []; let P = null, G = null, label = "", skipping = false;
+      const newP = () => { P = { title: "", paras: [], groups: [] }; passages.push(P); G = null; label = ""; };
+      for (const l of lines) {
+        if (!l) continue;
+        if (/^(?:test\s*\d+\s*)?(?:listening|writing|speaking)\b.{0,20}$/i.test(l) && !IE_RE_GROUP.test(l)) { skipping = true; continue; }
+        if (IE_RE_PASS.test(l) && l.length < 40) { skipping = false; newP(); continue; }
+        if (skipping) continue;
+        if (/^you should spend about/i.test(l) && P) continue;
+        const gm = l.match(IE_RE_GROUP);
+        if (gm) { if (!P) newP(); if (G && !G.lines.length && P.groups[P.groups.length - 1] === G) P.groups.pop(); G = { a: +gm[1], b: +(gm[2] || gm[1]), lines: [] }; P.groups.push(G); continue; }
+        if (!P) newP();
+        if (G) { G.lines.push(l); continue; }
+        if (/^[A-J]$/.test(l)) { label = l; continue; }
+        if (!P.title && !P.paras.length && l.length < 90 && !/[.?!]$/.test(l)) { P.title = l; continue; }
+        P.paras.push((label ? label + "  " : "") + l); label = "";
+      }
+      const out = [];
+      const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+      const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv"];
+      const note = [];
+      passages.forEach((p, pi) => {
+        if (!p.groups.length) return;
+        const head0 = (n) => out.push("[PHAN] Reading Passage " + (pi + 1) + (p.title ? " – " + p.title : ""));
+        let sectionOpen = false, matchUsed = false;
+        const openSec = () => {
+          head0(); sectionOpen = true; matchUsed = false;
+          out.push("HƯỚNG DẪN: Read the passage and answer the questions.");
+          if (p.title) out.push("TIÊU ĐỀ BÀI ĐỌC: " + p.title);
+          p.paras.forEach((x, i) => out.push((i === 0 ? "ĐOẠN VĂN: " : "") + x));
+          out.push("CÂU HỎI");
+        };
+        p.groups.forEach((g) => {
+          const all = g.lines.map((l) => l.replace(/\t+/g, "  "));
+          const head = all.join(" ");
+          const inR = (n) => n >= g.a && n <= g.b;
+          let type = /choose (?:two|three) letters/i.test(head) ? "multi"
+            : /views of the writer|claims of the writer|YES\b.*NO\b.*NOT GIVEN/i.test(head) ? "ynng"
+            : /agree with the information|TRUE\b.*FALSE\b.*NOT GIVEN/i.test(head) ? "tfng"
+            : /list of headings|correct heading/i.test(head) ? "head"
+            : /which (?:paragraph|section) contains/i.test(head) ? "info"
+            : /correct ending/i.test(head) ? "end"
+            : /list of words|using the list|from the box/i.test(head) ? "wordlist"
+            : /list of (?:people|researchers|scientists|experts|writers|companies|countries|places|theories|studies|findings)|match each|look at the following/i.test(head) ? "feat"
+            : /complete the|answer the questions|write (?:one|no more)/i.test(head) ? "fill"
+            : "mcq";
+          const NUM = /^(\d{1,2})[.)]?\s+(.+)$/, OPT = /^\*?\s*([A-J])[.)]?\s+(.+)$/, ROM = /^(x{0,1}(?:ix|iv|v?i{0,3}))[.)]?\s+(.+)$/i;
+          const items = [], list = []; let cur = null; const boxLines = [];
+          all.forEach((b) => {
+            if (!b) return;
+            if (/^list of [a-z ]+$/i.test(b)) return;
+            if (IE_SKIP.test(b) && !(type === "multi" && /\?$/.test(b))) return;
+            let m;
+            if (type === "head" && (m = b.match(ROM)) && m[1] && ROMAN.includes(m[1].toLowerCase()) && !/^\d/.test(b)) { list.push(m[2]); return; }
+            if ((m = b.match(NUM)) && inR(+m[1]) && type !== "wordlist") { cur = { n: +m[1], text: m[2], opts: [] }; items.push(cur); return; }
+            if ((m = b.match(OPT)) && (type === "mcq" || type === "multi")) {
+              if (!cur && type === "multi") { cur = { n: g.a, text: "", opts: [] }; items.push(cur); }
+              if (cur) { cur.opts.push(m[2]); return; }
+            }
+            if (/^[A-L][.)]?\s+\S/.test(b) && /^(feat|end|wordlist|info)$/.test(type)) { b.split(/\s{2,}(?=[A-L][.)]?\s+\S)/).forEach((sg) => { const mm = sg.match(/^([A-L])[.)]?\s+(.+)$/); if (mm) list.push(mm[2].trim()); }); return; }
+            if (type === "multi" && !cur) { cur = { n: g.a, text: b, opts: [] }; items.push(cur); return; }
+            if (type === "fill" || type === "wordlist") { boxLines.push(b); return; }
+            if (cur && !cur.opts.length) cur.text += " " + b;
+          });
+          const header = "Questions " + g.a + (g.b > g.a ? "–" + g.b : "") + ": " + all.filter((b) => b && !/^list of [a-z ]+$/i.test(b) && !/^[A-L][.)]?\s+\S/.test(b) && !(NUM.test(b) && inR(+b.match(NUM)[1]))).slice(0, 6).join(" ").replace(/\s+/g, " ").slice(0, 400);
+          const isMatch = ["head", "info", "end", "feat", "wordlist"].includes(type);
+          if (!sectionOpen || (isMatch && matchUsed)) openSec();
+          out.push("NHÓM: " + header);
+          const ans = (n) => (key[String(n)] || "").trim();
+          if (isMatch) {
+            matchUsed = true;
+            out.push("DANH SÁCH GHÉP:");
+            if (type === "info") { const mm = head.match(/has (\w+) (?:paragraphs|sections)[,.]?\s*A\s*[-–—]\s*([A-L])/i); const n = mm ? (NUMW[mm[1].toLowerCase()] || (mm[2].charCodeAt(0) - 64)) : 6; for (let i = 0; i < n; i++) out.push(String.fromCharCode(65 + i) + ". Paragraph " + String.fromCharCode(65 + i)); }
+            else list.forEach((x, i) => out.push((type === "head" ? ROMAN[i] : String.fromCharCode(65 + i)) + ". " + x));
+          }
+          if (type === "fill") {
+            // Khung ghi chú / bảng: mỗi chỗ trống (n) ........ thành một câu điền từ
+            const gaps = [];
+            boxLines.forEach((b) => { for (const m of b.matchAll(/\(?\b(\d{1,2})\)?\s*(?:[.…·_-]{3,}|_{2,})/g)) if (inR(+m[1])) gaps.push({ n: +m[1], ctx: b.replace(/\(?\b\d{1,2}\)?\s*(?:[.…·_-]{3,}|_{2,})/g, "________") }); });
+            items.forEach((it) => gaps.push({ n: it.n, ctx: it.text.replace(/(?:[.…·_-]{3,}|_{2,})/g, "________") }));
+            gaps.sort((a, b) => a.n - b.n).forEach((x) => { out.push("Question " + x.n + ". [FILL] " + x.ctx); const v = ans(x.n); if (v) out.push("Đáp án: " + v); });
+            if (!gaps.length) note.push("Questions " + g.a + "–" + g.b + ": chưa nhận diện được chỗ trống, hãy kiểm tra lại.");
+          } else if (type === "wordlist") {
+            for (let n = g.a; n <= g.b; n++) { out.push("Question " + n + ". [FILL] (" + n + ") ________"); const v = ans(n); if (v) out.push("Đáp án: " + v); }
+          } else if (type === "multi") {
+            const it = items[0] || { text: "", opts: [] };
+            out.push("Question " + g.a + ". [MULTI] " + it.text);
+            it.opts.forEach((o, i) => out.push(String.fromCharCode(65 + i) + ". " + o));
+            const pr = key["pair" + g.a]; out.push("Đáp án: " + (pr || [ans(g.a), ans(g.a + 1), ans(g.a + 2)].filter(Boolean).join(",")));
+            if (g.b > g.a) note.push("Câu " + g.a + "–" + g.b + " (chọn nhiều đáp án) được gộp thành 1 câu, số câu sẽ ít hơn đề gốc.");
+          } else {
+            items.forEach((it) => {
+              if (type === "tfng" || type === "ynng") {
+                out.push("Question " + it.n + ". [" + (type === "tfng" ? "TFNG" : "YNNG") + "] " + it.text);
+                const v = ans(it.n); if (v) out.push("Đáp án: " + v);
+              } else if (type === "mcq") {
+                out.push("Question " + it.n + ". " + it.text);
+                it.opts.forEach((o, i) => out.push(String.fromCharCode(65 + i) + ". " + o));
+                const v = ans(it.n); if (v) out.push("Đáp án: " + v);
+              } else {
+                out.push("Question " + it.n + ". [MATCH] " + it.text);
+                const v = ans(it.n); if (v) out.push("Đáp án: " + v);
+              }
+            });
+            if (items.length !== g.b - g.a + 1 && type !== "multi") note.push("Questions " + g.a + "–" + g.b + ": nhận được " + items.length + " câu, cần " + (g.b - g.a + 1) + ".");
+          }
+        });
+      });
+      return { text: out.join("\n"), notes: note };
+    }
+
+    // ===== Đọc PDF (có chữ hoặc scan) và ảnh chụp đề → văn bản =====
+    let __pdfLib = null;
+    async function mcLoadPdfLib() {
+      if (!__pdfLib) { __pdfLib = await import("./vendor/pdfjs/pdf.min.mjs"); __pdfLib.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", location.href).href; }
+      return __pdfLib;
+    }
+    function mcLoadScript(src) {
+      return new Promise((ok, no) => { if (window.Tesseract) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Không tải được bộ nhận dạng chữ. Hãy kiểm tra mạng rồi thử lại.")); document.head.appendChild(s); });
+    }
+    function mcItemsToLines(items) {
+      const rows = [];
+      for (const it of items) {
+        if (!it.str || !it.str.trim()) continue;
+        const x = it.transform[4], y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 10;
+        let r = rows.find((r) => Math.abs(r.y - y) < Math.max(2, h * 0.45));
+        if (!r) rows.push((r = { y, h, parts: [] }));
+        r.parts.push({ x, w: it.width, s: it.str });
+      }
+      rows.sort((a, b) => b.y - a.y);
+      const lines = rows.map((r) => {
+        r.parts.sort((a, b) => a.x - b.x);
+        let out = "", end = null;
+        for (const p of r.parts) {
+          if (end != null) { const gap = p.x - end; out += gap > r.h * 1.6 ? "   " : gap > r.h * 0.15 && !/\s$/.test(out) && !/^\s/.test(p.s) ? " " : ""; }
+          out += p.s; end = p.x + p.w;
+        }
+        return { s: out.replace(/\s+$/, ""), x0: r.parts[0].x, end };
+      }).filter((l) => l.s.trim() && !/^\s*(trang\s*)?\d+(\s*\/\s*\d+)?\s*$/i.test(l.s));
+      // nối các dòng bị xuống dòng tự động (dòng trước chạm lề phải, dòng sau không phải câu mới / phương án)
+      const right = Math.max(...lines.map((l) => l.end), 0), left = Math.min(...lines.map((l) => l.x0), 1e9);
+      const NEW = /^(?:(?:question|câu)\s*\d|questions?\s+\d|\d{1,2}[.)]?\s|[A-J]\s*[.)]?\s|[a-e]\s*[.)]\s|[●•▪◦✪\-–*]|(?:lời giải|đáp án|giải thích|answer)\b|\(\d+\)|\[|#)/i;
+      const out = [];
+      for (const l of lines) {
+        const prev = out[out.length - 1];
+        if (prev && prev.end > left + (right - left) * 0.88 && !NEW.test(l.s.trim())) { prev.s += (/-$/.test(prev.s) ? "" : " ") + l.s.trim(); prev.end = l.end; }
+        else out.push({ ...l });
+      }
+      return out.map((l) => l.s);
+    }
+    function mcCleanOcr(text) {
+      return text.split("\n").map((l) => l
+        .replace(/^(\s*)(Question|Câu|Cau)\s*(\d+)\s*[,:;.]?\s*/i, (m, a, w, n) => a + (/^c/i.test(w) ? "Câu" : "Question") + " " + n + ". ")
+        .replace(/(^|\s)([A-D])\s*[,:;]\s+(?=\S)/g, (m, a, b, o, str) => /^\s*[A-D]\s*[.,:;)]/.test(str) ? a + b + ". " : m)
+        .replace(/[_—–-]{4,}/g, "_______")
+        .replace(/\s{2,}/g, "   ")
+        .trimEnd()).join("\n");
+    }
+    async function mcOcr(sources, onProgress) {
+      await mcLoadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+      const total = sources.length; let done = 0;
+      const worker = await window.Tesseract.createWorker("eng", 1, { logger: (m) => { if (m.status === "recognizing text") onProgress && onProgress("Đang nhận dạng chữ trang " + (done + 1) + "/" + total + ": " + Math.round(m.progress * 100) + "%"); else onProgress && onProgress("Đang chuẩn bị bộ nhận dạng chữ…"); } });
+      try {
+        await worker.setParameters({ preserve_interword_spaces: "1" });
+        const out = [];
+        for (const src of sources) { const { data } = await worker.recognize(src); out.push(data.text); done++; }
+        return out.join("\n");
+      } finally { await worker.terminate(); }
+    }
+    async function mcPdfToText(file, onProgress) {
+      const lib = await mcLoadPdfLib();
+      const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        onProgress && onProgress("Đang đọc trang " + i + "/" + pdf.numPages + "…");
+        const page = await pdf.getPage(i), tc = await page.getTextContent();
+        pages.push(mcItemsToLines(tc.items));
+      }
+      const text = pages.map((p) => p.join("\n")).join("\n");
+      if (text.replace(/\s/g, "").length > 40 * pdf.numPages) return { text, scanned: false };
+      const imgs = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        onProgress && onProgress("Trang " + i + "/" + pdf.numPages + " là ảnh scan, đang chuẩn bị nhận dạng…");
+        const page = await pdf.getPage(i), vp = page.getViewport({ scale: 2 });
+        const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; imgs.push(c);
+      }
+      return { text: mcCleanOcr(await mcOcr(imgs, onProgress)), scanned: true };
+    }
+    // Đọc 1 file đề (PDF / ảnh) hoặc nhiều ảnh → { text, note }
+    async function mcFilesToText(files, onProgress) {
+      const ext = (n) => ((n.match(/\.(\w+)$/) || [])[1] || "").toLowerCase();
+      if (files.length === 1 && ext(files[0].name) === "pdf") {
+        const r = await mcPdfToText(files[0], onProgress);
+        return { text: r.text, note: r.scanned ? "PDF dạng ảnh scan: chữ được nhận dạng tự động, có thể sai vài chỗ." : "PDF không giữ được gạch chân và bôi vàng nên hãy chọn lại đáp án đúng ở bước kiểm tra nếu đề chưa có bảng đáp án." };
+      }
+      const imgs = files.filter((f) => /^image\//.test(f.type) || /^(png|jpe?g|webp|bmp|gif)$/.test(ext(f.name)));
+      if (!imgs.length) throw new Error("Chỉ đọc được file Word (.docx), PDF, ảnh (JPG, PNG) hoặc .txt.");
+      return { text: mcCleanOcr(await mcOcr(imgs, onProgress)), note: "Chữ trong ảnh được nhận dạng tự động, có thể sai vài chỗ. Ảnh chụp thẳng, rõ nét sẽ cho kết quả tốt hơn." };
+    }
+
     function parsePlainTextFallback(rawText) {
+      if (ieIsIELTS(rawText)) { const cv = ieltsToTaggedText(rawText); if (cv.text) { rawText = cv.text; window.__lastIeltsNotes = cv.notes; } }
       const lines = rawText.split(/\r?\n/).map(l => `<p>${l.trim()}</p>`).join("");
       return parseImportedExamFromHtml(lines);
     }
@@ -14750,6 +14976,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (window.__bldMode) window.__bldMode("build");
         try { window.__bldLeaveStart && window.__bldLeaveStart(); } catch (_) {}
         try { showImportSummary(parsed, srcName); } catch (_) {}
+        try { if (window.__lastIeltsNotes && window.__lastIeltsNotes.length) setTimeout(() => showToast("Lưu ý đề IELTS: " + window.__lastIeltsNotes.slice(0, 3).join(" ")), 4500); } catch (_) {}
         if (labelEl) {
           labelEl.textContent = `✓ Đã nhập: ${srcName} (${parsed.totalQuestions} câu • ${parsed.sections.length} phần)`;
         }
@@ -14768,7 +14995,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       try {
         let parsed = null;
-        if (file.name.toLowerCase().endsWith(".docx")) {
+        window.__lastIeltsNotes = null;
+        const allFiles = Array.from(e.target.files || []);
+        const lname = file.name.toLowerCase();
+        if (/\.pdf$/.test(lname) || /\.(png|jpe?g|webp|bmp|gif)$/.test(lname) || /^image\//.test(file.type || "")) {
+          const r = await mcFilesToText(/\.pdf$/.test(lname) ? [file] : allFiles, (m) => { if (labelEl) labelEl.textContent = m; });
+          parsed = parsePlainTextFallback(r.text);
+          if (parsed && parsed.totalQuestions) setTimeout(() => showToast(r.note), 2500);
+        } else if (file.name.toLowerCase().endsWith(".docx")) {
           if (typeof window.mammoth === "undefined") {
             showToast("Trình đọc file .docx đang tải, vui lòng thử lại sau giây lát.");
             return;
@@ -14792,6 +15026,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             }
           );
           parsed = parseImportedExamFromHtml(result.value || "");
+          if (!parsed || !parsed.totalQuestions) {
+            const rawTxt = await window.mammoth.extractRawText({ arrayBuffer });
+            if (ieIsIELTS(rawTxt.value || "")) parsed = parsePlainTextFallback(rawTxt.value);
+          } else {
+            const rawTxt = await window.mammoth.extractRawText({ arrayBuffer });
+            if (ieIsIELTS(rawTxt.value || "")) { const p2 = parsePlainTextFallback(rawTxt.value); if (p2 && p2.totalQuestions >= parsed.totalQuestions) parsed = p2; }
+          }
         } else {
           const text = await file.text();
           parsed = parsePlainTextFallback(text);
@@ -14807,7 +15048,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       } catch (err) {
         console.error("Lỗi đọc file Word:", err);
         showToast("Không thể đọc tệp này. Vui lòng đảm bảo tệp có định dạng .docx hợp lệ.");
-        if (labelEl) labelEl.textContent = "Chọn tệp Word (.docx / .txt) từ máy tính để nhập đề...";
+        if (labelEl) labelEl.textContent = "Chọn tệp Word, PDF hoặc ảnh đề thi từ máy tính để nhập đề...";
       } finally {
         e.target.value = "";
       }
