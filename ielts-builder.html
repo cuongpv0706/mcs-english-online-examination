@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Soạn đề IELTS</title>
+<link rel="stylesheet" href="vendor/ielts/style.css">
+<link rel="stylesheet" href="vendor/ielts/icons.css">
+<style>html,body{margin:0;background:#fff}header,footer,.site-header,.site-footer{display:none!important}#wrap{padding:6px 4px 40px}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#12357F;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:999}</style>
+</head>
+<body>
+<div id="wrap"><div id="builder"></div></div>
+<div id="toast" class="toast" style="display:none"></div>
+<script type="module">
+import { mount, fromParts, toParts, validate, GROUPS } from './vendor/ielts/builder.js';
+// Chỉ giữ nhóm dạng IELTS (bỏ "Tiếng Anh phổ thông", "Nghe phổ thông")
+for (let i = GROUPS.length - 1; i >= 0; i--) if (!/^i[rlw]$/.test(GROUPS[i][0])) GROUPS.splice(i, 1);
+const post = (m) => parent.postMessage(m, location.origin);
+let B = null, t = null;
+window.__toast = (m) => { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(t); t = setTimeout(() => { e.style.display = 'none'; }, 3500); };
+const snapshot = () => { const st = B.get(); const parts = toParts(st); let v = null; try { v = validate(st); } catch (e) {} return { t: 'change', parts, errs: v ? v.errs.map(x => x.msg) : [], total: v ? v.total : 0, missing: v ? v.missing : 0 }; };
+let timer = null;
+const changed = () => { clearTimeout(timer); timer = setTimeout(() => post(snapshot()), 250); };
+B = mount(document.getElementById('builder'), [], { onChange: changed });
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data) return;
+  const d = e.data;
+  if (d.t === 'init') { B.set(fromParts(Array.isArray(d.parts) ? d.parts : [])); post(snapshot()); }
+  else if (d.t === 'get') { post({ ...snapshot(), t: 'parts' }); }
+  else if (d.t === 'focus' && typeof d.pi === 'number') { B.focusPart(d.pi); }
+});
+const resize = () => post({ t: 'height', h: document.documentElement.scrollHeight });
+new ResizeObserver(resize).observe(document.body);
+post({ t: 'ready' });
+</script>
+</body>
+</html>

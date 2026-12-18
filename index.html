@@ -13,13 +13,13 @@
       else { try { window.top.location = window.self.location.href; } catch (e) {} }
     })();
   </script>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebaseapp.com https://api.mymemory.translated.net https://api.dictionaryapi.dev; frame-src https://*.firebaseapp.com https://accounts.google.com https://drive.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebaseapp.com https://api.mymemory.translated.net https://api.dictionaryapi.dev; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://drive.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script>
     // Làm sạch HTML trước khi gắn vào trang: bỏ script, thuộc tính on*, liên kết javascript:, iframe lạ...
     // Chỉ giữ lại các hàm xử lý bấm nút do chính ứng dụng định nghĩa.
     (function () {
-      var SAFE_FN = ["applyRichFormat","changeBuilderQuestionKind","confirmDeleteFolder","copyAccountCredential","copyExamLink","deleteCustomExam","deleteRosterClass","editCustomExam","handleOrderingCardClick","handleQuestionCardClick","jumpToQuestion","moveBuilderQuestion","moveExamToFolder","openEditAccountModal","openManageFolder","openPracticeModeModal","openRegConvert","openStudentDetailModal","openStudentProfile","openTeacherDashboard","openUserLoginModal","optionCardClick","practiceCheck","practiceReveal","previewExamAsTeacher","removeBuilderQuestion","removeNoteById","removeRegistration","renderTeacherManagedExams","revealAllTeachAnswers","revealTeachAnswer","saveRegField","saveRenameFolder","seekExamAudio","selectOption","selectTeachingOption","setExamAudioSpeed","setFillAnswer","setManageView","setRegStatus","showExamRecipients","showHomeScreen","showToast","switchBuilderEditSection","switchSection","teachExamAsTeacher","teachFillCheck","toggleAcctClass","toggleAcctPw","toggleExamAudio","toggleFlag","window.adminDirectLogin","window.cleanOrphanStudents","window.deleteSubmissionRecord","window.retrySubmitNow","event.preventDefault","event.stopPropagation","if","window.print","navigator.clipboard.writeText","document.getElementById"];
+      var SAFE_FN = ["setEssayAnswer","applyRichFormat","changeBuilderQuestionKind","confirmDeleteFolder","copyAccountCredential","copyExamLink","deleteCustomExam","deleteRosterClass","editCustomExam","handleOrderingCardClick","handleQuestionCardClick","jumpToQuestion","moveBuilderQuestion","moveExamToFolder","openEditAccountModal","openManageFolder","openPracticeModeModal","openRegConvert","openStudentDetailModal","openStudentProfile","openTeacherDashboard","openUserLoginModal","optionCardClick","practiceCheck","practiceReveal","previewExamAsTeacher","removeBuilderQuestion","removeNoteById","removeRegistration","renderTeacherManagedExams","revealAllTeachAnswers","revealTeachAnswer","saveRegField","saveRenameFolder","seekExamAudio","selectOption","selectTeachingOption","setExamAudioSpeed","setFillAnswer","setManageView","setRegStatus","showExamRecipients","showHomeScreen","showToast","switchBuilderEditSection","switchSection","teachExamAsTeacher","teachFillCheck","toggleAcctClass","toggleAcctPw","toggleExamAudio","toggleFlag","window.adminDirectLogin","window.cleanOrphanStudents","window.deleteSubmissionRecord","window.retrySubmitNow","event.preventDefault","event.stopPropagation","if","window.print","navigator.clipboard.writeText","document.getElementById"];
       var SAFE = {}; SAFE_FN.forEach(function (n) { SAFE[n] = 1; });
       var EV = { onclick: 1, onchange: 1, oninput: 1, onkeyup: 1, onkeydown: 1, onmousedown: 1 };
       var RENAME = /^renamingFolderId = S; pendingDeleteFolderId = null; renderTeacherManagedExams\(\); setTimeout\(\(\) => document\.getElementById\(S\)\?\.focus\(\), \d+\);$/;
@@ -2278,6 +2278,7 @@
             </div>
 
             <style>
+              .ie-box{margin-top:16px;padding:14px 16px;border:1.5px solid #94A3B8;border-radius:12px;background:#fff;line-height:1.8}.ie-box table{border-collapse:collapse;width:100%}.ie-box td,.ie-box th{border:1px solid #CBD5E1;padding:6px 8px;vertical-align:top}.ie-box img,.reading-font img{max-width:100%;height:auto}.ie-essay{width:100%;min-height:320px;padding:12px 14px;border:2px solid #CBD5E1;border-radius:12px;font-size:16px;line-height:1.6;outline:none}.ie-essay:focus{border-color:#0089CF}
               .bld-bar{position:sticky;bottom:0;z-index:20;margin:8px -20px -20px;padding:12px 20px;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);border-top:1px solid #E2E8F0;border-radius:0 0 24px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-shadow:0 -6px 16px rgba(15,23,42,.05)}
               .bld-bar .st{margin-right:auto;font-size:13px;font-weight:700;color:#64748B}
               .bld-bar .st.ok{color:#047857}.bld-bar .st.bad{color:#D12F3A}
@@ -5386,7 +5387,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
     }
     function getOptionLetters(q) {
-      if (qType(q) === "mcq") return ["A", "B", "C", "D"];
+      if (qType(q) === "mcq") { const ls = ["A", "B", "C", "D"].filter(l => String((q.options || {})[l] || "").trim() !== ""); return ls.length >= 2 ? ls : ["A", "B", "C", "D"]; }
       return Object.keys(q.options || {}).filter(k => String(q.options[k] || "").trim() !== "");
     }
     function getMatchOptionsFor(q) {
@@ -8667,7 +8668,157 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       return n;
     }
 
+    // ===== SOẠN ĐỀ IELTS (giao diện soạn của web Tiếng Anh Thầy Cường, nhúng bằng khung riêng) =====
+    window.__ieltsMode = false; window.__ieltsParts = null;
+    const IE_ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv"];
+    function ieText(h) { const d = document.createElement("div"); d.innerHTML = String(h || "").replace(/<br\s*\/?>/gi, " "); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
+    function ieSafe(h) {
+      const d = document.createElement("div"); d.innerHTML = h || "";
+      d.querySelectorAll("script,style,iframe,object,embed,link,meta,form").forEach(n => n.remove());
+      d.querySelectorAll("*").forEach(n => Array.from(n.attributes).forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
+      return d.innerHTML;
+    }
+    function iePassage(html) {
+      const d = document.createElement("div"); d.innerHTML = ieSafe(html); let title = ""; const paras = [];
+      Array.from(d.childNodes).forEach(n => {
+        if (n.nodeType === 3) { const t = n.textContent.trim(); if (t) paras.push(t); return; }
+        if (n.nodeType !== 1) return;
+        if (/^H[1-4]$/.test(n.tagName) && !title && !paras.length) { title = n.textContent.trim(); return; }
+        const h = n.outerHTML.trim(); if (ieText(h) || /<img/i.test(h)) paras.push(n.tagName === "P" ? n.innerHTML : h);
+      });
+      return { title, paras };
+    }
+    // Đổi các "phần" (parts) của bộ soạn IELTS sang các "phần" (sections) mà phòng thi của web MCS đọc được
+    function ieltsPartsToSections(parts) {
+      const secs = []; let base = null, cur = null, oldN = 0, newN = 0;
+      const mapNum = {};
+      parts.forEach(p => {
+        const k = /ie-multi|il-multi/.test(p.type) ? (p.qs.filter(q => q[4] && q[4].multi).length || 1) : 1;
+        const cnt = p.qs.length;
+        const start = oldN + 1;
+        if (/ie-multi|il-multi/.test(p.type)) {
+          const per = (p.qs.find(q => q[4] && q[4].multi) || [0, 0, 0, 0, { multi: 2 }])[4].multi || 2;
+          const items = Math.ceil(cnt / per);
+          for (let i = 0; i < items; i++) { mapNum[start + i * per] = ++newN; for (let j = 1; j < per; j++) mapNum[start + i * per + j] = newN; }
+          oldN += cnt;
+        } else {
+          for (let i = 0; i < cnt; i++) mapNum[start + i] = ++newN;
+          oldN += cnt;
+        }
+      });
+      const remapGaps = (h) => String(h || "").replace(/<b class="gap">\((\d+)\)<\/b>|\((\d+)\)(\s*_{3,})/g, (m, a, b, u) => { const n = a || b; return "(" + (mapNum[+n] || n) + ")" + (u || ""); });
+      oldN = 0;
+      parts.forEach((p, pi) => {
+        const isWrite = p.qs.some(q => q[4] && q[4].essay);
+        const lbCount = (p.list && p.list.length) ? p.list.length : (+p.nlist || 0);
+        const labels = Array.from({ length: lbCount }, (_, i) => p.type === "ie-head" ? (IE_ROMAN[i] || String(i + 1)) : String.fromCharCode(65 + i));
+        const instr = ieText(String(p.instr || "").replace(/\n/g, " <br> "));
+        const hasMatch = p.qs.some(q => q[4] && q[4].sel);
+        const listish = /ie-head|ie-feat|ie-end|ie-info|il-match|il-map|ie-sumlist|il-boxlist/.test(p.type);
+        const isBoxMatch = /ie-sumlist|il-boxlist/.test(p.type);
+        let box = p.box || "";
+        if (box) { const d = document.createElement("div"); d.innerHTML = box; const ml = d.querySelector(".mlist"); if (ml) ml.remove(); box = d.innerHTML; }
+        if (!p.same || !base) {
+          const r = iePassage(p.passage);
+          base = { title: r.title, paras: r.paras, audio: p.audio || "" };
+          cur = null;
+        }
+        const needNew = !cur || (box && String(box).trim()) || isWrite || (hasMatch && cur.matchOptions && Object.keys(cur.matchOptions).length) || !!(p.audio && p.audio !== base.audio);
+        if (needNew) {
+          cur = { id: "sec_ie_" + (secs.length + 1), shortLabel: "", title: "", topicName: p.topic || "IELTS", instruction: instr || "Read the passage and answer the questions.", passageTitle: base.title, passageSource: "", passageType: "reading", passageParagraphs: base.paras.slice(), questions: [], ie: true };
+          if (base.audio) cur.audioUrl = base.audio;
+          if (box && String(box).trim() && !/il-map/.test(p.type)) cur.boxHtml = ieSafe(remapGaps(box));
+          if (/il-map/.test(p.type) && box) cur.passageParagraphs.push(ieSafe(box));
+          secs.push(cur);
+        }
+        if (listish && labels.length) {
+          cur.matchOptions = cur.matchOptions || {};
+          labels.forEach((lb, i) => { const t = p.type === "ie-info" ? "Paragraph " + lb : (p.type === "il-map" ? "Vị trí " + lb : ieText((p.list || [])[i])); if (/ie-info|il-map/.test(p.type) || t) cur.matchOptions[lb] = t || lb; });
+        }
+        let header = instr;
+        p.qs.forEach((q, qi) => {
+          const ex = q[4] || {}, A = "ABCDEFGHIJ";
+          let prompt0 = remapGaps(String(q[0] || ""));
+          { const gm = prompt0.match(/^\((\d+)\)$/); if (gm) prompt0 = "(" + (mapNum[+gm[1]] || gm[1]) + ")"; }
+          const base0 = { num: 0, prompt: prompt0, rule: "", explanation: ieText(q[3]) ? String(q[3]) : "" };
+          let out = null;
+          if (ex.essay) {
+            const lead = ieSafe(q[0]);
+            cur.passageParagraphs.push(...iePassage(lead).paras);
+            cur.minWords = +ex.min || 0;
+            out = { ...base0, prompt: "", qtype: "essay", options: {}, correct: "", minWords: +ex.min || 0 };
+          } else if (ex.multi) {
+            if (ex.pair) return;
+            const opts = {}; (q[1] || []).forEach((o, i) => { if (ieText(o)) opts[A[i]] = String(o); });
+            const corr = (Array.isArray(q[2]) ? q[2] : []).map(i => A[i]).join(",");
+            out = { ...base0, qtype: "multi", options: opts, correct: corr };
+          } else if (ex.sel) {
+            out = { ...base0, qtype: "match", options: {}, correct: q[2] != null ? (labels[q[2]] || "") : "" };
+            if (isBoxMatch) out.prompt = "Chỗ trống " + prompt0;
+          } else if (ex.w) {
+            const acc = (Array.isArray(q[2]) ? q[2] : []).filter(Boolean);
+            out = { ...base0, qtype: "fill", options: {}, accepted: acc, correct: acc[0] || "" };
+            if (/^\(\d+\)$/.test(prompt0)) out.prompt = "Chỗ trống " + prompt0;
+          } else if (/ie-tfng|ie-ynng/.test(p.type)) {
+            const isT = p.type === "ie-tfng";
+            out = { ...base0, qtype: isT ? "tfng" : "ynng", options: isT ? { A: "True", B: "False", C: "Not Given" } : { A: "Yes", B: "No", C: "Not Given" }, correct: q[2] != null ? A[q[2]] : "" };
+          } else {
+            const opts = {}; (q[1] || []).forEach((o, i) => { if (ieText(o)) opts[A[i]] = String(o); });
+            out = { ...base0, qtype: "mcq", options: opts, correct: q[2] != null ? A[q[2]] : "" };
+          }
+          if (qi === 0 && header && cur.questions.length > 0) out.header = header;
+          cur.questions.push(out);
+        });
+      });
+      return secs.filter(s => s.questions.length);
+    }
+    let ieFrame = null, ieReady = false, ieLast = { errs: [], total: 0 };
+    function ieStatus() {
+      const el = document.getElementById("ieltsStatus"); if (!el) return;
+      const errs = ieLast.errs || [];
+      el.textContent = errs.length ? (errs.length + " chỗ cần xem lại: " + errs.slice(0, 2).join(" • ")) : (ieLast.total ? "Đã soạn " + ieLast.total + " câu." : "Chưa có câu nào. Chọn dạng bài để bắt đầu.");
+      el.style.color = errs.length ? "#B45309" : "#047857";
+    }
+    function ieLoadFrame() {
+      const box = document.getElementById("ieltsFrameBox"); if (!box) return;
+      if (!ieFrame) {
+        ieFrame = document.createElement("iframe"); ieFrame.id = "ieltsFrame"; ieFrame.src = "ielts-builder.html"; ieFrame.title = "Soạn đề IELTS";
+        ieFrame.style.cssText = "width:100%;min-height:760px;border:1px solid #CBD5E1;border-radius:16px;background:#fff"; ieFrame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+        box.appendChild(ieFrame); ieReady = false;
+      } else if (ieReady) ieFrame.contentWindow.postMessage({ t: "init", parts: window.__ieltsParts || [] }, location.origin);
+    }
+    window.addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !e.data || !ieFrame || e.source !== ieFrame.contentWindow) return;
+      const d = e.data;
+      if (d.t === "ready") { ieReady = true; ieFrame.contentWindow.postMessage({ t: "init", parts: window.__ieltsParts || [] }, location.origin); }
+      else if (d.t === "change" || d.t === "parts") { window.__ieltsParts = d.parts; ieLast = d; ieStatus(); const tc = document.getElementById("builderTotalCount"); if (tc) tc.textContent = String(d.total || 0); }
+      else if (d.t === "height" && d.h) ieFrame.style.height = Math.max(760, Math.min(6000, d.h + 24)) + "px";
+    });
+    function setIeltsMode(on, parts) {
+      window.__ieltsMode = !!on;
+      const form = document.getElementById("createNewExamForm"); if (!form) return;
+      const info = document.getElementById("builderInfoDetails"), bar = form.querySelector(".bld-bar"), sw = document.getElementById("ieltsSwitch"), wrap = document.getElementById("ieltsWrap");
+      Array.from(form.children).forEach(ch => { if (ch === info || ch === bar || ch === sw || ch === wrap) return; ch.style.display = on ? "none" : ""; });
+      if (wrap) wrap.style.display = on ? "" : "none";
+      document.getElementById("ieltsSwitchNormal")?.classList.toggle("on", !on);
+      document.getElementById("ieltsSwitchIelts")?.classList.toggle("on", !!on);
+      if (on) { if (parts) window.__ieltsParts = parts; ieLoadFrame(); ieStatus(); }
+    }
+    window.setIeltsMode = setIeltsMode;
+    (function initIeltsSwitch() {
+      const info = document.getElementById("builderInfoDetails"); if (!info || document.getElementById("ieltsSwitch")) return;
+      const sw = document.createElement("div"); sw.id = "ieltsSwitch";
+      sw.innerHTML = `<style>#ieltsSwitch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:16px;background:#F8FAFC}#ieltsSwitch b{font-size:12px;color:#334155;text-transform:uppercase;letter-spacing:.04em}#ieltsSwitch button{min-height:38px;padding:0 16px;border-radius:12px;border:1.5px solid #CBD5E1;background:#fff;color:#0B3C66;font-weight:800;font-size:13px;cursor:pointer}#ieltsSwitch button.on{background:#0B3C66;border-color:#0B3C66;color:#fff}#ieltsStatus{font-size:12.5px;font-weight:700;margin-left:auto}</style><b>Kiểu soạn đề</b><button type="button" id="ieltsSwitchNormal" class="on">Đề thường (THCS, THPT)</button><button type="button" id="ieltsSwitchIelts">Đề IELTS (Reading, Writing, Listening)</button><span id="ieltsStatus"></span>`;
+      info.insertAdjacentElement("afterend", sw);
+      const wrap = document.createElement("div"); wrap.id = "ieltsWrap"; wrap.style.display = "none";
+      wrap.innerHTML = `<p style="font-size:12.5px;color:#475569;margin:0 0 8px">Chọn dạng bài (Reading R1–R12, Writing W1–W2, Listening L1–L6), nhập nội dung rồi bấm Kiểm tra lỗi / Xuất bản ở phía dưới. Câu chọn nhiều đáp án được tính là 1 câu.</p><div id="ieltsFrameBox"></div>`;
+      sw.insertAdjacentElement("afterend", wrap);
+      document.getElementById("ieltsSwitchNormal").addEventListener("click", () => setIeltsMode(false));
+      document.getElementById("ieltsSwitchIelts").addEventListener("click", () => setIeltsMode(true));
+    })();
+
     function syncBuilderInputsToState() {
+      if (window.__ieltsMode) return;
       const container = document.getElementById("builderQuestionsList");
       if (!container) return;
       container.querySelectorAll("[data-bq-idx]").forEach(card => {
@@ -10873,6 +11024,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               }).join("")}
             </div>
             ${sec.passageSource ? `<p class="text-right italic text-slate-500 text-[0.88em] mt-4">${sec.passageSource}</p>` : ""}
+            ${sec.boxHtml ? `<div class="ie-box text-slate-800">${formatPassageParagraph(sec.boxHtml, sec)}</div>` : ""}
             ${sec.matchOptions && Object.keys(sec.matchOptions).length ? `
               <div class="mt-5 p-4 rounded-xl bg-indigo-50 border border-indigo-200">
                 <p class="font-extrabold text-indigo-800 text-[0.85em] mb-2 uppercase tracking-wide">Danh sách lựa chọn (List)</p>
@@ -10913,6 +11065,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             if (!userAns) {
               cardBorder = "border-amber-300";
               statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 whitespace-nowrap">Bỏ trống</span>`;
+            } else if (qType(q) === "essay") {
+              cardBorder = "border-slate-300";
+              statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap">Đã nộp bài viết</span>`;
             } else if (isAnswerCorrect(q, userAns)) {
               cardBorder = "border-emerald-300";
               statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">✓ Đúng</span>`;
@@ -10957,6 +11112,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                   const teachRevealed = state.isTeachingMode && !!state.teachRevealed[q.num];
                   const pShow = practiceShown(q);
                   const isLocked = (state.isReviewMode && (!state.isTeachingMode || teachRevealed)) || pShow;
+                  if (qType(q) === "essay") return renderEssayArea(q, userAns, isLocked);
                   if (qType(q) === "fill") return renderFillArea(q, userAns, isLocked, teachRevealed);
                   if (qType(q) === "match") return renderMatchArea(q, userAns, isLocked, teachRevealed);
                   const isMulti = qType(q) === "multi";
@@ -11027,7 +11183,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
                   ${q.rule ? `<p class="text-slate-700 font-semibold">${q.rule}</p>` : ""}
                   ${q.explanation ? `<p class="text-slate-600 leading-relaxed">${q.explanation}</p>` : ""}
                 </div>
-              ` : (state.examMode === "practice" && !state.isReviewMode && !state.isSubmitted && !state.isTeachingMode) ? `
+              ` : (state.examMode === "practice" && qType(q) !== "essay" && !state.isReviewMode && !state.isSubmitted && !state.isTeachingMode) ? `
                 <div class="mt-4 flex flex-wrap items-center gap-2">
                   <button type="button" onclick="event.stopPropagation(); practiceReveal(${q.num})" class="px-3.5 py-2 rounded-xl bg-white border-2 border-[#0B3C66] text-[#0B3C66] hover:bg-[#0B3C66] hover:text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">Xem lời giải</button>
                   <span class="text-[11px] text-slate-400 italic">Xem xong câu này sẽ được khóa. Kết quả cả đề hiện khi nộp bài.</span>
@@ -11070,6 +11226,27 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           ${checkBtn}
         </div>`;
     }
+
+    function essayWords(t) { return (String(t || "").trim().match(/\S+/g) || []).length; }
+    function renderEssayArea(q, userAns, isLocked) {
+      const dis = (state.isReviewMode || isLocked || state.isSubmitted) ? "disabled" : "";
+      const min = q.minWords || 0, n = essayWords(userAns);
+      return `<div>
+        <textarea id="essay-${q.num}" class="ie-essay" ${dis} spellcheck="false" placeholder="Viết bài của em ở đây..." oninput="setEssayAnswer(${q.num}, this.value)" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onpaste="${state.examMode === "timed" ? "return false" : ""}">${escHtml(userAns || "")}</textarea>
+        <p id="essay-wc-${q.num}" class="text-xs font-bold mt-1.5" style="color:${n >= min ? "#047857" : "#B91C1C"}">${n} từ${min ? " / tối thiểu " + min + " từ" : ""}</p>
+        ${state.isReviewMode ? `<p class="text-xs text-slate-500 mt-1">Bài viết do giáo viên chấm, không tính vào điểm tự động.</p>` : ""}
+      </div>`;
+    }
+    function setEssayAnswer(qNum, value) {
+      if (state.isSubmitted || state.isReviewMode) return;
+      if (String(value).trim() === "") delete state.answers[qNum]; else state.answers[qNum] = value;
+      state.activeQuestionNum = qNum;
+      const q = ALL_QUESTIONS.find(x => x.num === qNum), min = (q && q.minWords) || 0, n = essayWords(value);
+      const wc = document.getElementById("essay-wc-" + qNum);
+      if (wc) { wc.textContent = n + " từ" + (min ? " / tối thiểu " + min + " từ" : ""); wc.style.color = n >= min ? "#047857" : "#B91C1C"; }
+      renderBottomTracker(); renderSectionTabs(); updateProgressIndicators();
+    }
+    window.setEssayAnswer = setEssayAnswer;
 
     function renderMatchArea(q, userAns, isLocked, teachRevealed) {
       const mo = getMatchOptionsFor(q);
@@ -12933,12 +13110,13 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       state.endTimeFormatted = formatDateTime(new Date());
       clearInterval(state.timerInterval);
 
-      const totalQ = ALL_QUESTIONS.length || 1;
+      const GRADED_QS = ALL_QUESTIONS.filter(q => qType(q) !== "essay");
+      const totalQ = GRADED_QS.length || 1;
       let correct = 0;
       let wrong = 0;
       let skipped = 0;
 
-      ALL_QUESTIONS.forEach(q => {
+      GRADED_QS.forEach(q => {
         const ans = state.answers[q.num];
         if (!ans) skipped++;
         else if (isAnswerCorrect(q, ans)) correct++;
@@ -12969,8 +13147,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       // Phân tích theo chuyên đề
       document.getElementById("topicBreakdownList").innerHTML = EXAM_SECTIONS.map(sec => {
-        const secTotal = sec.questions.length;
-        const secRight = sec.questions.filter(q => isAnswerCorrect(q, state.answers[q.num])).length;
+        const secTotal = sec.questions.filter(q => qType(q) !== "essay").length;
+        if (!secTotal) return "";
+        const secRight = sec.questions.filter(q => qType(q) !== "essay" && isAnswerCorrect(q, state.answers[q.num])).length;
         const pct = Math.round((secRight / secTotal) * 100);
         const barColor = pct >= 80 ? "bg-emerald-500" : (pct >= 50 ? "bg-[#0089CF]" : "bg-[#F0424C]");
         return `
@@ -13323,6 +13502,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function resetExamBuilderForm() {
       ensureBuilderStaticControls();
+      try { window.__ieltsParts = null; setIeltsMode(false); if (ieFrame && ieReady) ieFrame.contentWindow.postMessage({ t: "init", parts: [] }, location.origin); } catch (e) {}
       document.getElementById("createNewExamForm").reset();
       populateBuilderTargetClassOptions("");
       const purposeEl = document.getElementById("newExamPurpose");
@@ -13754,7 +13934,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         #teacherTabCreateExam.bst-on #createNewExamForm, #teacherTabCreateExam.bst-on .bld-word, #teacherTabCreateExam.bst-on #bldModes { display: none !important; }
         #bldStart { display: none; }
         #teacherTabCreateExam.bst-on #bldStart { display: block; }
-        .bst-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .bst-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
         @media (max-width: 820px) { .bst-grid { grid-template-columns: 1fr; } }
         .bst-card { text-align: left; border: 1px solid #E2E8F0; border-radius: 16px; background: #fff; padding: 20px; cursor: pointer; transition: border-color .15s, box-shadow .15s; font: inherit; display: flex; flex-direction: column; gap: 6px; }
         .bst-card:hover { border-color: #0089CF; box-shadow: 0 4px 18px rgba(0,137,207,.12); }
@@ -13784,6 +13964,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <button type="button" class="bst-card main" id="bstWord">${ic.word}<i>Nhanh nhất</i><b>Nạp đề từ file Word</b><span>Chọn file .docx đã soạn sẵn. Web tự tách phần, bài đọc, câu hỏi và đáp án, sau đó bạn kiểm tra lại.</span></button>
           <button type="button" class="bst-card" id="bstPaste">${ic.paste}<i>Có sẵn nội dung</i><b>Dán nội dung đề</b><span>Dán cả đề đã copy từ Word, PDF hoặc trang web vào một ô, web sẽ tách câu hỏi giống như file Word.</span></button>
           <button type="button" class="bst-card" id="bstManual">${ic.edit}<i>Từng câu</i><b>Soạn trực tiếp trên web</b><span>Tự chọn dạng bài và nhập từng câu hỏi cho các dạng phổ thông và IELTS.</span></button>
+          <button type="button" class="bst-card" id="bstIelts">${ic.edit}<i>IELTS</i><b>Soạn đề IELTS</b><span>Reading (12 dạng), Writing (Task 1, 2) và Listening, soạn theo khuôn đề thi IELTS của Tiếng Anh Thầy Cường.</span></button>
         </div>
         <p class="bst-note">Chưa biết soạn file Word thế nào? <button type="button" id="bstTpl">Tải file Word mẫu</button> (có đủ các dạng câu hỏi, đánh dấu đáp án bằng tô vàng hoặc bảng ĐÁP ÁN cuối đề).</p>`;
       form.parentNode.insertBefore(box, form);
@@ -13811,6 +13992,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       document.getElementById("bstWord").addEventListener("click", () => document.getElementById("wordExamFileInput").click());
       document.getElementById("bstManual").addEventListener("click", () => { started = true; sync(); if (window.__bldMode) window.__bldMode("build"); });
+      document.getElementById("bstIelts").addEventListener("click", () => { started = true; sync(); if (window.__bldMode) window.__bldMode("build"); setIeltsMode(true); });
       document.getElementById("bstTpl").addEventListener("click", () => document.getElementById("downloadWordTemplateBtn").click());
       document.getElementById("bstPaste").addEventListener("click", () => {
         document.getElementById("bstPasteBox")?.remove();
@@ -14031,6 +14213,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       renderBuilderFolderSelect(targetExam.folderId || "");
 
       ensureBuilderStaticControls();
+      { let ip = null; try { ip = targetExam.ieltsParts ? JSON.parse(targetExam.ieltsParts) : null; } catch (e) { ip = null; }
+        window.__ieltsParts = ip; setIeltsMode(!!ip, ip); }
       editingMultiSections = JSON.parse(JSON.stringify(
         (targetExam.sections && targetExam.sections.length) ? targetExam.sections : [newBlankSection(0)]
       ));
@@ -15077,6 +15261,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     document.getElementById("createNewExamForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (window.__ieltsMode) {
+        if (!window.__ieltsParts || !window.__ieltsParts.length) { showToast("Đề IELTS chưa có phần nào. Hãy chọn dạng bài trong khung soạn đề."); return; }
+        try { editingMultiSections = ieltsPartsToSections(window.__ieltsParts); editingActiveSecIdx = 0; } catch (err) { showToast("Không chuyển được đề IELTS: " + err.message, "error"); return; }
+      }
       syncBuilderInputsToState();
       const action = window.__builderAction || "publish";
       window.__builderAction = "publish";
@@ -15122,7 +15310,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             if (!q.correct) bad("chưa chọn đáp án đúng");
           }
           if (t === "mcq") {
-            if (!["A", "B", "C", "D"].every(l => (q.options && q.options[l]))) bad("cần nhập đủ 4 phương án A–D");
+            if (sec.ie) { if (Object.keys(q.options || {}).filter(l => q.options[l]).length < 3) bad("cần ít nhất 3 phương án"); }
+            else if (!["A", "B", "C", "D"].every(l => (q.options && q.options[l]))) bad("cần nhập đủ 4 phương án A–D");
             if (Array.isArray(q.items) && q.items.length < 2) bad("dạng sắp xếp cần ít nhất 2 câu cần sắp xếp");
           } else if (t === "multi") {
             const nOpt = Object.keys(q.options || {}).length;
@@ -15235,6 +15424,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         ...assignFields,
         sections: finalSections_
       };
+      if (window.__ieltsMode) {
+        examPayload.ieltsParts = JSON.stringify(window.__ieltsParts || []);
+        examPayload.subtitle = subtitle || `IELTS • ${totalQCount} câu • Thời gian ${duration} phút`;
+        if (examPayload.ieltsParts.length > 700000) showToast("Đề IELTS khá nặng (nhiều ảnh). Nên thu nhỏ ảnh nếu lưu không được.", "error");
+      }
       // Người ra đề: để Quản lý ra đề cho các kỳ thi lớn và giáo viên không sửa nhầm
       {
         const prevEx = isEditing ? CUSTOM_EXAMS_LIST.find(ex => ex.id === targetExamId) : null;
