@@ -54,6 +54,16 @@ window.addEventListener('message', e => {
 document.getElementById('hdHome')?.addEventListener('click', ev => { ev.preventDefault(); window.__close(); });
 
 const setHH=()=>{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};addEventListener('resize',setHH);new MutationObserver(setHH).observe(document.querySelector('header.top'),{subtree:true,attributes:true,childList:true,attributeFilter:['class']});setHH();
+
+/* màn hình hẹp: thanh ngăn kéo lên/xuống để đổi chiều cao ngữ liệu và câu hỏi */
+(()=>{const mq=matchMedia('(max-width:860px)'),dv=$('div'),sp=$('split'),K='tatc:th';
+const set=f=>{f=Math.min(.8,Math.max(.15,f));sp.style.setProperty('--th',(f/(1-f)).toFixed(3)+'fr');dv.setAttribute('aria-valuenow',Math.round(f*100));return f};
+try{const v=+localStorage.getItem(K);if(v>=.15&&v<=.8)set(v)}catch(e){}
+dv.addEventListener('pointerdown',e=>{if(!mq.matches||e.button>0)return;e.stopImmediatePropagation();e.preventDefault();dv.setPointerCapture(e.pointerId);sp.classList.add('drag');let last=.45;
+ dv.onpointermove=ev=>{const r=sp.getBoundingClientRect();last=set((ev.clientY-r.top)/r.height)};
+ const end=()=>{dv.onpointermove=null;dv.onpointerup=null;dv.onpointercancel=null;sp.classList.remove('drag');try{localStorage.setItem(K,String(last))}catch(x){}};dv.onpointerup=end;dv.onpointercancel=end},true);
+dv.addEventListener('dblclick',e=>{if(!mq.matches)return;e.stopImmediatePropagation();sp.style.setProperty('--th','.82fr');try{localStorage.removeItem(K)}catch(x){}},true);
+})();
 post({ t: 'ready' });
 </script>
 </body>
