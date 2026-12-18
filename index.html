@@ -8782,7 +8782,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     function ieLoadFrame() {
       const box = document.getElementById("ieltsFrameBox"); if (!box) return;
       if (!ieFrame) {
-        ieFrame = document.createElement("iframe"); ieFrame.id = "ieltsFrame"; ieFrame.src = "ielts-builder.html"; ieFrame.title = "Soạn đề IELTS";
+        ieFrame = document.createElement("iframe"); ieFrame.id = "ieltsFrame"; ieFrame.src = "ielts-builder.html?v=" + Date.now(); ieFrame.title = "Soạn đề IELTS";
         ieFrame.style.cssText = "width:100%;min-height:760px;border:1px solid #CBD5E1;border-radius:16px;background:#fff"; ieFrame.setAttribute("sandbox", "allow-scripts allow-same-origin");
         box.appendChild(ieFrame); ieReady = false;
       } else if (ieReady) ieFrame.contentWindow.postMessage({ t: "init", parts: window.__ieltsParts || [] }, location.origin);
