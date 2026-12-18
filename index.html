@@ -8772,6 +8772,123 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       });
       return secs.filter(s => s.questions.length);
     }
+
+    // ===== TRÌNH LÀM BÀI (chép từ web Tiếng Anh Thầy Cường): Thi thật, Luyện tập, Giảng dạy =====
+    function legacySectionsToParts(sections, exam) {
+      const A = "ABCDEFGHIJ", parts = [];
+      const hs = (x) => String(x == null ? "" : x);
+      (sections || []).forEach((sec, si) => {
+        const qs = sec.questions || [];
+        if (!qs.length) return;
+        const paras = (sec.passageParagraphs || []).filter(x => hs(x).replace(/<[^>]*>/g, "").trim() || /<img/i.test(hs(x)));
+        let passage = (sec.passageTitle ? "<h3>" + escHtml(sec.passageTitle) + "</h3>" : "") + paras.map(x => "<p>" + hs(x) + "</p>").join("");
+        if (sec.passageSource) passage += "<p><i>" + hs(sec.passageSource) + "</i></p>";
+        const hasBlank = paras.some(x => /\(\d+\)\s*_{3,}/.test(hs(x)));
+        const mo = sec.matchOptions && Object.keys(sec.matchOptions).length ? sec.matchOptions : null;
+        // tách thành các đoạn liên tiếp cùng dạng câu hỏi
+        const runs = [];
+        qs.forEach(q => { const t = qType(q); const last = runs[runs.length - 1]; if (last && last.t === t && t !== "essay") last.qs.push(q); else runs.push({ t, qs: [q] }); });
+        runs.forEach((run, ri) => {
+          const first = ri === 0;
+          let type = "grammar";
+          if (run.t === "tfng") type = "ie-tfng"; else if (run.t === "ynng") type = "ie-ynng"; else if (run.t === "essay") type = "ie-w2";
+          else if (run.t === "match") type = "ie-feat"; else if (run.t === "multi") type = "ie-multi";
+          else if (run.t === "fill") type = hasBlank ? "open-cloze" : "gapfill";
+          else if (hasBlank) type = "cloze"; else if (paras.length) type = "reading";
+          const part = { name: "Phần " + (parts.length + 1), topic: sec.topicName || "", type, opt: "", list: [], nlist: "", limit: "", min: "", instr: hs(sec.instruction), passage: first ? passage : "", qs: [] };
+          if (!first) part.same = 1;
+          if (sec.audioUrl && first) { part.audio = sec.audioUrl; part.plays = (exam && exam.audioMaxPlays) || 0; }
+          let labels = [];
+          if (run.t === "match" && mo) { labels = Object.keys(mo); part.list = labels.map(k => hs(mo[k]).replace(/<[^>]*>/g, "")); }
+          run.qs.forEach(q => {
+            const ex = hs(q.explanation);
+            const pr = hs(q.prompt);
+            if (run.t === "essay") { part.min = +q.minWords || 0; part.qs.push(["<p>" + (paras.length ? "" : pr) + "</p>", [], [], ex, { essay: 1, min: +q.minWords || 0 }]); }
+            else if (run.t === "fill") { const acc = (q.accepted && q.accepted.length ? q.accepted : [q.correct]).filter(Boolean); part.qs.push([hasBlank ? "(" + q.num + ")" : pr, [], acc, ex, { w: 1, stem: "" }]); }
+            else if (run.t === "tfng" || run.t === "ynng") { const L = run.t === "tfng" ? ["TRUE", "FALSE", "NOT GIVEN"] : ["YES", "NO", "NOT GIVEN"]; part.qs.push([pr, L, Math.max(0, A.indexOf(q.correct)), ex]); }
+            else if (run.t === "match") { part.qs.push([pr, labels.slice(), Math.max(0, labels.indexOf(q.correct)), ex, { sel: 1 }]); }
+            else if (run.t === "multi") { const keys = Object.keys(q.options || {}); const corr = hs(q.correct).split(",").map(c => keys.indexOf(c.trim())).filter(i => i >= 0); const k = corr.length || 2; for (let j = 0; j < k; j++) part.qs.push([pr, keys.map(kk => hs(q.options[kk])), corr, ex, { multi: k, pair: j }]); }
+            else { const keys = Object.keys(q.options || {}).filter(k => hs(q.options[k]).replace(/<[^>]*>/g, "").trim()); part.qs.push([hasBlank && first ? "(" + q.num + ")" : pr, keys.map(k => hs(q.options[k])), Math.max(0, keys.indexOf(q.correct)), ex]); }
+          });
+          parts.push(part);
+        });
+      });
+      return parts;
+    }
+    function examPartsOf(exam) {
+      if (!exam) return [];
+      if (exam.ieltsParts) { try { const v = typeof exam.ieltsParts === "string" ? JSON.parse(exam.ieltsParts) : exam.ieltsParts; if (Array.isArray(v) && v.length) return v; } catch (e) {} }
+      return legacySectionsToParts(exam.sections, exam);
+    }
+    window.examPartsOf = examPartsOf;
+    let npBox = null, npFrame = null, npCfg = null;
+    function closeNewPlayer() {
+      if (npBox) { try { npBox.remove(); } catch (e) {} }
+      npBox = npFrame = npCfg = null;
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+      try { refreshAllExamViews(); } catch (e) {}
+      try { renderHomeExamCatalog(); } catch (e) {}
+    }
+    // opts: { exam, mode: "thi" | "luyen" | "day" | null (GV: tự chọn), student: {id,name,className,classId}, replay }
+    function openNewPlayer(opts) {
+      const exam = opts.exam, parts = examPartsOf(exam);
+      if (!parts.length) { showToast("Đề này chưa có câu hỏi.", "error"); return false; }
+      const total = parts.reduce((a, pp) => a + pp.qs.length, 0);
+      const mins = Number(exam.durationMinutes) > 0 ? Number(exam.durationMinutes) : 600;
+      const isT = !!opts.teacher;
+      const modes = isT ? ["thi", "luyen", "day"] : (opts.mode === "luyen" ? ["luyen"] : ["thi"]);
+      const info = `${total} câu · ${Number(exam.durationMinutes) > 0 ? exam.durationMinutes + " phút" : "không giới hạn thời gian"}`;
+      const key = String(exam.id) + "_" + ((opts.student && opts.student.id) || "gv");
+      npCfg = { exam, student: opts.student || null, teacher: isT, mode: opts.mode };
+      npBox = document.createElement("div"); npBox.id = "npBox"; npBox.style.cssText = "position:fixed;inset:0;z-index:9990;background:#fff";
+      npFrame = document.createElement("iframe"); npFrame.src = "player.html?giao=" + encodeURIComponent(key); npFrame.title = "Làm bài";
+      npFrame.setAttribute("allow", "fullscreen; autoplay; clipboard-write"); npFrame.setAttribute("allowfullscreen", "");
+      npFrame.style.cssText = "width:100%;height:100%;border:0;display:block";
+      npBox.appendChild(npFrame); document.body.appendChild(npBox);
+      npCfg.start = {
+        t: "start",
+        exam: { title: exam.title, minutes: mins, parts },
+        modes, info,
+        note: isT ? "Chế độ giáo viên: làm thử không lưu điểm." : (opts.mode === "luyen" ? "Luyện tập: không tính vào bảng điểm." : "Thi thật: toàn màn hình, rời bài quá 3 lần sẽ tự nộp."),
+        autostart: opts.autostart || (isT ? "" : (opts.mode === "luyen" ? "luyen" : "thi")),
+        shuffle: !isT && opts.mode !== "luyen" && !!(exam.shuffleOptions || exam.shuffleQuestions),
+        seed: ((opts.student && opts.student.id) || "") + ":" + exam.id,
+        user: !!opts.student || isT,
+        replay: opts.replay || null,
+        review: {}
+      };
+      return true;
+    }
+    window.openNewPlayer = openNewPlayer;
+    window.addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !npFrame || e.source !== npFrame.contentWindow || !e.data) return;
+      const d = e.data;
+      if (d.t === "ready" && npCfg) npFrame.contentWindow.postMessage(npCfg.start, location.origin);
+      else if (d.t === "close") closeNewPlayer();
+      else if (d.t === "word") { try { if (typeof window.saveStudentFlashcard === "function") window.saveStudentFlashcard(d.w); } catch (er) {} }
+      else if (d.t === "result" && npCfg && npCfg.student && !npCfg.teacher) handleNewPlayerResult(d);
+    });
+    function handleNewPlayerResult(d) {
+      const cfg = npCfg, ex = cfg.exam, st = cfg.student, r = d.r || {};
+      const answered = Object.keys(d.answers || {}).length;
+      const total = r.total || 1, correct = r.right || 0;
+      const skipped = Math.max(0, total - answered), wrong = Math.max(0, total - correct - skipped);
+      const now = new Date();
+      const record = {
+        id: (typeof window.newSubmissionId === "function") ? window.newSubmissionId() : "local_" + Date.now(),
+        examId: ex.id, examTitle: ex.title, totalQuestions: total,
+        studentId: st.id || null, classId: st.classId || null, studentName: st.name, studentClass: st.className,
+        score: Math.max(0, Math.min(10, Number(r.score) || 0)), correct, wrong, skipped,
+        accuracy: Math.round((correct / total) * 100),
+        startTime: formatDateTime(new Date(now.getTime() - (r.used || 0) * 1000)), endTime: formatDateTime(now),
+        elapsedSeconds: r.used || 0, submittedAtMs: now.getTime(),
+        tabLeaveCount: r.leaves || 0, tabLeaveLogs: [], pauseCount: 0,
+        fmt: "p1", answersJson: JSON.stringify(d.answers || {})
+      };
+      if (r.mode === "luyen") {
+        if (record.studentId && typeof window.saveSubmissionToCloud === "function") window.saveSubmissionToCloud({ id: record.id, mode: "practice", examId: record.examId, examTitle: record.examTitle, totalQuestions: total, studentId: record.studentId, classId: record.classId, studentName: record.studentName, studentClass: record.studentClass, elapsedSeconds: record.elapsedSeconds, submittedAtMs: record.submittedAtMs });
+      } else if (typeof window.saveSubmissionToCloud === "function") window.saveSubmissionToCloud(record);
+    }
     let ieFrame = null, ieReady = false, ieLast = { errs: [], total: 0 };
     function ieStatus() {
       const el = document.getElementById("ieltsStatus"); if (!el) return;
@@ -8803,7 +8920,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (wrap) wrap.style.display = on ? "" : "none";
       document.getElementById("ieltsSwitchNormal")?.classList.toggle("on", !on);
       document.getElementById("ieltsSwitchIelts")?.classList.toggle("on", !!on);
-      if (on) { if (parts) window.__ieltsParts = parts; ieLoadFrame(); ieStatus(); }
+      if (on) {
+        if (parts) window.__ieltsParts = parts;
+        const bx = document.getElementById("ieltsFrameBox");
+        if (bx && bx.offsetParent === null && !ieFrame && "IntersectionObserver" in window) {
+          if (!bx.__io) { bx.__io = new IntersectionObserver((en) => { if (en.some(x => x.isIntersecting) && window.__ieltsMode) { bx.__io.disconnect(); bx.__io = null; ieLoadFrame(); } }); bx.__io.observe(bx); }
+        } else ieLoadFrame();
+        ieStatus();
+      }
     }
     window.setIeltsMode = setIeltsMode;
     (function initIeltsSwitch() {
@@ -8812,10 +8936,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       sw.innerHTML = `<style>#ieltsSwitch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:16px;background:#F8FAFC}#ieltsSwitch b{font-size:12px;color:#334155;text-transform:uppercase;letter-spacing:.04em}#ieltsSwitch button{min-height:38px;padding:0 16px;border-radius:12px;border:1.5px solid #CBD5E1;background:#fff;color:#0B3C66;font-weight:800;font-size:13px;cursor:pointer}#ieltsSwitch button.on{background:#0B3C66;border-color:#0B3C66;color:#fff}#ieltsStatus{font-size:12.5px;font-weight:700;margin-left:auto}</style><b>Kiểu soạn đề</b><button type="button" id="ieltsSwitchNormal" class="on">Đề thường (THCS, THPT)</button><button type="button" id="ieltsSwitchIelts">Đề IELTS (Reading, Writing, Listening)</button><span id="ieltsStatus"></span>`;
       info.insertAdjacentElement("afterend", sw);
       const wrap = document.createElement("div"); wrap.id = "ieltsWrap"; wrap.style.display = "none";
-      wrap.innerHTML = `<p style="font-size:12.5px;color:#475569;margin:0 0 8px">Chọn dạng bài (Reading R1–R12, Writing W1–W2, Listening L1–L6), nhập nội dung rồi bấm Kiểm tra lỗi / Xuất bản ở phía dưới. Câu chọn nhiều đáp án được tính là 1 câu.</p><div id="ieltsFrameBox"></div>`;
+      wrap.innerHTML = `<p style="font-size:12.5px;color:#475569;margin:0 0 8px">Tải file Word, PDF, ảnh hoặc chọn dạng bài để soạn. Có đủ dạng phổ thông, nghe phổ thông, IELTS Reading, Writing, Listening. Soạn xong bấm Kiểm tra lỗi / Xuất bản ở phía dưới.</p><div id="ieltsFrameBox"></div>`;
       sw.insertAdjacentElement("afterend", wrap);
       document.getElementById("ieltsSwitchNormal").addEventListener("click", () => setIeltsMode(false));
       document.getElementById("ieltsSwitchIelts").addEventListener("click", () => setIeltsMode(true));
+      sw.querySelectorAll("b, button").forEach(x => { x.style.display = "none"; });
+      setIeltsMode(true);
     })();
 
     function syncBuilderInputsToState() {
@@ -10493,6 +10619,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         return;
       }
 
+      {
+        const exObj = (window.__previewExam && state.selectedExamId === window.__previewExam.id) ? window.__previewExam : (getAllAvailableExams().find(x => x.id === state.selectedExamId) || getResolvedBuiltInExam());
+        const chk = document.querySelector('input[name="modalExamMode"]:checked');
+        const mode = isTeacher ? null : ((chk ? chk.value : state.examMode) === "practice" ? "luyen" : "thi");
+        if (openNewPlayer({ exam: exObj, mode, teacher: isTeacher, student: isTeacher ? null : { id: loggedAccount.studentId, name: loggedAccount.name, className: loggedAccount.className, classId: loggedAccount.classId } })) return;
+      }
       setActiveExamById(state.selectedExamId);
       const checkedMode = document.querySelector('input[name="modalExamMode"]:checked');
       state.examMode = isTeacher ? "teacher_preview" : (checkedMode ? checkedMode.value : (state.examMode || "timed"));
@@ -13531,7 +13663,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
     function resetExamBuilderForm() {
       ensureBuilderStaticControls();
-      try { window.__ieltsParts = null; setIeltsMode(false); if (ieFrame && ieReady) ieFrame.contentWindow.postMessage({ t: "init", parts: [] }, location.origin); } catch (e) {}
+      try { window.__ieltsParts = null; setIeltsMode(true); if (ieFrame && ieReady) ieFrame.contentWindow.postMessage({ t: "init", parts: [] }, location.origin); } catch (e) {}
       document.getElementById("createNewExamForm").reset();
       populateBuilderTargetClassOptions("");
       const purposeEl = document.getElementById("newExamPurpose");
@@ -14001,7 +14133,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       let started = false;
       const editing = () => { try { return !!editingCustomExamId; } catch (_) { return false; } };
       const sync = () => {
-        const on = !started && !editing();
+        const on = false;
         tab.classList.toggle("bst-on", on);
         const back = document.getElementById("bstBack"); if (back) back.style.display = on || editing() ? "none" : "";
       };
@@ -14243,7 +14375,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
 
       ensureBuilderStaticControls();
       { let ip = null; try { ip = targetExam.ieltsParts ? JSON.parse(targetExam.ieltsParts) : null; } catch (e) { ip = null; }
-        window.__ieltsParts = ip; setIeltsMode(!!ip, ip); }
+        if (!ip) { try { ip = legacySectionsToParts(targetExam.sections, targetExam); } catch (e) { ip = []; } }
+        window.__ieltsParts = ip; setIeltsMode(true, ip); }
       editingMultiSections = JSON.parse(JSON.stringify(
         (targetExam.sections && targetExam.sections.length) ? targetExam.sections : [newBlankSection(0)]
       ));
@@ -15370,7 +15503,8 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         window.__previewExam = {
           id: "__builder_preview__", title: (title || "Đề chưa đặt tên") + " (xem trước)", durationMinutes: duration,
           subtitle: "Bản xem trước", isBuiltIn: false, sections: finalSections.map(x => x.sec),
-          audioMaxPlays: Math.max(0, parseInt(document.getElementById("newExamAudioMaxPlays")?.value || "0", 10) || 0)
+          audioMaxPlays: Math.max(0, parseInt(document.getElementById("newExamAudioMaxPlays")?.value || "0", 10) || 0),
+          ieltsParts: window.__ieltsMode && window.__ieltsParts ? JSON.stringify(window.__ieltsParts) : undefined
         };
         window.__keepBuilder = true;
         window.previewExamAsTeacher("__builder_preview__");
@@ -15765,6 +15899,10 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     window.teachExamAsTeacher = async function(examId) {
       if (!hasTeacherOrAdminAccess()) return;
       if (!(await ensureExamContent(examId))) return;
+      {
+        const exObj = getAllAvailableExams().find(x => x.id === examId);
+        if (exObj && openNewPlayer({ exam: exObj, mode: null, teacher: true, autostart: "day" })) return;
+      }
       state.studentName = (loggedAccount && loggedAccount.name) || "Giáo viên Quản lý";
       state.studentClass = "Chế độ giảng dạy";
 
@@ -16095,6 +16233,14 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       { const r0 = (window.allSubmissionsList || []).find(x => x.id === recordId); if (r0 && r0.examId) await ensureExamContent(r0.examId); }
       const rec = (window.allSubmissionsList || []).find(r => r.id === recordId);
       if (!rec) return;
+      if (rec.fmt === "p1") {
+        const exP = getAllAvailableExams().find(ex => ex.id === rec.examId);
+        let ansP = {}; try { ansP = JSON.parse(rec.answersJson || "{}"); } catch (e) {}
+        if (exP && openNewPlayer({ exam: exP, mode: "thi", teacher: true, replay: { answers: ansP, mode: "thi", used: rec.elapsedSeconds || 0, leaves: rec.tabLeaveCount || 0 } })) {
+          try { document.getElementById("studentDetailModal")?.classList.add("hidden"); } catch (e) {}
+          return;
+        }
+      }
 
       document.getElementById("detailModalStudentTitle").textContent = `${rec.studentName} (Lớp ${rec.studentClass}) – Điểm: ${Number(rec.score || 0).toFixed(2)}/10`;
       document.getElementById("detailModalStudentMeta").textContent = `Bắt đầu: ${rec.startTime || "--"} • Nộp bài: ${rec.endTime || "--"} • Rời tab: ${rec.tabLeaveCount || 0} lần`;
