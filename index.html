@@ -2278,7 +2278,7 @@
             </div>
 
             <style>
-              .ie-box{margin-top:16px;padding:14px 16px;border:1.5px solid #94A3B8;border-radius:12px;background:#fff;line-height:1.8}.ie-box table{border-collapse:collapse;width:100%}.ie-box td,.ie-box th{border:1px solid #CBD5E1;padding:6px 8px;vertical-align:top}.ie-box img,.reading-font img{max-width:100%;height:auto}.ie-essay{width:100%;min-height:320px;padding:12px 14px;border:2px solid #CBD5E1;border-radius:12px;font-size:16px;line-height:1.6;outline:none}.ie-essay:focus{border-color:#0089CF}
+              .ie-box{margin-top:16px;padding:14px 16px;border:1.5px solid #94A3B8;border-radius:12px;background:#fff;line-height:1.8}.ie-box table{border-collapse:collapse;width:100%}.ie-box td,.ie-box th{border:1px solid #CBD5E1;padding:6px 8px;vertical-align:top}.ie-box img,.reading-font img{max-width:100%;height:auto}.ie-gapw{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:0 3px}.ie-gn{font-size:.85em;color:#12357F}.ie-gap{width:9em;max-width:46vw;height:32px;padding:2px 8px;border:0;border-bottom:2px solid #12357F;border-radius:6px 6px 0 0;background:rgba(18,53,127,.07);font-weight:600;font-size:1em;outline:none}.ie-gap:focus{background:#E4ECFB}.ie-gap.ok{background:#E3F4E8;border-bottom-color:#1E6B34}.ie-gap.no{background:#FDE8E8;border-bottom-color:#D3141C}.ie-gap:disabled{opacity:1;color:inherit}.ie-gans{font-size:.9em;font-weight:700;color:#1E6B34;margin-left:2px}.ie-essay{width:100%;min-height:320px;padding:12px 14px;border:2px solid #CBD5E1;border-radius:12px;font-size:16px;line-height:1.6;outline:none}.ie-essay:focus{border-color:#0089CF}
               .bld-bar{position:sticky;bottom:0;z-index:20;margin:8px -20px -20px;padding:12px 20px;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);border-top:1px solid #E2E8F0;border-radius:0 0 24px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-shadow:0 -6px 16px rgba(15,23,42,.05)}
               .bld-bar .st{margin-right:auto;font-size:13px;font-weight:700;color:#64748B}
               .bld-bar .st.ok{color:#047857}.bld-bar .st.bad{color:#D12F3A}
@@ -10712,6 +10712,28 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
 
     // 4. ĐỊNH DẠNG VĂN BẢN ĐỀ BÀI (CLOZE & READING)
+    function ieInlineNums(sec) {
+      const set = new Set();
+      if (!sec || !sec.boxHtml) return set;
+      sec.questions.forEach(q => { if (qType(q) === "fill" && new RegExp("\\(" + q.num + "\\)\\s*_{3,}").test(sec.boxHtml)) set.add(q.num); });
+      return set;
+    }
+    function renderIeBox(sec, nums) {
+      const locked = (state.isReviewMode && !state.isTeachingMode) || state.isSubmitted;
+      return String(sec.boxHtml).replace(/\((\d+)\)\s*_{3,}/g, (m, n) => {
+        const num = parseInt(n, 10);
+        if (!nums.has(num)) return m;
+        const q = sec.questions.find(x => x.num === num);
+        const ua = state.answers[num] || "";
+        let cls = "", extra = "";
+        if (state.isReviewMode && !state.isTeachingMode) {
+          const ok = ua && isAnswerCorrect(q, ua);
+          cls = ok ? " ok" : " no";
+          if (!ok) { const acc = (q.accepted && q.accepted[0]) || q.correct || ""; if (acc) extra = `<span class="ie-gans">${escAttrVal(String(acc))}</span>`; }
+        }
+        return `<span class="ie-gapw"><b class="ie-gn">${num}</b><input type="text" id="gap-${num}" class="ie-gap${cls}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${escAttrVal(ua)}" ${locked ? "disabled" : ""} oninput="setFillAnswer(${num}, this.value)" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()">${extra}</span>`;
+      });
+    }
     function formatPassageParagraph(rawText, section) {
       let formatted = rawText.replace(/\((\d+)\)\s*_{3,}/g, (match, num) => {
         const qNum = parseInt(num, 10);
@@ -11025,7 +11047,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
               }).join("")}
             </div>
             ${sec.passageSource ? `<p class="text-right italic text-slate-500 text-[0.88em] mt-4">${sec.passageSource}</p>` : ""}
-            ${sec.boxHtml ? `<div class="ie-box text-slate-800">${formatPassageParagraph(sec.boxHtml, sec)}</div>` : ""}
+            ${sec.boxHtml && !ieInlineNums(sec).size ? `<div class="ie-box text-slate-800">${formatPassageParagraph(sec.boxHtml, sec)}</div>` : ""}
             ${sec.matchOptions && Object.keys(sec.matchOptions).length ? `
               <div class="mt-5 p-4 rounded-xl bg-indigo-50 border border-indigo-200">
                 <p class="font-extrabold text-indigo-800 text-[0.85em] mb-2 uppercase tracking-wide">Danh sách lựa chọn (List)</p>
@@ -11047,14 +11069,19 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         });
       }
 
-      if (filteredQuestions.length === 0) {
+      const ieNums = ieInlineNums(sec);
+      const ieBoxBlock = ieNums.size ? `<div class="ie-box text-slate-800 select-text">${renderIeBox(sec, ieNums)}</div>` : "";
+      if (ieNums.size) filteredQuestions = filteredQuestions.filter(q => !ieNums.has(q.num));
+      if (filteredQuestions.length === 0 && ieBoxBlock) {
+        rightContainer.innerHTML = instrBlock + ieBoxBlock;
+      } else if (filteredQuestions.length === 0) {
         rightContainer.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
             <p class="font-semibold">Không có câu hỏi nào thuộc bộ lọc hiện tại trong phần này.</p>
           </div>
         `;
       } else {
-        rightContainer.innerHTML = instrBlock + filteredQuestions.map(q => {
+        rightContainer.innerHTML = instrBlock + ieBoxBlock + filteredQuestions.map(q => {
           const userAns = state.answers[q.num];
           const isFlagged = !!state.flagged[q.num];
           const isFocused = state.activeQuestionNum === q.num;
@@ -11476,6 +11503,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         focusQuestion(qNum);
         const qCard = document.getElementById(`q-card-${qNum}`);
         if (qCard) qCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        else { const gi = document.getElementById("gap-" + qNum); if (gi) { gi.scrollIntoView({ behavior: "smooth", block: "center" }); try { gi.focus({ preventScroll: true }); } catch (e) {} } }
       }
     }
 
