@@ -8945,7 +8945,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       window.__ieltsMode = !!on;
       const form = document.getElementById("createNewExamForm"); if (!form) return;
       const info = document.getElementById("builderInfoDetails"), bar = form.querySelector(".bld-bar"), sw = document.getElementById("ieltsSwitch"), wrap = document.getElementById("ieltsWrap");
-      Array.from(form.children).forEach(ch => { if (ch === info || ch === bar || ch === sw || ch === wrap) return; ch.style.display = on ? "none" : ""; });
+      Array.from(form.children).forEach(ch => { if (ch === info || ch === bar || ch === sw || ch === wrap || ch.id === "ieTitleWrap") return; ch.style.display = on ? "none" : ""; });
       if (wrap) wrap.style.display = on ? "" : "none";
       document.getElementById("ieltsSwitchNormal")?.classList.toggle("on", !on);
       document.getElementById("ieltsSwitchIelts")?.classList.toggle("on", !!on);
@@ -8970,7 +8970,9 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const tw = document.createElement("div");
       tw.style.cssText = "margin:0 0 10px";
       tw.innerHTML = `<label for="ieTitleInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Tên đề thi <span style="color:#F0424C">*</span></label><input id="ieTitleInput" type="text" maxlength="150" autocomplete="off" placeholder="Ví dụ: Đề luyện tập Unit 3 – Green Living" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:12px;font-size:14px;font-weight:600;outline:none;background:#fff">`;
-      wrap.insertBefore(tw, wrap.firstChild);
+      tw.id = "ieTitleWrap";
+      tw.style.cssText = "margin:0 0 12px;padding:12px 14px;border:1px solid #CBD5E1;border-radius:16px;background:#fff";
+      const frm = document.getElementById("createNewExamForm"); frm.insertBefore(tw, frm.firstChild);
       const mainT = document.getElementById("newExamTitle"), ieT = tw.querySelector("input");
       if (mainT) {
         ieT.value = mainT.value;
