@@ -8966,6 +8966,20 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       info.insertAdjacentElement("afterend", sw);
       const wrap = document.createElement("div"); wrap.id = "ieltsWrap"; wrap.style.display = "none";
       wrap.innerHTML = `<p style="font-size:12.5px;color:#475569;margin:0 0 8px">Tải file Word, PDF, ảnh hoặc chọn dạng bài để soạn. Có đủ dạng phổ thông, nghe phổ thông, IELTS Reading, Writing, Listening. Soạn xong bấm Kiểm tra lỗi / Xuất bản ở phía dưới.</p><div id="ieltsFrameBox"></div>`;
+      // Ô tên đề ngay trong khu soạn đề, đồng bộ hai chiều với ô "Tên đề thi" ở phần Thông tin chung
+      const tw = document.createElement("div");
+      tw.style.cssText = "margin:0 0 10px";
+      tw.innerHTML = `<label for="ieTitleInput" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Tên đề thi <span style="color:#F0424C">*</span></label><input id="ieTitleInput" type="text" maxlength="150" autocomplete="off" placeholder="Ví dụ: Đề luyện tập Unit 3 – Green Living" style="width:100%;padding:10px 14px;border:1px solid #CBD5E1;border-radius:12px;font-size:14px;font-weight:600;outline:none;background:#fff">`;
+      wrap.insertBefore(tw, wrap.firstChild);
+      const mainT = document.getElementById("newExamTitle"), ieT = tw.querySelector("input");
+      if (mainT) {
+        ieT.value = mainT.value;
+        ieT.addEventListener("input", () => { mainT.value = ieT.value; });
+        mainT.addEventListener("input", () => { ieT.value = mainT.value; });
+        // khi tên được điền bằng mã (nhập từ file, mở đề cũ, tạo mới) cũng cập nhật lại ô này
+        const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+        Object.defineProperty(mainT, "value", { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); if (ieT.value !== v) ieT.value = v; } });
+      }
       sw.insertAdjacentElement("afterend", wrap);
       document.getElementById("ieltsSwitchNormal").addEventListener("click", () => setIeltsMode(false));
       document.getElementById("ieltsSwitchIelts").addEventListener("click", () => setIeltsMode(true));
