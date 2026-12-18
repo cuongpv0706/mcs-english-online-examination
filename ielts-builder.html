@@ -46,7 +46,6 @@ async function handleFiles(files) {
   const pr = $('prog');
   if (files.length > 1 && !files.every(isImg)) { pr.textContent = 'Chọn 1 file Word hoặc PDF, hoặc nhiều ảnh (mỗi ảnh là 1 trang).'; return; }
   if (files.length === 1 && !/\.(docx|pdf)$/i.test(files[0].name) && !isImg(files[0])) { pr.textContent = /\.doc$/i.test(files[0].name) ? 'File .doc cũ chưa đọc được. Mở bằng Word, Lưu thành (Save As) .docx rồi tải lại.' : 'Chỉ nhận Word (.docx), PDF hoặc ảnh JPG, PNG.'; return; }
-  if (B.get().length && !confirm('Thay toàn bộ nội dung đang soạn bằng nội dung file vừa chọn?')) return;
   pr.textContent = 'Đang đọc file…'; $('pick').disabled = true;
   try {
     const { importFiles } = await import('./vendor/ielts/file-import.js');
