@@ -8792,6 +8792,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const d = e.data;
       if (d.t === "ready") { ieReady = true; ieFrame.contentWindow.postMessage({ t: "init", parts: window.__ieltsParts || [] }, location.origin); }
       else if (d.t === "change" || d.t === "parts") { window.__ieltsParts = d.parts; ieLast = d; ieStatus(); const tc = document.getElementById("builderTotalCount"); if (tc) tc.textContent = String(d.total || 0); }
+      else if (d.t === "title") { const ti = document.getElementById("newExamTitle"); if (ti && !ti.value.trim() && d.title) ti.value = String(d.title).slice(0, 150); }
       else if (d.t === "height" && d.h) ieFrame.style.height = Math.max(760, Math.min(6000, d.h + 24)) + "px";
     });
     function setIeltsMode(on, parts) {

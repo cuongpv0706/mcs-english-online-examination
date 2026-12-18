@@ -3,14 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Soạn đề IELTS</title>
 <link rel="stylesheet" href="vendor/ielts/style.css">
 <link rel="stylesheet" href="vendor/ielts/icons.css">
 <style>html,body{margin:0;background:#fff}header,footer,.site-header,.site-footer{display:none!important}#wrap{padding:6px 4px 40px}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#12357F;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:999}</style>
 </head>
 <body>
-<div id="wrap"><div id="builder"></div></div>
+<div id="wrap">
+<div id="impBar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;margin-bottom:12px;border:1.5px dashed #94A3B8;border-radius:14px;background:#F8FAFC">
+ <div><b style="font-size:15px;color:#12357F">Tải file đề lên</b><div style="font-size:12.5px;color:#475569;margin-top:2px;line-height:1.5">Word (.docx), PDF hoặc ảnh JPG/PNG. Đề IELTS kiểu Cambridge (READING PASSAGE, Questions 1–5, ANSWER KEY) được nhận diện tự động. Kéo thả file vào đây cũng được.</div><div id="prog" style="font-size:12.5px;color:#475569;margin-top:4px" aria-live="polite"></div></div>
+ <div><button type="button" id="pick" style="padding:10px 18px;border:0;border-radius:10px;background:#D71920;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Chọn file</button><input type="file" id="fileIn" accept=".docx,.pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" multiple hidden></div>
+</div>
+<div id="review" style="display:none;background:#EEF3FC;border:1px solid #C9D6F0;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.6"></div>
+<div id="builder"></div></div>
 <div id="toast" class="toast" style="display:none"></div>
 <script type="module">
 import { mount, fromParts, toParts, validate, GROUPS } from './vendor/ielts/builder.js';
@@ -32,6 +38,38 @@ window.addEventListener('message', (e) => {
 });
 const resize = () => post({ t: 'height', h: document.documentElement.scrollHeight });
 new ResizeObserver(resize).observe(document.body);
+const $ = id => document.getElementById(id);
+const escH = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function handleFiles(files) {
+  files = [...(files || [])]; if (!files.length) return;
+  const isImg = f => /^image\//.test(f.type) || /\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name);
+  const pr = $('prog');
+  if (files.length > 1 && !files.every(isImg)) { pr.textContent = 'Chọn 1 file Word hoặc PDF, hoặc nhiều ảnh (mỗi ảnh là 1 trang).'; return; }
+  if (files.length === 1 && !/\.(docx|pdf)$/i.test(files[0].name) && !isImg(files[0])) { pr.textContent = /\.doc$/i.test(files[0].name) ? 'File .doc cũ chưa đọc được. Mở bằng Word, Lưu thành (Save As) .docx rồi tải lại.' : 'Chỉ nhận Word (.docx), PDF hoặc ảnh JPG, PNG.'; return; }
+  if (B.get().length && !confirm('Thay toàn bộ nội dung đang soạn bằng nội dung file vừa chọn?')) return;
+  pr.textContent = 'Đang đọc file…'; $('pick').disabled = true;
+  try {
+    const { importFiles } = await import('./vendor/ielts/file-import.js');
+    const { isIELTS, parseIELTS } = await import('./vendor/ielts/ielts-parse.js');
+    const r = await importFiles(files, m => { pr.textContent = m; });
+    if (!isIELTS(r.text)) { pr.innerHTML = '<span style="color:#B91C1C">Không nhận ra đây là đề IELTS (cần các dòng "READING PASSAGE 1", "Questions 1–5", "WRITING TASK 1"...). Đề phổ thông hãy dùng chế độ Đề thường.</span>'; return; }
+    const parsed = parseIELTS(r.text);
+    if (!parsed.total) { pr.innerHTML = '<span style="color:#B91C1C">Không tìm thấy câu hỏi nào. Kiểm tra file có "Questions 1–5" và câu hỏi đánh số.</span>'; return; }
+    B.set(fromParts(parsed.parts)); changed();
+    let v = null; try { v = validate(B.get()); } catch (e) {}
+    const rv = $('review'); rv.style.display = 'block';
+    rv.innerHTML = '<b style="color:#12357F">Đã nhận diện ' + parsed.total + ' câu, ' + parsed.parts.length + ' phần từ ' + (files.length > 1 ? files.length + ' ảnh' : '“' + escH(files[0].name) + '”') + '.</b> Thầy kiểm tra từng phần ở bên dưới: dạng bài, đoạn văn, câu hỏi và đáp án.' + (v && v.missing ? ' <b style="color:#B91C1C">' + v.missing + ' câu chưa có đáp án</b>, hãy chọn đáp án đúng.' : '') + ((r.notes || []).length ? '<br><span style="color:#64748B">' + r.notes.map(escH).join(' ') + '</span>' : '');
+    pr.textContent = '';
+    post({ t: 'title', title: r.title || files[0].name.replace(/\.\w+$/, '') });
+  } catch (e) { console.error(e); pr.innerHTML = '<span style="color:#B91C1C">' + escH(e.message || 'Không đọc được file.') + '</span>'; }
+  finally { $('pick').disabled = false; $('fileIn').value = ''; }
+}
+$('pick').onclick = () => $('fileIn').click();
+$('fileIn').onchange = e => handleFiles(e.target.files);
+const ib = $('impBar');
+['dragenter', 'dragover'].forEach(t => ib.addEventListener(t, e => { e.preventDefault(); ib.style.background = '#E0ECFF'; }));
+['dragleave', 'drop'].forEach(t => ib.addEventListener(t, e => { e.preventDefault(); ib.style.background = '#F8FAFC'; }));
+ib.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
 post({ t: 'ready' });
 </script>
 </body>
