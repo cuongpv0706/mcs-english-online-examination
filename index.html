@@ -129,9 +129,25 @@
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"></noscript>
+  <script>
+    // Thư viện nặng (Excel ~900 KB, Word ~600 KB) chỉ tải khi cần: học viên và khách không phải tải
+    (function () {
+      var URLS = { xlsx: "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", mammoth: "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" };
+      var GL = { xlsx: "XLSX", mammoth: "mammoth" }, P = {};
+      window.loadLib = function (n) {
+        if (window[GL[n]]) return Promise.resolve(true);
+        if (P[n]) return P[n];
+        return (P[n] = new Promise(function (res) {
+          var sc = document.createElement("script"); sc.src = URLS[n]; sc.crossOrigin = "anonymous";
+          sc.onload = function () { res(true); }; sc.onerror = function () { P[n] = null; res(false); };
+          document.head.appendChild(sc);
+        }));
+      };
+      window.loadStaffLibs = function () { var f = function () { window.loadLib("xlsx"); window.loadLib("mammoth"); }; (window.requestIdleCallback || function (c) { setTimeout(c, 1500); })(f, { timeout: 4000 }); };
+    })();
+  </script>
   <style>
     :root {
       --mc-blue: #0089CF;
@@ -3410,7 +3426,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       if (key === roleKey) return;
       roleKey = key; dynKey = "";
       unsubList(roleSubs); unsubList(dynSubs);
-      window.__examsFullSync = ctx.role === "admin" || ctx.role === "teacher"; window.__examsSynced = 0;
+      window.__examsFullSync = ctx.role === "admin" || ctx.role === "teacher"; window.__examsSynced = 0; if (window.__examsFullSync && window.loadStaffLibs) window.loadStaffLibs();
       window.__isAdminSync = ctx.role === "admin"; credPrompted = false; if (ctx.role !== "admin") { setCredKey(null); credRaw = []; credVault = null; }
       resetLists();
       ["refreshTeacherDashboard", "onRosterDataChanged", "onTeacherAccountsChanged", "onFlashcardsChanged", "onRegistrationsChanged"]
@@ -6284,7 +6300,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       });
     };
     window.exportRegistrationsXlsx = function () {
-      if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+      if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
       const rows = regFiltered();
       const aoa = [["Ngày nhận", "Phụ huynh", "SĐT", "Học viên", "Lớp ở trường", "Khóa quan tâm", "Cơ sở", "Nguồn", "Trạng thái", "Hẹn gọi lại", "Hẹn test/học thử", "Lớp đã xếp", "Ghi chú của phụ huynh", "Ghi chú nội bộ"]];
       rows.forEach(r => aoa.push([r.createdAt ? new Date(r.createdAt).toLocaleDateString("vi-VN") : "", r.parentName || "", r.phone || "", r.studentName || "", r.grade || "", r.course || "", r.campus || "", r.source || "", (REG_STATUS[r.status || "new"] || REG_STATUS.new)[0], regDmy(r.followUp), regDmy(r.trialDate), ((window.allClassesList || []).find(c => c.id === r.classId) || {}).className || "", r.note || "", r.staffNote || ""]));
@@ -6849,7 +6865,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       function sync() { const t = document.getElementById("plTitle"); if (t && P.draft) P.draft.title = t.value; }
       const nrm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
       function exportXlsx(blank) {
-        if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+        if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
         sync(); const p = P.draft, c = cls(p.classId), items = blank ? [newItem({ week: "1", topic: "Tên chủ đề", title: "Tên bài dạy", periods: "1", objectives: "Yêu cầu cần đạt", materials: "Đồ dùng dạy học", note: "" })] : cleanItems(p.items || []);
         const sttText = { todo: "", taught: "Đã dạy", skipped: "Bỏ qua / dạy bù" };
         const eds = (p.editors || []).map((t) => tName(t, p)).join(", ");
@@ -6865,7 +6881,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         XLSX.writeFile(wb, `${blank ? "Mau-KHDH" : "KHDH"}-${String((c && c.className) || "lop").replace(/[^\w-]+/g, "")}-${today()}.xlsx`);
       }
       async function importXlsx(file) {
-        if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+        if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
         try {
           sync();
           const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
@@ -7265,7 +7281,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
 
       function exportXlsx(blank) {
-        if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+        if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
         const c = getClass(S.classId);
         let ss = monthSessions(); const list = reportList(ss);
         let _unused, dates = ss.map((x) => x.date);
@@ -7292,7 +7308,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
       const MAP = { c: "P", x: "P", "✓": "P", "1": "P", "co mat": "P", m: "L", "muon": "L", "di muon": "L", p: "E", k: "E", "co phep": "E", v: "A", "0": "A", "vang": "A", "vang mat": "A" };
       async function importXlsx(file) {
-        if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+        if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
         try {
           const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" });
@@ -7584,7 +7600,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const clip = async (text, ok) => { try { await navigator.clipboard.writeText(text); showToast(ok); } catch (e) { prompt("Sao chép nội dung dưới đây:", text); } };
 
       function exportXlsx() {
-        if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+        if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
         const cols = allCols(), c = getClass(G.classId);
         const aoa = [[`SỔ ĐIỂM LỚP ${c ? c.className : ""}`], ["STT", "Họ và tên", ...cols.map((x) => x.title), "TB"]];
         students(G.classId).forEach((s, i) => { aoa.push([i + 1, s.name, ...cols.map((x) => { const v = scoreOf(s.id, x); return typeof v === "number" ? v : ""; }), avgOf(s.id, cols) == null ? "" : Math.round(avgOf(s.id, cols) * 10) / 10]); });
@@ -7592,7 +7608,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "So diem"); XLSX.writeFile(wb, `So-diem-${(c ? c.className : "lop").replace(/[^\w-]+/g, "")}.xlsx`);
       }
       async function importXlsx(file) {
-        if (typeof XLSX === "undefined") { showToast("Chưa tải được thư viện Excel.", "error"); return; }
+        if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
         try {
           const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" });
@@ -12677,6 +12693,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const data = [["STT", "Từ/cụm từ", "Phát âm", "Từ loại", "Nghĩa Tiếng Việt"]]
         .concat(rows.map((c, i) => [i + 1, c.term || "", c.ipa || "", c.pos || "", c.meaning || ""]));
       const stamp = new Date().toISOString().slice(0, 10);
+      await window.loadLib("xlsx");
       if (window.XLSX) {
         const ws = XLSX.utils.aoa_to_sheet(data);
         ws["!cols"] = [{ wch: 6 }, { wch: 28 }, { wch: 24 }, { wch: 18 }, { wch: 44 }];
@@ -15362,6 +15379,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           parsed = parsePlainTextFallback(r.text);
           if (parsed && parsed.totalQuestions) setTimeout(() => showToast(r.note), 2500);
         } else if (file.name.toLowerCase().endsWith(".docx")) {
+          if (typeof window.mammoth === "undefined") await window.loadLib("mammoth");
           if (typeof window.mammoth === "undefined") {
             showToast("Trình đọc file .docx đang tải, vui lòng thử lại sau giây lát.");
             return;
