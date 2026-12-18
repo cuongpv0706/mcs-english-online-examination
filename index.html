@@ -3725,7 +3725,11 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
             await setDoc(doc(db, "exams", clean.id), clean, { merge: true });
             return true;
           }
-          if (window.examDocTooLarge && window.examDocTooLarge(clean)) return false;
+          // Đề được tách làm 2 tài liệu (danh mục + nội dung), mỗi cái có giới hạn riêng nên kiểm tra riêng từng phần
+          if (window.examDocTooLarge) {
+            const metaPart = { ...clean }; delete metaPart.sections;
+            if (window.examDocTooLarge({ title: clean.title, sections: clean.sections }) || window.examDocTooLarge(metaPart)) return false;
+          }
           const sections = clean.sections;
           const rev = window.examContentRev(sections);
           clean.totalQuestions = sections.reduce((a, sc) => a + ((sc.questions || []).length), 0);
@@ -10223,7 +10227,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
       if (!exams.length) {
         const isStu = !!(loggedAccount && loggedAccount.role === "student");
-        container.innerHTML = `<div class="p-8 rounded-2xl border-2 border-dashed border-slate-300 bg-white text-center text-slate-600 text-sm font-semibold">${isStu ? "Hiện chưa có đề thi nào được giao cho lớp của bạn." : "Vui lòng đăng nhập tài khoản học viên để xem các đề thi được giao cho lớp của bạn."}</div>`;
+        container.innerHTML = `<div class="p-8 rounded-2xl border-2 border-dashed border-slate-300 bg-white text-center text-slate-600 text-sm font-semibold">${isStu ? (loggedAccount.viaAuth === false ? "Tài khoản của bạn chưa được nâng cấp bảo mật nên chưa tải được đề thi. Hãy báo giáo viên hoặc Quản trị bấm Nâng cấp đăng nhập (ở trang Tổng quan), rồi đăng nhập lại." : "Hiện chưa có đề thi nào được giao cho lớp của bạn.") : "Vui lòng đăng nhập tài khoản học viên để xem các đề thi được giao cho lớp của bạn."}</div>`;
         return;
       }
 
