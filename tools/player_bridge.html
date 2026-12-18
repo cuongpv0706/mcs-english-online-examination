@@ -52,6 +52,8 @@ window.addEventListener('message', e => {
   }
 });
 document.getElementById('hdHome')?.addEventListener('click', ev => { ev.preventDefault(); window.__close(); });
+
+const setHH=()=>{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};addEventListener('resize',setHH);new MutationObserver(setHH).observe(document.querySelector('header.top'),{subtree:true,attributes:true,childList:true,attributeFilter:['class']});setHH();
 post({ t: 'ready' });
 </script>
 </body>

@@ -25,6 +25,11 @@ h = re.sub(r'<meta property="og:image"[^>]*>', '', h)
 h = h.replace("location.href='index.html'", "window.__close()").replace("location.href='ca-nhan.html'", "window.__close()").replace("location.href=h)", "(/index\\.html|ca-nhan\\.html/.test(h)?window.__close():location.href=h))")
 csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src \'self\' data: blob: https:; media-src \'self\' blob: https:; frame-src https://www.youtube-nocookie.com https://drive.google.com; connect-src \'self\' https://api.dictionaryapi.dev https://translate.googleapis.com; object-src \'none\'; base-uri \'self\'; form-action \'none\'">'
 h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + csp, 1)
+# Màn hình hẹp (điện thoại/máy tính bảng): chia đôi TRÊN (ngữ liệu) – DƯỚI (câu hỏi), mỗi phần cuộn riêng
+_old = '@media(max-width:860px){#exam{height:auto}.split{display:block}.div{display:none}.pane.l{max-height:50vh}.scroll{overflow:visible}.pane.l .scroll{overflow:auto}}'
+_new = '@media(max-width:860px){#exam{height:calc(100vh - var(--hh,61px));height:calc(100dvh - var(--hh,61px))}.split{grid-template-columns:1fr;grid-template-rows:minmax(0,45%) minmax(0,1fr)}.split.one{grid-template-rows:1fr}.div{display:none}.top{gap:4px 6px;padding:4px 8px}.top .brand span,.top .fsg>span{display:none}.top .btn,.top .pill,.top .tbtn{min-height:34px!important;padding-top:0;padding-bottom:0;font-size:13px}.track{display:flex;align-items:center;gap:8px;padding:4px 8px!important}.track .legend{display:none}.track .cells{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px}.track .cells>*{flex:none}.pane.l{border-bottom:3px solid var(--line)}.pane.l .scroll,.pane .scroll{overflow:auto;-webkit-overflow-scrolling:touch}}'
+assert _old in h, 'media query của player đã đổi, cần xem lại'
+h = h.replace(_old, _new)
 bridge = open(os.path.join(root, 'tools', 'player_bridge.html'), encoding='utf8').read()
 open(os.path.join(root, 'player.html'), 'w', encoding='utf8').write(h + '\n' + bridge)
 print('Đã đồng bộ. Hãy kiểm tra: node --check, chạy thử tạo đề + làm bài, rồi commit.')
