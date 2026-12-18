@@ -5573,6 +5573,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     window.ymdAdd = function (ymd, n) { const d = new Date(ymd + "T00:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
     window.todayYmd = function () { return window.ymdAdd(new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0") + "-" + String(new Date().getDate()).padStart(2, "0"), 0); };
     const SESSION_KEY = "mc_session_v1";
+    const KEEP_KEY = "mc_keep_v1";
     var sessView = "home";   // "home" | "practice" | "teacher"
     var sessTab = "";        // tab đang mở trong Bảng điều khiển
     var RESTORE_VIEW = null;
@@ -5596,13 +5597,24 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
     }
     function persistSession() {
       try {
-        if (!loggedAccount && !isTeacherAuthenticated) { sessionStorage.removeItem(SESSION_KEY); return; }
+        if (!loggedAccount && !isTeacherAuthenticated) { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(KEEP_KEY); return; }
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ a: loggedAccount, t: isTeacherAuthenticated, v: sessView, tab: sessTab }));
+        // Học viên đăng nhập một lần: nhớ đăng nhập 30 ngày trên máy này (Quản lý/Giáo viên không nhớ, tránh lộ trên máy dùng chung)
+        if (loggedAccount && loggedAccount.role === "student" && !isTeacherAuthenticated) {
+          const old = JSON.parse(localStorage.getItem(KEEP_KEY) || "null");
+          const exp = old && old.exp && old.id === loggedAccount.studentId ? old.exp : Date.now() + 30 * 864e5;
+          localStorage.setItem(KEEP_KEY, JSON.stringify({ id: loggedAccount.studentId, exp: exp, a: loggedAccount, v: sessView === "teacher" ? "home" : sessView, tab: "" }));
+        } else localStorage.removeItem(KEEP_KEY);
       } catch (e) {}
     }
     (function restoreSessionState() {
       try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
+        let raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) {
+          const k = JSON.parse(localStorage.getItem(KEEP_KEY) || "null");
+          if (k && k.a && k.a.role === "student" && k.exp > Date.now()) raw = JSON.stringify({ a: k.a, t: false, v: k.v || "home", tab: "" });
+          else if (k) localStorage.removeItem(KEEP_KEY);
+        }
         if (!raw) return;
         const o = JSON.parse(raw);
         if (!o || (!o.a && !o.t)) return;
