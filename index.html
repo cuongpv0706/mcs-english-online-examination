@@ -7110,6 +7110,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const ss = monthSessions(), list = reportList(ss);
         const head = `<div class="att-actions" style="margin:0 0 12px;justify-content:flex-start;flex-wrap:wrap">
           <button type="button" class="att-btn" data-att-act="export">Xuất Excel</button>
+          ${typeof isAdminLoggedIn === "function" && isAdminLoggedIn() ? `<button type="button" class="att-btn pri" data-att-act="exportAll">Xuất tất cả các lớp</button>` : ""}
           <button type="button" class="att-btn" data-att-act="template">Tải mẫu Excel</button>
           <label class="att-btn" style="cursor:pointer">Nhập từ Excel<input type="file" id="attImportFile" accept=".xlsx,.xls,.csv" hidden></label>
           <span class="att-sub" style="margin-left:4px">Ký hiệu trong Excel: C = có mặt, M = muộn, P = có phép, V = vắng.</span></div>`;
@@ -7336,6 +7337,59 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, `T${S.month.slice(5)}-${S.month.slice(0, 4)}`);
         XLSX.writeFile(wb, `${blank ? "Mau-diem-danh" : "Diem-danh"}-${(c ? c.className : "lop").replace(/[^\w-]+/g, "")}-${S.month}.xlsx`);
       }
+      // Báo cáo điểm danh tháng của TẤT CẢ các lớp (Quản trị): Tổng hợp + Chi tiết học viên + mỗi lớp một trang
+      let exportingAll = false;
+      async function exportAllXlsx() {
+        if (exportingAll) return;
+        if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
+        const classes = myClasses();
+        if (!classes.length) { showToast("Chưa có lớp nào để xuất.", "error"); return; }
+        exportingAll = true; showToast("Đang tổng hợp điểm danh của " + classes.length + " lớp...");
+        const keep = S.classId, mm = S.month.slice(5) + "/" + S.month.slice(0, 4);
+        try {
+          await Promise.all(classes.map((c) => ensureLoaded(c.id)));
+          const sum = [["BÁO CÁO ĐIỂM DANH THÁNG " + mm + " – TẤT CẢ CÁC LỚP"], ["Ký hiệu: C = có mặt, M = muộn, P = có phép, V = vắng. % chuyên cần = (có mặt + muộn) / (số buổi − nghỉ có phép)."], [],
+            ["STT", "Lớp", "Giáo viên", "Sĩ số", "Số buổi đã điểm danh", "Lượt đi học", "Lượt có phép", "Lượt vắng", "% chuyên cần"]];
+          const det = [["Lớp", "STT", "Họ và tên", "Số buổi", "Đi học", "Có phép", "Vắng", "% chuyên cần"]];
+          const sheets = [], used = new Set(["Tổng hợp", "Chi tiết học viên"]);
+          let gP = 0, gE = 0, gA = 0;
+          classes.forEach((c, ci) => {
+            S.classId = c.id;
+            const ss = monthSessions(), list = reportList(ss), dates = ss.map((x) => x.date);
+            let P = 0, E = 0, A = 0;
+            const aoa = [[`ĐIỂM DANH LỚP ${c.className} – THÁNG ${mm}`], ["Ký hiệu: C = có mặt, M = muộn, P = có phép, V = vắng"], ["STT", "Họ và tên", ...dates.map((d) => d.slice(8) + "/" + d.slice(5, 7)), "Đi học", "Có phép", "Vắng", "% chuyên cần"]];
+            list.forEach((s2, i) => {
+              const k = calc(s2, ss); P += k.P + k.L; E += k.E; A += k.A;
+              aoa.push([i + 1, s2.name, ...dates.map((d) => { const x = ss.find((r) => r.date === d); const v = x && (x.records || {})[s2.id]; return v ? (ST[v].s === "✓" ? "C" : ST[v].s) : ""; }), k.P + k.L, k.E, k.A, k.pct == null ? "" : k.pct / 100]);
+              det.push([c.className, i + 1, s2.name, k.total, k.P + k.L, k.E, k.A, k.pct == null ? "" : k.pct / 100]);
+            });
+            const den = P + A; gP += P; gE += E; gA += A;
+            sum.push([ci + 1, c.className, (c.schedule && c.schedule.teacher) || c.ownerTeacherName || "", list.filter((x) => !x.gone).length, ss.length, P, E, A, den > 0 ? P / den : ""]);
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws["!cols"] = [{ wch: 5 }, { wch: 28 }, ...dates.map(() => ({ wch: 7 })), { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 11 }];
+            ws["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: Math.min(9, dates.length + 5) } }];
+            for (let r = 3; r < aoa.length; r++) { const ref = XLSX.utils.encode_cell({ r, c: dates.length + 5 }); if (ws[ref] && typeof ws[ref].v === "number") ws[ref].z = "0%"; }
+            let nm = String(c.className).replace(/[\\\/?*\[\]:]/g, "").slice(0, 28) || "Lop", n = nm, k2 = 2;
+            while (used.has(n)) n = nm.slice(0, 26) + "-" + k2++;
+            used.add(n); sheets.push([n, ws]);
+          });
+          const dd = gP + gA;
+          sum.push([], ["", "TỔNG", "", "", "", gP, gE, gA, dd > 0 ? gP / dd : ""]);
+          const w1 = XLSX.utils.aoa_to_sheet(sum);
+          w1["!cols"] = [{ wch: 5 }, { wch: 16 }, { wch: 24 }, { wch: 8 }, { wch: 12 }, { wch: 11 }, { wch: 11 }, { wch: 10 }, { wch: 13 }];
+          w1["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 8 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } }];
+          for (let r = 4; r < sum.length; r++) { const ref = XLSX.utils.encode_cell({ r, c: 8 }); if (w1[ref] && typeof w1[ref].v === "number") w1[ref].z = "0%"; }
+          const w2 = XLSX.utils.aoa_to_sheet(det);
+          w2["!cols"] = [{ wch: 14 }, { wch: 5 }, { wch: 28 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 13 }];
+          for (let r = 1; r < det.length; r++) { const ref = XLSX.utils.encode_cell({ r, c: 7 }); if (w2[ref] && typeof w2[ref].v === "number") w2[ref].z = "0%"; }
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, w1, "Tổng hợp"); XLSX.utils.book_append_sheet(wb, w2, "Chi tiết học viên");
+          sheets.forEach(([n, w]) => XLSX.utils.book_append_sheet(wb, w, n));
+          XLSX.writeFile(wb, "Diem-danh-tat-ca-cac-lop-" + S.month + ".xlsx");
+          showToast("Đã tải báo cáo điểm danh tháng " + mm + " của " + classes.length + " lớp.");
+        } catch (e) { console.warn(e); showToast("Chưa xuất được báo cáo. Hãy thử lại.", "error"); }
+        finally { S.classId = keep; exportingAll = false; }
+      }
       const MAP = { c: "P", x: "P", "✓": "P", "1": "P", "co mat": "P", m: "L", "muon": "L", "di muon": "L", p: "E", k: "E", "co phep": "E", v: "A", "0": "A", "vang": "A", "vang mat": "A" };
       async function importXlsx(file) {
         if (typeof XLSX === "undefined") { window.loadLib && window.loadLib("xlsx"); showToast("Đang tải thư viện Excel, hãy bấm lại sau vài giây.", "error"); return; }
@@ -7389,6 +7443,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         else if (a === "cancelSched") { S.schedEdit = false; slotDraft = null; render(); }
         else if (a === "logSave") saveLog();
         else if (a === "logPrint") printLog();
+        else if (a === "exportAll") exportAllXlsx();
         else if (a === "export") exportXlsx(false);
         else if (a === "template") exportXlsx(true);
         else if (a === "saveSched") {
