@@ -7013,7 +7013,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       const dmy = (s) => { const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; };
       const dow = (s) => new Date(s + "T00:00:00").getDay();
       const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
-      const S = { schedEdit: false, view: "mark", classId: "", date: today(), month: today().slice(0, 7), cache: {}, draft: {}, notes: {}, topic: "", dirty: false, savedAt: "", busy: false };
+      const S = { extra: {}, schedEdit: false, view: "mark", classId: "", date: today(), month: today().slice(0, 7), cache: {}, draft: {}, notes: {}, topic: "", dirty: false, savedAt: "", busy: false };
 
       function myClasses() {
         const allowed = getAllowedClassIdsForCurrentUser();
@@ -7035,6 +7035,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       }
       function pullDraft() {
         const rec = (S.cache[S.classId] || []).find((r) => r.date === S.date);
+        S.extra = {};
         S.draft = rec ? { ...(rec.records || {}) } : {};
         S.notes = rec ? { ...(rec.notes || {}) } : {};
         S.topic = rec ? (rec.topic || "") : "";
@@ -7068,9 +7069,19 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         </div>`;
       }
 
+      // Danh sách điểm danh của ngày đang chọn: học viên đã vào lớp từ ngày đó + học viên vào lớp sau ngày đó nhưng được thêm vào buổi này
+      const byName = (a, b) => String(a.name).split(" ").pop().localeCompare(String(b.name).split(" ").pop(), "vi") || String(a.name).localeCompare(String(b.name), "vi");
+      function markList() {
+        const base = students(S.classId, false, S.date), ids = new Set(base.map((x) => x.id));
+        const later = students(S.classId, false).filter((x) => !ids.has(x.id));
+        const extra = later.filter((x) => S.extra[x.id] || S.draft[x.id]);
+        const ex = new Set(extra.map((x) => x.id));
+        return { list: base.concat(extra).sort(byName), later: later.filter((x) => !ex.has(x.id)) };
+      }
       function viewMark() {
-        const c = getClass(S.classId), list = students(S.classId, false, S.date);
-        if (!list.length) return `<div class="att-empty">Lớp này chưa có học viên. Hãy thêm học viên ở mục “Tạo lớp”.</div>`;
+        const c = getClass(S.classId), ml = markList(), list = ml.list;
+        const lateBox = ml.later.length ? `<div class="att-hint" style="margin-top:10px">Học viên vào lớp sau ngày ${dmy(S.date)}: ${ml.later.map((x) => { const e = window.stuEnrolls(x).find((z) => z.classId === S.classId); return `<b>${escHtml(x.name)}</b>${e && e.from ? " (từ " + dmy(e.from) + ")" : ""} <button type="button" class="att-btn" data-att-late="${x.id}" style="padding:3px 10px;margin:2px 4px 2px 0">Thêm vào buổi này</button>`; }).join("")}<div style="margin-top:4px">Nếu học viên đã học từ trước ngày này, hãy sửa “Ngày bắt đầu học lớp này” trong Tài khoản Học viên để các buổi cũ tự có tên.</div></div>` : "";
+        if (!list.length) return `<div class="att-empty">Lớp này chưa có học viên vào học từ ngày ${dmy(S.date)}. Hãy thêm học viên ở mục “Tạo lớp”.</div>${lateBox}`;
         const dc = dayCodes(c), onDay = !dc.length || dc.includes(String(dow(S.date)));
         const cnt = { P: 0, L: 0, E: 0, A: 0, none: 0 };
         list.forEach((s) => { const v = S.draft[s.id]; if (v) cnt[v]++; else cnt.none++; });
@@ -7086,6 +7097,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
           <label class="att-f" style="margin:10px 0"><span>Nội dung buổi học (tuỳ chọn)</span><input type="text" id="attTopic" value="${escHtml(S.topic)}" placeholder="Vd: Unit 5 – Present perfect" maxlength="150" style="width:100%"></label>
           <div class="att-sum"><span style="color:${ST.P.c}">✓ Có mặt ${cnt.P}</span><span style="color:${ST.L.c}">Muộn ${cnt.L}</span><span style="color:${ST.E.c}">Có phép ${cnt.E}</span><span style="color:${ST.A.c}">Vắng ${cnt.A}</span><span style="color:#64748B">Chưa điểm danh ${cnt.none}</span><span style="margin-left:auto;color:#64748B">${S.savedAt ? "Đã lưu lúc " + S.savedAt : ""}${S.dirty ? " · <b style='color:#B45309'>Có thay đổi chưa lưu</b>" : ""}</span></div>
           <div class="att-list">${rows}</div>
+          ${lateBox}
           <div class="att-actions"><button type="button" class="att-btn" data-att-act="allP">Tất cả có mặt</button><button type="button" class="att-btn" data-att-act="clear">Xóa chọn</button><button type="button" class="att-btn pri" data-att-act="save" ${S.busy ? "disabled" : ""}>${S.busy ? "Đang lưu…" : "Lưu điểm danh"}</button></div>`;
       }
 
@@ -7294,7 +7306,7 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
       window.openAttendanceFor = (classId, date) => { S.classId = classId; S.date = date; S.view = "mark"; S.month = date.slice(0, 7); };
 
       async function saveMark() {
-        const list = students(S.classId, false, S.date);
+        const list = markList().list;
         if (!list.some((s) => S.draft[s.id])) { showToast("Chưa chọn trạng thái cho học viên nào.", "error"); return; }
         const records = {}, notes = {};
         list.forEach((s) => { if (S.draft[s.id]) records[s.id] = S.draft[s.id]; const n = (S.notes[s.id] || "").trim(); if (n) notes[s.id] = n; });
@@ -7431,11 +7443,12 @@ Lê Thu Hà, 09/11/2008, Nữ" class="w-full p-3 rounded-xl border border-slate-
         if (t.dataset.attView) { S.view = t.dataset.attView; S.schedEdit = false; slotDraft = null; await ensureLoaded(S.classId); if (S.view === "log" && window.planApi) { try { await window.planApi.ensure(); } catch (e) {} } render(); return; }
         if (t.dataset.attSet) { const [id, k] = t.dataset.attSet.split("|"); S.draft[id] = S.draft[id] === k ? "" : k; S.dirty = true; render(); return; }
         if (t.dataset.attDay != null) { const n = +t.dataset.attDay; const d = new Date(S.date + "T00:00:00"); if (n === 0) S.date = today(); else { d.setDate(d.getDate() + n); S.date = ymd(d); } pullDraft(); render(); return; }
+        if (t.dataset.attLate) { S.extra[t.dataset.attLate] = true; S.dirty = true; render(); return; }
         if (t.dataset.attGoto) { S.date = t.dataset.attGoto; S.view = "mark"; pullDraft(); render(); return; }
         if (t.dataset.attSday) { t.classList.toggle("on"); return; }
         if (t.dataset.attDelslot != null) { readSlotInputs(); draftSlots().splice(+t.dataset.attDelslot, 1); render(); return; }
         const a = t.dataset.attAct; if (!a) return;
-        if (a === "allP") { students(S.classId, false, S.date).forEach((s) => { S.draft[s.id] = "P"; }); S.dirty = true; render(); }
+        if (a === "allP") { markList().list.forEach((s) => { S.draft[s.id] = "P"; }); S.dirty = true; render(); }
         else if (a === "addSlot") { readSlotInputs(); draftSlots().push({ days: [], from: "", to: "", room: "" }); render(); }
         else if (a === "clear") { S.draft = {}; S.dirty = true; render(); }
         else if (a === "save") saveMark();
